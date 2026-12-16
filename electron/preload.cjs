@@ -7,3 +7,9 @@ contextBridge.exposeInMainWorld('electronStore', {
   removeItem: (key) => ipcRenderer.sendSync('store:removeItem', key),
   getDataPath: () => ipcRenderer.sendSync('store:getPath'),
 });
+
+contextBridge.exposeInMainWorld('electronUpdater', {
+  isDesktopUpdater: true,
+  installOtaUpdate: (baseUrl) => ipcRenderer.invoke('updater:installOta', baseUrl),
+  getOtaStatus: () => ipcRenderer.sendSync('updater:getStatus'),
+});

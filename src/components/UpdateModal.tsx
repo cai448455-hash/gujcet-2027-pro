@@ -56,12 +56,12 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
 
   const handleOkUpdate = async () => {
     setUpdating(true);
-    if (window.location.protocol === 'file:') {
+    setStatusMsg(null);
+    const res = await applyOtaUpdateAndReload(sourceUrl);
+    if (!res.ok) {
       setUpdating(false);
-      setStatusMsg('You are on the offline Windows .exe. Re-run "npm run electron:build" on PC to update the .exe.');
-      return;
+      setStatusMsg(res.error ?? 'Could not install update.');
     }
-    await applyOtaUpdateAndReload();
   };
 
   return (

@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Menu, ipcMain } = require('electron');
+const { app, BrowserWindow, Menu, ipcMain, net } = require('electron');
 const path = require('path');
 const fs = require('fs');
 
@@ -7,7 +7,13 @@ app.commandLine.appendSwitch('js-flags', '--max-old-space-size=512');
 app.commandLine.appendSwitch('enable-low-end-device-mode');
 
 // Fixed persistent data directory in AppData\Roaming\GUJCET 2027 Pro
-const DATA_FILE = path.join(app.getPath('userData'), 'gujcet-2027-data.json');
+const USER_DATA_DIR = app.getPath('userData');
+const DATA_FILE = path.join(USER_DATA_DIR, 'gujcet-2027-data.json');
+const BUNDLED_DIST_DIR = path.join(__dirname, '..', 'dist');
+const OTA_BUILDS_DIR = path.join(USER_DATA_DIR, 'ota-builds');
+const OTA_STATE_FILE = path.join(USER_DATA_DIR, 'ota-active.json');
+
+let mainWindow = null;
 
 function readStoreFromDisk() {
   try {
@@ -69,6 +75,236 @@ ipcMain.on('store:getPath', (event) => {
   event.returnValue = DATA_FILE;
 });
 
+function readJsonSafe(filePath) {
+  try {
+    if (!fs.existsSync(filePath)) return null;
+    return JSON.parse(fs.readFileSync(filePath, 'utf8'));
+  } catch {
+    return null;
+  }
+}
+
+function cleanupOldOtaBuilds(keepDirName) {
+  try {
+    if (!fs.existsSync(OTA_BUILDS_DIR)) return;
+    for (const entry of fs.readdirSync(OTA_BUILDS_DIR, { withFileTypes: true })) {
+      if (entry.isDirectory() && entry.name !== keepDirName) {
+        fs.rmSync(path.join(OTA_BUILDS_DIR, entry.name), { recursive: true, force: true });
+      }
+    }
+  } catch {
+    // ignore cleanup failures on locked files
+  }
+}
+
+function resolveLaunchTarget(doCleanup = false) {
+  const bundledIndex = path.join(BUNDLED_DIST_DIR, 'index.html');
+  const bundledManifest = readJsonSafe(path.join(BUNDLED_DIST_DIR, 'version.json'));
+  const bundledTime = bundledManifest?.builtAt ? Date.parse(bundledManifest.builtAt) || 0 : 0;
+
+  const state = readJsonSafe(OTA_STATE_FILE);
+  if (state && typeof state.dirName === 'string' && state.dirName) {
+    const otaDir = path.join(OTA_BUILDS_DIR, state.dirName);
+    const otaIndex = path.join(otaDir, 'index.html');
+    const otaManifest = readJsonSafe(path.join(otaDir, 'version.json'));
+    const otaTime = otaManifest?.builtAt ? Date.parse(otaManifest.builtAt) || 0 : 0;
+    if (
+      fs.existsSync(otaIndex) &&
+      otaManifest &&
+      otaManifest.buildId !== bundledManifest?.buildId &&
+      otaTime > bundledTime
+    ) {
+      if (doCleanup) cleanupOldOtaBuilds(state.dirName);
+      return {
+        usingOta: true,
+        indexPath: otaIndex,
+        buildId: otaManifest.buildId || '',
+      };
+    }
+  }
+
+  if (doCleanup) cleanupOldOtaBuilds('');
+  return {
+    usingOta: false,
+    indexPath: bundledIndex,
+    buildId: bundledManifest?.buildId || '',
+  };
+}
+
+async function fetchRemote(url) {
+  if (net && typeof net.fetch === 'function') {
+    return net.fetch(url, { cache: 'no-store' });
+  }
+  return fetch(url, { cache: 'no-store' });
+}
+
+function sanitizeRelativeAsset(rawPath) {
+  const cleaned = String(rawPath || '')
+    .trim()
+    .replace(/^\.\/+/, '')
+    .replace(/^\/+/, '')
+    .split('?')[0]
+    .split('#')[0];
+  if (!cleaned || cleaned === '.' || cleaned.includes('..') || cleaned.includes(':')) {
+    return null;
+  }
+  return cleaned.replace(/\\/g, '/');
+}
+
+async function collectAssetList(cleanBase, manifest) {
+  const set = new Set(['index.html']);
+  const addItems = (items) => {
+    for (const item of items) {
+      const safe = sanitizeRelativeAsset(item);
+      if (safe && safe !== 'version.json' && safe !== 'sw.js') {
+        set.add(safe);
+      }
+    }
+  };
+
+  if (Array.isArray(manifest?.files) && manifest.files.length > 0) {
+    addItems(manifest.files);
+    return Array.from(set);
+  }
+
+  // Fallback for remote builds published before version.json included "files"
+  try {
+    const swRes = await fetchRemote(`${cleanBase}/sw.js?t=${Date.now()}`);
+    if (swRes.ok) {
+      const swText = await swRes.text();
+      const match = swText.match(/PRECACHE_URLS\s*=\s*(\[[\s\S]*?\]);/);
+      if (match) {
+        const parsed = JSON.parse(match[1]);
+        if (Array.isArray(parsed)) {
+          addItems(parsed);
+          return Array.from(set);
+        }
+      }
+    }
+  } catch {
+    // fall through to HTML parsing
+  }
+
+  const htmlRes = await fetchRemote(`${cleanBase}/index.html?t=${Date.now()}`);
+  if (htmlRes.ok) {
+    const htmlText = await htmlRes.text();
+    const attrMatches = htmlText.matchAll(/(?:src|href)=["']([^"']+)["']/gi);
+    for (const m of attrMatches) {
+      if (!/^https?:/i.test(m[1])) {
+        addItems([m[1]]);
+      }
+    }
+  }
+  return Array.from(set);
+}
+
+async function installOtaFromBaseUrl(rawBaseUrl) {
+  const cleanBase = String(rawBaseUrl || '').trim().replace(/\/+$/, '');
+  if (!/^https?:\/\//i.test(cleanBase)) {
+    return { ok: false, error: 'Invalid update server URL.' };
+  }
+
+  let targetDir = '';
+  try {
+    const verRes = await fetchRemote(`${cleanBase}/version.json?t=${Date.now()}`);
+    if (!verRes.ok) {
+      return { ok: false, error: `Update manifest unreachable (HTTP ${verRes.status}).` };
+    }
+    const manifest = await verRes.json();
+    if (!manifest || !manifest.buildId) {
+      return { ok: false, error: 'Invalid update manifest returned by server.' };
+    }
+
+    const assets = await collectAssetList(cleanBase, manifest);
+    const safeDirName = `${String(manifest.buildId).replace(/[^a-zA-Z0-9._-]/g, '_')}-${Date.now()}`;
+    targetDir = path.join(OTA_BUILDS_DIR, safeDirName);
+    const resolvedRoot = path.resolve(targetDir);
+    fs.mkdirSync(resolvedRoot, { recursive: true });
+
+    // Download assets in parallel batches of 6
+    const CONCURRENCY = 6;
+    for (let i = 0; i < assets.length; i += CONCURRENCY) {
+      const batch = assets.slice(i, i + CONCURRENCY);
+      await Promise.all(
+        batch.map(async (rel) => {
+          const destPath = path.resolve(resolvedRoot, rel);
+          if (!destPath.startsWith(resolvedRoot + path.sep)) {
+            throw new Error(`Unsafe asset path: ${rel}`);
+          }
+          const cacheBust = rel === 'index.html' ? `?t=${Date.now()}` : '';
+          const res = await fetchRemote(`${cleanBase}/${rel}${cacheBust}`);
+          if (!res.ok) {
+            throw new Error(`Failed to download ${rel} (HTTP ${res.status})`);
+          }
+          const buf = Buffer.from(await res.arrayBuffer());
+          fs.mkdirSync(path.dirname(destPath), { recursive: true });
+          fs.writeFileSync(destPath, buf);
+        })
+      );
+    }
+
+    const indexDest = path.join(resolvedRoot, 'index.html');
+    if (!fs.existsSync(indexDest) || fs.statSync(indexDest).size === 0) {
+      throw new Error('Downloaded index.html was empty.');
+    }
+
+    fs.writeFileSync(
+      path.join(resolvedRoot, 'version.json'),
+      JSON.stringify(manifest, null, 2),
+      'utf8'
+    );
+
+    const stateContent = JSON.stringify(
+      {
+        dirName: safeDirName,
+        version: manifest.version || '1.0.0',
+        buildId: manifest.buildId,
+        builtAt: manifest.builtAt || new Date().toISOString(),
+        sourceUrl: cleanBase,
+      },
+      null,
+      2
+    );
+    const stateTmp = `${OTA_STATE_FILE}.tmp`;
+    fs.writeFileSync(stateTmp, stateContent, 'utf8');
+    try {
+      fs.renameSync(stateTmp, OTA_STATE_FILE);
+    } catch {
+      fs.writeFileSync(OTA_STATE_FILE, stateContent, 'utf8');
+    }
+
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      setTimeout(() => {
+        if (mainWindow && !mainWindow.isDestroyed()) {
+          mainWindow.loadFile(indexDest);
+        }
+      }, 120);
+    }
+
+    return { ok: true, version: manifest.version, buildId: manifest.buildId };
+  } catch (err) {
+    if (targetDir) {
+      try {
+        fs.rmSync(targetDir, { recursive: true, force: true });
+      } catch {
+        // ignore
+      }
+    }
+    return {
+      ok: false,
+      error: `Desktop update failed: ${err instanceof Error ? err.message : String(err)}`,
+    };
+  }
+}
+
+ipcMain.on('updater:getStatus', (event) => {
+  event.returnValue = resolveLaunchTarget(false);
+});
+
+ipcMain.handle('updater:installOta', async (_event, baseUrl) => {
+  return installOtaFromBaseUrl(baseUrl);
+});
+
 function createWindow() {
   const win = new BrowserWindow({
     width: 1320,
@@ -88,12 +324,17 @@ function createWindow() {
     },
   });
 
+  mainWindow = win;
+  win.on('closed', () => {
+    if (mainWindow === win) mainWindow = null;
+  });
+
   win.once('ready-to-show', () => {
     win.show();
   });
 
-  const indexPath = path.join(__dirname, '..', 'dist', 'index.html');
-  win.loadFile(indexPath);
+  const target = resolveLaunchTarget(true);
+  win.loadFile(target.indexPath);
 
   const template = [
     {

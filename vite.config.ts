@@ -34,13 +34,15 @@ function versionAndSwPlugin(): Plugin {
     name: 'gujcet-version-and-sw',
     writeBundle(options) {
       const outDir = options.dir ?? path.resolve(rootDir, 'dist');
+      const allAssets = walkFiles(outDir, outDir);
 
-      // 1. Write version.json
+      // 1. Write version.json (includes full file list for Electron desktop & PWA OTA checks)
       const manifest = {
         version: pkg.version,
         buildId: BUILD_ID,
         builtAt: BUILT_AT,
         notes: 'GUJCET 2027 Pro update with latest questions & improvements.',
+        files: allAssets,
       };
       fs.writeFileSync(
         path.join(outDir, 'version.json'),
@@ -51,7 +53,6 @@ function versionAndSwPlugin(): Plugin {
       // 2. Stamp dist/sw.js with unique BUILD_ID and complete precache asset list
       const swPath = path.join(outDir, 'sw.js');
       if (fs.existsSync(swPath)) {
-        const allAssets = walkFiles(outDir, outDir);
         const precacheList = Array.from(new Set(['./', ...allAssets]));
         let swCode = fs.readFileSync(swPath, 'utf8');
         swCode = swCode.replace('__SW_BUILD_ID__', BUILD_ID);

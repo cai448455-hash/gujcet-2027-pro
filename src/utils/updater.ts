@@ -81,7 +81,25 @@ export async function checkForAppUpdate(
   }
 }
 
-export async function applyOtaUpdateAndReload(): Promise<void> {
+export async function applyOtaUpdateAndReload(
+  sourceUrl?: string
+): Promise<{ ok: boolean; error?: string }> {
+  if (window.electronUpdater?.installOtaUpdate) {
+    const base =
+      (sourceUrl || loadCustomUpdateUrl() || DEFAULT_LIVE_APP_URL)
+        .trim()
+        .replace(/\/+$/, '');
+    return window.electronUpdater.installOtaUpdate(base);
+  }
+
+  if (window.location.protocol === 'file:') {
+    return {
+      ok: false,
+      error:
+        'Desktop 1-click OTA needs the updated GUJCET 2027 Pro.exe once. Open the newly built .exe in release/ to update offline.',
+    };
+  }
+
   try {
     // Clear all Service Worker caches and unregister old SW so browser pulls fresh index.html & chunks
     if ('caches' in window) {
@@ -98,4 +116,5 @@ export async function applyOtaUpdateAndReload(): Promise<void> {
   const url = new URL(window.location.href);
   url.searchParams.set('_v', String(Date.now()));
   window.location.replace(url.toString());
+  return { ok: true };
 }
