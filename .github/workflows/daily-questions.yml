@@ -1,0 +1,127 @@
+name: Daily 1000+ GUJCET Question Drop (6 AM IST)
+
+on:
+  schedule:
+    # 6:00 AM IST (Asia/Kolkata = UTC+5:30) -> 00:30 UTC daily (runs even when PC is OFF)
+    - cron: "30 0 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "gujcet-build-deploy"
+  cancel-in-progress: false
+
+jobs:
+  generate-daily-questions:
+    runs-on: ubuntu-latest
+    outputs:
+      notes: ${{ steps.meta.outputs.notes }}
+      added: ${{ steps.meta.outputs.added }}
+      did_commit: ${{ steps.commit.outputs.did_commit }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate 1,000+ fresh P+C+M GUJCET questions
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: node scripts/daily-question-generator.mjs
+
+      - name: Verify TypeScript & Production Build
+        run: npm run build
+
+      - name: Read daily drop summary
+        id: meta
+        run: |
+          NOTES=$(node -e "const m=require('./src/data/daily/daily-meta.json'); console.log(m.notes);")
+          ADDED=$(node -e "const m=require('./src/data/daily/daily-meta.json'); console.log(m.addedToday);")
+          echo "notes=$NOTES" >> "$GITHUB_OUTPUT"
+          echo "added=$ADDED" >> "$GITHUB_OUTPUT"
+
+      - name: Commit & Push daily questions to main
+        id: commit
+        run: |
+          git config user.name "GUJCET 2027 Daily Bot"
+          git config user.email "daily-bot@users.noreply.github.com"
+          git add src/data/daily/
+          if git diff --cached --quiet; then
+            echo "did_commit=false" >> "$GITHUB_OUTPUT"
+            echo "No new question files to commit today."
+          else
+            git commit -m "${{ steps.meta.outputs.notes }}"
+            git push origin HEAD:main
+            echo "did_commit=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Send Phone Push Notification (if NTFY_TOPIC secret is set)
+        if: steps.commit.outputs.did_commit == 'true'
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          NOTES: ${{ steps.meta.outputs.notes }}
+        run: |
+          if [ -n "$NTFY_TOPIC" ]; then
+            curl -fsS \
+              -H "Title: GUJCET 2027 Pro — Daily 1000+ Questions Ready!" \
+              -H "Priority: high" \
+              -H "Tags: books,rocket" \
+              -H "Click: https://${{ github.repository_owner }}.github.io/gujcet-2027-pro/" \
+              -d "$NOTES Open the app & tap 'OK — Update Now'!" \
+              "https://ntfy.sh/$NTFY_TOPIC"
+          else
+            echo "NTFY_TOPIC secret not set; skipping phone push notification."
+          fi
+
+      - name: Write GitHub Run Summary
+        run: |
+          echo "### GUJCET 2027 Daily Cloud Update" >> "$GITHUB_STEP_SUMMARY"
+          echo "${{ steps.meta.outputs.notes }}" >> "$GITHUB_STEP_SUMMARY"
+
+  deploy-live-app:
+    needs: generate-daily-questions
+    if: needs.generate-daily-questions.outputs.did_commit == 'true'
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build updated app with today's 1,000+ questions
+        run: npm run build
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./dist
+
+      - name: Deploy updated PWA & OTA files to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
