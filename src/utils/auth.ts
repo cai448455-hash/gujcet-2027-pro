@@ -7,12 +7,20 @@ import {
   migrateLegacyGuestDataToUser,
   setActiveStorageUserId,
 } from './storage';
+import {
+  CloudAccountPayload,
+  decodeSyncCode,
+  fetchAccountFromCloud,
+  loadCloudSyncUrl,
+  pushAccountToCloud,
+  restoreDataIntoScopedAccount,
+} from './cloudSync';
 
 const ACCOUNTS_KEY = 'gujcet2027_accounts_v1';
 const ACTIVE_USER_KEY = 'gujcet2027_active_user_v1';
 
 // Pure JS SHA-256 so hashing works identically on HTTPS, Electron, Capacitor, AND http://LAN-IP
-function sha256(ascii: string): string {
+export function sha256(ascii: string): string {
   const rightRotate = (value: number, amount: number) =>
     (value >>> amount) | (value << (32 - amount));
 
@@ -114,6 +122,19 @@ function saveAllAccounts(accounts: UserAccount[]): void {
   kvSetGlobal(ACCOUNTS_KEY, JSON.stringify(accounts));
 }
 
+export function upsertAccountRecord(account: UserAccount): void {
+  const accounts = loadAllAccounts();
+  const idx = accounts.findIndex(
+    (a) => a.id === account.id || a.username === account.username
+  );
+  if (idx >= 0) {
+    accounts[idx] = account;
+    saveAllAccounts(accounts);
+  } else {
+    saveAllAccounts([account, ...accounts]);
+  }
+}
+
 export function getSignedInAccount(): UserAccount | null {
   const activeId = kvGetGlobal(ACTIVE_USER_KEY);
   if (!activeId) return null;
@@ -200,19 +221,25 @@ export function createAccount(params: {
     migrateLegacyGuestDataToUser(newAccount.id);
   }
 
+  if (loadCloudSyncUrl()) {
+    pushAccountToCloud(newAccount).catch(() => {});
+  }
+
   return { ok: true, account: newAccount };
 }
 
 export function signInAccount(
-  username: string,
+  usernameOrName: string,
   password: string
 ): { ok: boolean; error?: string; account?: UserAccount } {
-  const cleanUser = username.trim().toLowerCase();
+  const clean = usernameOrName.trim().toLowerCase();
   const accounts = loadAllAccounts();
-  const match = accounts.find((a) => a.username === cleanUser);
+  const match =
+    accounts.find((a) => a.username === clean) ??
+    accounts.find((a) => a.name.trim().toLowerCase() === clean);
 
   if (!match) {
-    return { ok: false, error: 'No account found with that username/email.' };
+    return { ok: false, error: 'Account not found on this device.' };
   }
 
   const computed = sha256(`${match.salt}:${password}`);
@@ -231,6 +258,72 @@ export function signInAccount(
   setActiveStorageUserId(signedIn.id);
 
   return { ok: true, account: signedIn };
+}
+
+export async function signInWithCloudFallback(
+  usernameOrName: string,
+  password: string
+): Promise<{ ok: boolean; error?: string; account?: UserAccount; fromCloud?: boolean }> {
+  const localRes = signInAccount(usernameOrName, password);
+  if (localRes.ok && localRes.account) {
+    if (loadCloudSyncUrl()) {
+      // Pull latest cloud progress if newer
+      const cloud = await fetchAccountFromCloud(localRes.account.username);
+      if (cloud && cloud.updatedAt > localRes.account.lastLoginAt) {
+        setActiveStorageUserId(localRes.account.id);
+        restoreDataIntoScopedAccount(cloud);
+      }
+    }
+    return localRes;
+  }
+
+  // If account wasn't on this device yet, check Cloud Sync URL if configured
+  const cloudUrl = loadCloudSyncUrl();
+  if (cloudUrl) {
+    const cloud = await fetchAccountFromCloud(usernameOrName, cloudUrl);
+    if (cloud) {
+      const computed = sha256(`${cloud.account.salt}:${password}`);
+      if (computed !== cloud.account.passwordHash) {
+        return { ok: false, error: 'Incorrect password. Please try again.' };
+      }
+      const res = importAccountBundlePayload(cloud);
+      return { ...res, fromCloud: true };
+    }
+  }
+
+  return localRes;
+}
+
+export function importAccountBundlePayload(payload: CloudAccountPayload): {
+  ok: boolean;
+  error?: string;
+  account?: UserAccount;
+} {
+  const acc = payload.account;
+  upsertAccountRecord(acc);
+  kvSetGlobal(ACTIVE_USER_KEY, acc.id);
+  setActiveStorageUserId(acc.id);
+  const res = restoreDataIntoScopedAccount(payload);
+  if (!res.ok) {
+    return { ok: false, error: res.message };
+  }
+  return { ok: true, account: acc };
+}
+
+export function importAccountFromTextOrJson(rawInput: string): {
+  ok: boolean;
+  error?: string;
+  account?: UserAccount;
+} {
+  const payload = decodeSyncCode(rawInput);
+  if (!payload) {
+    return {
+      ok: false,
+      error:
+        'Invalid Account Sync Code or .json file. On your PC, open Account Profile → "Copy Account Sync Code" or "Export Account Sync File".',
+    };
+  }
+  return importAccountBundlePayload(payload);
 }
 
 export function continueAsGuest(): UserAccount {

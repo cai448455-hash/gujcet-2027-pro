@@ -2069,6 +2069,7 @@ textarea {
 .auth-tabs {
   display: flex;
   gap: 8px;
+  flex-wrap: wrap;
 }
 
 .auth-form {

@@ -53,6 +53,7 @@ import {
   restoreActiveSessionNamespace,
   signOutAccount,
 } from './utils/auth';
+import { loadCloudSyncUrl, pushAccountToCloud } from './utils/cloudSync';
 import { buildReattemptFromAttempt } from './utils/testBuilder';
 import {
   checkForAppUpdate,
@@ -277,6 +278,12 @@ const AuthenticatedApp: React.FC<AuthenticatedAppProps> = ({
     setResumeSessionData(null);
   };
 
+  const triggerBackgroundCloudSync = () => {
+    if (account.id !== 'guest' && loadCloudSyncUrl()) {
+      pushAccountToCloud(account).catch(() => {});
+    }
+  };
+
   const handleTestComplete = (attempt: TestAttempt) => {
     const updated = saveAttempt(attempt);
     setAttempts(updated);
@@ -289,10 +296,12 @@ const AuthenticatedApp: React.FC<AuthenticatedAppProps> = ({
     setResumeSessionData(null);
     setActiveTest(null);
     setReviewAttempt(attempt);
+    triggerBackgroundCloudSync();
   };
 
   const handleRemoveWeakTopic = (key: string) => {
     setWeakTopics(removeWeakTopic(key));
+    triggerBackgroundCloudSync();
   };
 
   const handleRestoreWeakTopic = (entry: WeakTopicEntry) => {
@@ -310,6 +319,7 @@ const AuthenticatedApp: React.FC<AuthenticatedAppProps> = ({
 
   const handleRemoveNotebookEntry = (questionId: string) => {
     setNotebookEntries(removeFromCorrectionNotebook(questionId));
+    triggerBackgroundCloudSync();
   };
 
   const handleRestoreNotebookEntry = (entry: CorrectionEntry) => {
