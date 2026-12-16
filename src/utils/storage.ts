@@ -7,13 +7,18 @@ import {
   WeakTopicEntry,
 } from '../types/exam';
 
-const SCOPED_BASE_KEYS = {
+export const SCOPED_BASE_KEYS = {
   ATTEMPTS: 'gujcet2027_attempts_v1',
   CUSTOM_QUESTIONS: 'gujcet2027_custom_questions_v1',
   BOOKMARKS: 'gujcet2027_bookmarks_v1',
   CORRECTION_NOTEBOOK: 'gujcet2027_correction_notebook_v1',
   SAVED_TEST_SESSION: 'gujcet2027_saved_session_v1',
   WEAK_TOPICS: 'gujcet2027_weak_topics_v1',
+};
+
+const SYNC_META_KEYS = {
+  LOCAL_MODIFIED_AT: 'gujcet2027_cloud_local_modified_v1',
+  CLOUD_SYNCED_AT: 'gujcet2027_cloud_synced_at_v1',
 };
 
 const GLOBAL_KEYS = {
@@ -114,12 +119,40 @@ function kvGet(baseKey: string): string | null {
   return kvGetGlobal(getScopedKey(baseKey));
 }
 
-function kvSet(baseKey: string, value: string): void {
+function kvSetRaw(baseKey: string, value: string): void {
   kvSetGlobal(getScopedKey(baseKey), value);
 }
 
-function kvRemove(baseKey: string): void {
+function kvRemoveRaw(baseKey: string): void {
   kvRemoveGlobal(getScopedKey(baseKey));
+}
+
+export function loadScopedLastModified(): string {
+  return kvGetGlobal(getScopedKey(SYNC_META_KEYS.LOCAL_MODIFIED_AT)) ?? '';
+}
+
+export function setScopedLastModified(iso: string): void {
+  if (iso) kvSetGlobal(getScopedKey(SYNC_META_KEYS.LOCAL_MODIFIED_AT), iso);
+  else kvRemoveGlobal(getScopedKey(SYNC_META_KEYS.LOCAL_MODIFIED_AT));
+}
+
+export function loadLastCloudSyncedAt(): string {
+  return kvGetGlobal(getScopedKey(SYNC_META_KEYS.CLOUD_SYNCED_AT)) ?? '';
+}
+
+export function setLastCloudSyncedAt(iso: string): void {
+  if (iso) kvSetGlobal(getScopedKey(SYNC_META_KEYS.CLOUD_SYNCED_AT), iso);
+  else kvRemoveGlobal(getScopedKey(SYNC_META_KEYS.CLOUD_SYNCED_AT));
+}
+
+function kvSet(baseKey: string, value: string): void {
+  kvSetRaw(baseKey, value);
+  setScopedLastModified(new Date().toISOString());
+}
+
+function kvRemove(baseKey: string): void {
+  kvRemoveRaw(baseKey);
+  setScopedLastModified(new Date().toISOString());
 }
 
 export function hasLegacyGuestProgress(): boolean {
@@ -272,17 +305,13 @@ export function importAllBackupData(
     const allowed = new Set<string>(Object.values(SCOPED_BASE_KEYS));
     let count = 0;
     for (const [k, v] of Object.entries(parsed.data)) {
-      if (allowed.has(k) && typeof v === 'string') {
-        kvSet(k, v);
+      if (!allowed.has(k)) continue;
+      if (typeof v === 'string') {
+        kvSetRaw(k, v);
         count++;
-        continue;
-      }
-      // Support importing older un-scoped backups into the active account
-      for (const baseKey of allowed) {
-        if (k === baseKey && typeof v === 'string') {
-          kvSet(baseKey, v);
-          count++;
-        }
+      } else if (v === null) {
+        kvRemoveRaw(k);
+        count++;
       }
     }
     return { ok: true, message: `Restored ${count} data stores into this account. Reloading…` };
@@ -339,7 +368,7 @@ export function loadCorrectionNotebook(attemptsIfFirstRun: TestAttempt[] = []): 
       }
     }
     const seeded = Array.from(map.values()).reverse();
-    kvSet(SCOPED_BASE_KEYS.CORRECTION_NOTEBOOK, JSON.stringify(seeded));
+    kvSetRaw(SCOPED_BASE_KEYS.CORRECTION_NOTEBOOK, JSON.stringify(seeded));
     return seeded;
   } catch {
     return [];
@@ -422,7 +451,7 @@ export function loadWeakTopics(
       return JSON.parse(raw) as WeakTopicEntry[];
     }
     if (!questionLookup || attemptsIfFirstRun.length === 0) {
-      kvSet(SCOPED_BASE_KEYS.WEAK_TOPICS, JSON.stringify([]));
+      kvSetRaw(SCOPED_BASE_KEYS.WEAK_TOPICS, JSON.stringify([]));
       return [];
     }
     const map = new Map<string, WeakTopicEntry>();
@@ -451,7 +480,7 @@ export function loadWeakTopics(
       }
     }
     const seeded = Array.from(map.values()).reverse();
-    kvSet(SCOPED_BASE_KEYS.WEAK_TOPICS, JSON.stringify(seeded));
+    kvSetRaw(SCOPED_BASE_KEYS.WEAK_TOPICS, JSON.stringify(seeded));
     return seeded;
   } catch {
     return [];

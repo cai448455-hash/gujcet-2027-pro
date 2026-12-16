@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Check,
   Cloud,
@@ -17,8 +17,8 @@ import {
   buildAccountPayload,
   encodeSyncCode,
   loadCloudSyncUrl,
-  pushAccountToCloud,
   saveCloudSyncUrl,
+  syncAccountTwoWay,
 } from '../utils/cloudSync';
 
 interface AccountModalProps {
@@ -27,6 +27,7 @@ interface AccountModalProps {
   onClose: () => void;
   onSignOut: () => void;
   onImportComplete: () => void;
+  onSyncComplete?: () => void;
 }
 
 export const AccountModal: React.FC<AccountModalProps> = ({
@@ -35,11 +36,18 @@ export const AccountModal: React.FC<AccountModalProps> = ({
   onClose,
   onSignOut,
   onImportComplete,
+  onSyncComplete,
 }) => {
   const [syncNotice, setSyncNotice] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [cloudUrl, setCloudUrl] = useState(() => loadCloudSyncUrl());
   const [syncingCloud, setSyncingCloud] = useState(false);
+
+  useEffect(() => {
+    if (open) {
+      setCloudUrl(loadCloudSyncUrl());
+    }
+  }, [open]);
 
   const allAccounts = loadAllAccounts();
   const otherAccounts = allAccounts.filter((a) => a.id !== account.id);
@@ -93,11 +101,15 @@ export const AccountModal: React.FC<AccountModalProps> = ({
     reader.readAsText(file);
   };
 
-  const handleCloudPush = async () => {
+  const handleCloudSyncNow = async () => {
     setSyncingCloud(true);
+    setSyncNotice(null);
     saveCloudSyncUrl(cloudUrl);
-    const res = await pushAccountToCloud(account, cloudUrl);
+    const res = await syncAccountTwoWay(account, cloudUrl);
     setSyncingCloud(false);
+    if (res.ok && res.appliedFromCloud) {
+      onSyncComplete?.();
+    }
     setSyncNotice(res.message);
   };
 
@@ -172,7 +184,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
               <button
                 className="btn btn-secondary btn-sm"
                 disabled={syncingCloud || !cloudUrl.trim()}
-                onClick={handleCloudPush}
+                onClick={handleCloudSyncNow}
               >
                 <Cloud size={14} />
                 {syncingCloud ? 'Syncing…' : 'Sync Now'}

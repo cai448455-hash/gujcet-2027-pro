@@ -6,6 +6,8 @@ import {
   kvSetGlobal,
   migrateLegacyGuestDataToUser,
   setActiveStorageUserId,
+  setLastCloudSyncedAt,
+  setScopedLastModified,
 } from './storage';
 import {
   CloudAccountPayload,
@@ -14,6 +16,7 @@ import {
   loadCloudSyncUrl,
   pushAccountToCloud,
   restoreDataIntoScopedAccount,
+  syncAccountTwoWay,
 } from './cloudSync';
 
 const ACCOUNTS_KEY = 'gujcet2027_accounts_v1';
@@ -267,12 +270,7 @@ export async function signInWithCloudFallback(
   const localRes = signInAccount(usernameOrName, password);
   if (localRes.ok && localRes.account) {
     if (loadCloudSyncUrl()) {
-      // Pull latest cloud progress if newer
-      const cloud = await fetchAccountFromCloud(localRes.account.username);
-      if (cloud && cloud.updatedAt > localRes.account.lastLoginAt) {
-        setActiveStorageUserId(localRes.account.id);
-        restoreDataIntoScopedAccount(cloud);
-      }
+      await syncAccountTwoWay(localRes.account).catch(() => {});
     }
     return localRes;
   }
@@ -306,6 +304,10 @@ export function importAccountBundlePayload(payload: CloudAccountPayload): {
   const res = restoreDataIntoScopedAccount(payload);
   if (!res.ok) {
     return { ok: false, error: res.message };
+  }
+  if (payload.updatedAt) {
+    setScopedLastModified(payload.updatedAt);
+    setLastCloudSyncedAt(payload.updatedAt);
   }
   return { ok: true, account: acc };
 }

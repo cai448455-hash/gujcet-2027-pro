@@ -53,7 +53,7 @@ import {
   restoreActiveSessionNamespace,
   signOutAccount,
 } from './utils/auth';
-import { loadCloudSyncUrl, pushAccountToCloud } from './utils/cloudSync';
+import { loadCloudSyncUrl, syncAccountTwoWay } from './utils/cloudSync';
 import { buildReattemptFromAttempt } from './utils/testBuilder';
 import {
   checkForAppUpdate,
@@ -140,6 +140,8 @@ const AuthenticatedApp: React.FC<AuthenticatedAppProps> = ({
   const [accountModalOpen, setAccountModalOpen] = useState(false);
   const [availableUpdate, setAvailableUpdate] = useState<RemoteVersionInfo | null>(null);
   const [updateSourceUrl, setUpdateSourceUrl] = useState('');
+  const activeTestRef = React.useRef(false);
+  activeTestRef.current = Boolean(activeTest);
 
   // Lazy-load main question bank right after initial frame paint for instant startup on low-end phones
   useEffect(() => {
@@ -244,8 +246,21 @@ const AuthenticatedApp: React.FC<AuthenticatedAppProps> = ({
 
   const perf = useMemo(() => buildQuestionPerformance(attempts), [attempts]);
 
+  const triggerBackgroundCloudSync = () => {
+    if (account.id !== 'guest' && loadCloudSyncUrl()) {
+      syncAccountTwoWay(account)
+        .then((res) => {
+          if (res.ok && res.appliedFromCloud && !activeTestRef.current) {
+            reloadAccountDataAfterImport();
+          }
+        })
+        .catch(() => {});
+    }
+  };
+
   const handleToggleBookmark = (questionId: string) => {
     setBookmarks(toggleBookmarkStorage(questionId));
+    triggerBackgroundCloudSync();
   };
 
   const startNewTest = (cfg: ActiveTestConfig) => {
@@ -263,6 +278,7 @@ const AuthenticatedApp: React.FC<AuthenticatedAppProps> = ({
     setActiveTest(null);
     setResumeSessionData(null);
     setNavTab('chapters');
+    triggerBackgroundCloudSync();
   };
 
   const handleResumeSaved = () => {
@@ -276,12 +292,7 @@ const AuthenticatedApp: React.FC<AuthenticatedAppProps> = ({
     clearSavedTestSession();
     setSavedSession(null);
     setResumeSessionData(null);
-  };
-
-  const triggerBackgroundCloudSync = () => {
-    if (account.id !== 'guest' && loadCloudSyncUrl()) {
-      pushAccountToCloud(account).catch(() => {});
-    }
+    triggerBackgroundCloudSync();
   };
 
   const handleTestComplete = (attempt: TestAttempt) => {
@@ -308,6 +319,7 @@ const AuthenticatedApp: React.FC<AuthenticatedAppProps> = ({
     const next = [entry, ...weakTopics.filter((t) => t.key !== entry.key)];
     saveWeakTopics(next);
     setWeakTopics(next);
+    triggerBackgroundCloudSync();
   };
 
   const handleReattemptAttempt = (attempt: TestAttempt) => {
@@ -326,32 +338,38 @@ const AuthenticatedApp: React.FC<AuthenticatedAppProps> = ({
     const next = [entry, ...notebookEntries.filter((e) => e.questionId !== entry.questionId)];
     saveCorrectionNotebook(next);
     setNotebookEntries(next);
+    triggerBackgroundCloudSync();
   };
 
   const handleUpdateNotebookNote = (questionId: string, note: string) => {
     setNotebookEntries(updateCorrectionNote(questionId, note));
+    triggerBackgroundCloudSync();
   };
 
   const handleAddCustomQuestions = (newQs: Question[]) => {
     const merged = [...newQs, ...customQuestions];
     setCustomQuestions(merged);
     saveCustomQuestions(merged);
+    triggerBackgroundCloudSync();
   };
 
   const handleDeleteCustomQuestion = (id: string) => {
     const next = customQuestions.filter((q) => q.id !== id);
     setCustomQuestions(next);
     saveCustomQuestions(next);
+    triggerBackgroundCloudSync();
   };
 
   const handleClearCustomQuestions = () => {
     setCustomQuestions([]);
     saveCustomQuestions([]);
+    triggerBackgroundCloudSync();
   };
 
   const handleClearHistory = () => {
     clearAllAttempts();
     setAttempts([]);
+    triggerBackgroundCloudSync();
   };
 
   const handleRetryQuestions = (questions: Question[], title: string) => {
@@ -376,6 +394,46 @@ const AuthenticatedApp: React.FC<AuthenticatedAppProps> = ({
     setBookmarks(loadBookmarks());
     setSavedSession(loadSavedTestSession());
   };
+
+  // Automatic 2-way Firebase Cloud Sync on boot, window focus, tab resume, and every 20s
+  useEffect(() => {
+    if (account.id === 'guest') return;
+    let cancelled = false;
+    let lastCheckedAt = 0;
+
+    const runSync = async (force = false) => {
+      if (cancelled || !loadCloudSyncUrl()) return;
+      const now = Date.now();
+      if (!force && now - lastCheckedAt < 5000) return;
+      lastCheckedAt = now;
+      const res = await syncAccountTwoWay(account);
+      if (!cancelled && res.ok && res.appliedFromCloud && !activeTestRef.current) {
+        reloadAccountDataAfterImport();
+      }
+    };
+
+    const bootSync = window.setTimeout(() => runSync(true), 400);
+    const intervalId = window.setInterval(() => {
+      if (document.visibilityState === 'visible' && !activeTestRef.current) {
+        runSync(false);
+      }
+    }, 20000);
+    const onFocusOrVisible = () => {
+      if (document.visibilityState === 'visible') {
+        runSync(false);
+      }
+    };
+
+    document.addEventListener('visibilitychange', onFocusOrVisible);
+    window.addEventListener('focus', onFocusOrVisible);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(bootSync);
+      window.clearInterval(intervalId);
+      document.removeEventListener('visibilitychange', onFocusOrVisible);
+      window.removeEventListener('focus', onFocusOrVisible);
+    };
+  }, [account]);
 
   if (activeTest) {
     return (
@@ -636,6 +694,9 @@ const AuthenticatedApp: React.FC<AuthenticatedAppProps> = ({
         onImportComplete={() => {
           reloadAccountDataAfterImport();
           setAccountModalOpen(false);
+        }}
+        onSyncComplete={() => {
+          reloadAccountDataAfterImport();
         }}
       />
     </div>
