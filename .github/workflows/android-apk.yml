@@ -1,0 +1,92 @@
+name: Build Android APK & Deploy Live Phone App
+
+on:
+  push:
+    branches: ["main", "master"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "gujcet-build-deploy"
+  cancel-in-progress: false
+
+jobs:
+  build-apk-and-pwa:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build web & offline PWA bundle
+        run: npm run build
+
+      - name: Setup Java 17 for Android build
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Cache Android debug keystore (keeps APK signature consistent for in-place updates)
+        uses: actions/cache@v4
+        with:
+          path: ~/.android
+          key: gujcet-android-debug-keystore-v1
+
+      - name: Sync Capacitor Android assets
+        run: npx cap sync android
+
+      - name: Make Gradle wrapper executable
+        run: chmod +x android/gradlew
+
+      - name: Build Android APK
+        working-directory: android
+        run: ./gradlew assembleDebug -PVERSION_CODE=${{ github.run_number }} -PVERSION_NAME=1.0.${{ github.run_number }}
+
+      - name: Rename APK for easy download
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk GUJCET-2027-Pro-v1.0.${{ github.run_number }}.apk
+
+      - name: Upload APK as GitHub Workflow Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: GUJCET-2027-Pro-APK
+          path: GUJCET-2027-Pro-v1.0.${{ github.run_number }}.apk
+
+      - name: Publish APK to GitHub Release (latest)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: GUJCET 2027 Pro — Latest Android APK
+          body: |
+            Automated build v1.0.${{ github.run_number }}.
+            Download **GUJCET-2027-Pro-v1.0.${{ github.run_number }}.apk** on your Android phone and tap to install or update in-place without uninstalling.
+          files: GUJCET-2027-Pro-v1.0.${{ github.run_number }}.apk
+
+      - name: Upload dist for GitHub Pages (enables 1-tap OK in-app updates)
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./dist
+
+  deploy-pages:
+    needs: build-apk-and-pwa
+    if: ${{ github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master' }}
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy live PWA to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

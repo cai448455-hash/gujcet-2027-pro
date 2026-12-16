@@ -1,0 +1,52 @@
+=====================================================================
+  HOW TO GET THE APK & 1-TAP AUTOMATIC UPDATES ON YOUR ANDROID PHONE
+  (Beginner Guide — No Coding or Android Studio Needed!)
+=====================================================================
+
+PART 1: ONE-TIME GITHUB SETUP (Takes ~3 minutes)
+---------------------------------------------------------------------
+1. Go to https://github.com in your browser and create a free account
+   (or sign in).
+2. Click the "+" icon at top-right -> "New repository".
+   - Name it: gujcet-2027-pro
+   - Keep it Public (recommended so GitHub Pages & APK download work
+     free without login on your phone) or Private.
+   - Do NOT check "Add a README". Click "Create repository".
+3. Copy the repository URL shown (looks like:
+   https://github.com/YOUR_USERNAME/gujcet-2027-pro.git ).
+4. On your PC, double-click:
+     publish-update.bat
+   - Paste that GitHub URL when asked.
+   - A small GitHub sign-in window will appear -> click "Sign in with
+     your browser" and approve.
+5. Turn on Automatic Live Phone Updates (GitHub Pages) ONCE:
+   - Open your repository on github.com -> click "Settings" tab ->
+     "Pages" (left menu).
+   - Under "Build and deployment -> Source", change "Deploy from a
+     branch" to "GitHub Actions". Done!
+
+PART 2: INSTALLING ON YOUR ANDROID PHONE (Choose Either Way!)
+---------------------------------------------------------------------
+WAY A (BEST — 1-Tap "OK" Popup Auto-Updates Without Reinstalling!):
+1. Wait ~2 minutes after running publish-update.bat.
+2. Open your GitHub Pages link in Chrome on your phone:
+     https://YOUR_USERNAME.github.io/gujcet-2027-pro/
+3. Tap Chrome menu (3 dots) -> "Install app" (or "Add to Home screen").
+4. It installs as a standalone offline app on your phone!
+5. Whenever you upgrade anything on your PC later:
+   - Just double-click publish-update.bat on your PC.
+   - Next time you open the app on your phone (with internet), a
+     popup appears automatically:
+       "App Update Available! -> [ OK — Update Now ]"
+   - Tap OK and it updates in 2 seconds WITHOUT uninstalling!
+   - Your Correction Notebook, Weak Topics & Test History stay 100% safe.
+
+WAY B (IF YOU ALSO WANT A REAL .APK FILE):
+1. Open your repository on github.com -> click "Releases" (right side)
+   or the "Actions" tab -> latest run -> "GUJCET-2027-Pro-APK".
+2. Download GUJCET-2027-Pro-v1.0.x.apk directly on your phone and tap
+   to install.
+3. Tip inside the APK: Tap the Update icon (top-right refresh button),
+   paste your GitHub Pages link (https://YOUR_USERNAME.github.io/gujcet-2027-pro),
+   and tap "Check for Updates" so the APK can also pull live updates!
+=====================================================================

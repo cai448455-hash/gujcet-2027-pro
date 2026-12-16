@@ -1,0 +1,589 @@
+import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
+import {
+  BarChart3,
+  BookMarked,
+  BookOpenCheck,
+  Database,
+  GraduationCap,
+  Moon,
+  RefreshCw,
+  Sliders,
+  Sun,
+  Trophy,
+  Zap,
+} from 'lucide-react';
+import {
+  ActiveTestConfig,
+  CorrectionEntry,
+  Question,
+  SavedTestSession,
+  TestAttempt,
+  WeakTopicEntry,
+} from './types/exam';
+import {
+  buildQuestionPerformance,
+  clearAllAttempts,
+  clearSavedTestSession,
+  loadAttempts,
+  loadBookmarks,
+  loadCorrectionNotebook,
+  loadCustomQuestions,
+  loadLiteMode,
+  loadSavedTestSession,
+  loadTheme,
+  loadWeakTopics,
+  recordMistakesToNotebook,
+  recordWeakTopicsFromAttempt,
+  removeFromCorrectionNotebook,
+  removeWeakTopic,
+  saveActiveTestSession,
+  saveAttempt,
+  saveCorrectionNotebook,
+  saveCustomQuestions,
+  saveLiteMode,
+  saveTheme,
+  saveWeakTopics,
+  toggleBookmarkStorage,
+  updateCorrectionNote,
+} from './utils/storage';
+import { buildReattemptFromAttempt } from './utils/testBuilder';
+import {
+  checkForAppUpdate,
+  getCurrentBuildInfo,
+  RemoteVersionInfo,
+} from './utils/updater';
+import { DashboardView } from './components/DashboardView';
+import { UpdateModal } from './components/UpdateModal';
+
+// Lazy-load secondary views & CBT engine so startup stays fast & light on low-end laptops
+const MockSimulatorView = lazy(() =>
+  import('./components/MockSimulatorView').then((m) => ({ default: m.MockSimulatorView }))
+);
+const CustomBuilderView = lazy(() =>
+  import('./components/CustomBuilderView').then((m) => ({ default: m.CustomBuilderView }))
+);
+const CorrectionNotebookView = lazy(() =>
+  import('./components/CorrectionNotebookView').then((m) => ({ default: m.CorrectionNotebookView }))
+);
+const AnalyticsView = lazy(() =>
+  import('./components/AnalyticsView').then((m) => ({ default: m.AnalyticsView }))
+);
+const QuestionBankView = lazy(() =>
+  import('./components/QuestionBankView').then((m) => ({ default: m.QuestionBankView }))
+);
+const TestEngine = lazy(() =>
+  import('./components/TestEngine').then((m) => ({ default: m.TestEngine }))
+);
+const ResultReview = lazy(() =>
+  import('./components/ResultReview').then((m) => ({ default: m.ResultReview }))
+);
+
+type NavTab = 'chapters' | 'mocks' | 'custom' | 'notebook' | 'analytics' | 'bank';
+
+const ViewFallback: React.FC = () => (
+  <div className="page-container">
+    <div className="card empty-state">
+      <p className="muted-text">Loading view…</p>
+    </div>
+  </div>
+);
+
+export const App: React.FC = () => {
+  const [navTab, setNavTab] = useState<NavTab>('chapters');
+  const [theme, setTheme] = useState<'dark' | 'light'>(() => loadTheme());
+  const [liteMode, setLiteMode] = useState<boolean>(() => loadLiteMode());
+  const [builtinQuestions, setBuiltinQuestions] = useState<Question[]>([]);
+  const [outsideQuestions, setOutsideQuestions] = useState<Question[]>([]);
+  const [bankReady, setBankReady] = useState(false);
+  const [attempts, setAttempts] = useState<TestAttempt[]>(() => loadAttempts());
+  const [notebookEntries, setNotebookEntries] = useState<CorrectionEntry[]>(() =>
+    loadCorrectionNotebook(loadAttempts())
+  );
+  const [customQuestions, setCustomQuestions] = useState<Question[]>(() =>
+    loadCustomQuestions()
+  );
+  const [bookmarks, setBookmarks] = useState<string[]>(() => loadBookmarks());
+  const [savedSession, setSavedSession] = useState<SavedTestSession | null>(() =>
+    loadSavedTestSession()
+  );
+  const [activeTest, setActiveTest] = useState<ActiveTestConfig | null>(null);
+  const [resumeSessionData, setResumeSessionData] = useState<SavedTestSession | null>(null);
+  const [reviewAttempt, setReviewAttempt] = useState<TestAttempt | null>(null);
+  const [updateModalOpen, setUpdateModalOpen] = useState(false);
+  const [availableUpdate, setAvailableUpdate] = useState<RemoteVersionInfo | null>(null);
+  const [updateSourceUrl, setUpdateSourceUrl] = useState('');
+
+  // Lazy-load main question bank right after initial frame paint for instant startup on low-end phones
+  useEffect(() => {
+    let cancelled = false;
+    const timer = window.setTimeout(() => {
+      import('./data').then((mod) => {
+        if (!cancelled) {
+          setBuiltinQuestions(mod.BUILTIN_QUESTIONS);
+          setBankReady(true);
+        }
+      });
+    }, 0);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, []);
+
+  // Load Outside-Bank questions on-demand (or when needed by Custom Builder / Analytics / Notebook / Review)
+  const needsOutsideBank =
+    navTab === 'custom' ||
+    navTab === 'analytics' ||
+    navTab === 'notebook' ||
+    Boolean(reviewAttempt);
+
+  useEffect(() => {
+    if (!needsOutsideBank || outsideQuestions.length > 0) return;
+    let cancelled = false;
+    import('./data/outside').then((mod) => {
+      if (!cancelled) {
+        setOutsideQuestions(mod.OUTSIDE_CUSTOM_QUESTIONS);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [needsOutsideBank, outsideQuestions.length]);
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    saveTheme(theme);
+  }, [theme]);
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-lite', liteMode ? 'true' : 'false');
+    saveLiteMode(liteMode);
+  }, [liteMode]);
+
+  // Automatic OTA update check on startup, foreground resume, and Service Worker update
+  useEffect(() => {
+    const runCheck = () => {
+      checkForAppUpdate().then((res) => {
+        if (res.hasUpdate && res.remote) {
+          setAvailableUpdate(res.remote);
+          setUpdateSourceUrl(res.sourceUrl);
+          setUpdateModalOpen(true);
+        }
+      });
+    };
+
+    const bootTimer = window.setTimeout(runCheck, 1500);
+    const onVisChange = () => {
+      if (document.visibilityState === 'visible') runCheck();
+    };
+    const onSwUpdate = () => {
+      const cur = getCurrentBuildInfo();
+      setAvailableUpdate({
+        version: cur.version,
+        buildId: `${cur.buildId}-new`,
+        builtAt: new Date().toISOString(),
+      });
+      setUpdateModalOpen(true);
+    };
+
+    document.addEventListener('visibilitychange', onVisChange);
+    window.addEventListener('gujcet:sw-update', onSwUpdate);
+    return () => {
+      window.clearTimeout(bootTimer);
+      document.removeEventListener('visibilitychange', onVisChange);
+      window.removeEventListener('gujcet:sw-update', onSwUpdate);
+    };
+  }, []);
+
+  const allQuestions = useMemo(
+    () => [...customQuestions, ...builtinQuestions],
+    [customQuestions, builtinQuestions]
+  );
+
+  const combinedPool = useMemo(
+    () => [...allQuestions, ...outsideQuestions],
+    [allQuestions, outsideQuestions]
+  );
+
+  // Include exclusive Outside-Bank questions in lookup so ResultReview & CorrectionNotebook resolve them
+  const questionLookup = useMemo(
+    () => new Map(combinedPool.map((q) => [q.id, q])),
+    [combinedPool]
+  );
+
+  const [weakTopics, setWeakTopics] = useState<WeakTopicEntry[]>(() =>
+    loadWeakTopics()
+  );
+
+  // One-time migration for existing users upgrading from pre-WeakTopics history once banks finish loading
+  const seededWeakRef = React.useRef(false);
+  useEffect(() => {
+    if (seededWeakRef.current || !bankReady) return;
+    seededWeakRef.current = true;
+    if (weakTopics.length === 0 && attempts.length > 0) {
+      const migrated = loadWeakTopics(questionLookup, attempts);
+      if (migrated.length > 0) setWeakTopics(migrated);
+    }
+  }, [bankReady, attempts, questionLookup, weakTopics.length]);
+
+  const perf = useMemo(() => buildQuestionPerformance(attempts), [attempts]);
+
+  const handleToggleBookmark = (questionId: string) => {
+    setBookmarks(toggleBookmarkStorage(questionId));
+  };
+
+  const startNewTest = (cfg: ActiveTestConfig) => {
+    setResumeSessionData(null);
+    setActiveTest(cfg);
+  };
+
+  const handleSaveProgress = (session: SavedTestSession) => {
+    // Persist immediately to disk/localStorage without re-rendering App mid-test
+    saveActiveTestSession(session);
+  };
+
+  const handleSaveAndPause = (session: SavedTestSession) => {
+    saveActiveTestSession(session);
+    setSavedSession(session);
+    setActiveTest(null);
+    setResumeSessionData(null);
+    setNavTab('chapters');
+  };
+
+  const handleResumeSaved = () => {
+    if (!savedSession) return;
+    setReviewAttempt(null);
+    setResumeSessionData(savedSession);
+    setActiveTest(savedSession.config);
+  };
+
+  const handleDiscardSaved = () => {
+    clearSavedTestSession();
+    setSavedSession(null);
+    setResumeSessionData(null);
+  };
+
+  const handleTestComplete = (attempt: TestAttempt) => {
+    const updated = saveAttempt(attempt);
+    setAttempts(updated);
+    const updatedNotebook = recordMistakesToNotebook(attempt);
+    setNotebookEntries(updatedNotebook);
+    const updatedWeakTopics = recordWeakTopicsFromAttempt(attempt, questionLookup);
+    setWeakTopics(updatedWeakTopics);
+    clearSavedTestSession();
+    setSavedSession(null);
+    setResumeSessionData(null);
+    setActiveTest(null);
+    setReviewAttempt(attempt);
+  };
+
+  const handleRemoveWeakTopic = (key: string) => {
+    setWeakTopics(removeWeakTopic(key));
+  };
+
+  const handleRestoreWeakTopic = (entry: WeakTopicEntry) => {
+    const next = [entry, ...weakTopics.filter((t) => t.key !== entry.key)];
+    saveWeakTopics(next);
+    setWeakTopics(next);
+  };
+
+  const handleReattemptAttempt = (attempt: TestAttempt) => {
+    const cfg = buildReattemptFromAttempt(attempt, questionLookup);
+    if (cfg.questions.length === 0) return;
+    setReviewAttempt(null);
+    startNewTest(cfg);
+  };
+
+  const handleRemoveNotebookEntry = (questionId: string) => {
+    setNotebookEntries(removeFromCorrectionNotebook(questionId));
+  };
+
+  const handleRestoreNotebookEntry = (entry: CorrectionEntry) => {
+    const next = [entry, ...notebookEntries.filter((e) => e.questionId !== entry.questionId)];
+    saveCorrectionNotebook(next);
+    setNotebookEntries(next);
+  };
+
+  const handleUpdateNotebookNote = (questionId: string, note: string) => {
+    setNotebookEntries(updateCorrectionNote(questionId, note));
+  };
+
+  const handleAddCustomQuestions = (newQs: Question[]) => {
+    const merged = [...newQs, ...customQuestions];
+    setCustomQuestions(merged);
+    saveCustomQuestions(merged);
+  };
+
+  const handleDeleteCustomQuestion = (id: string) => {
+    const next = customQuestions.filter((q) => q.id !== id);
+    setCustomQuestions(next);
+    saveCustomQuestions(next);
+  };
+
+  const handleClearCustomQuestions = () => {
+    setCustomQuestions([]);
+    saveCustomQuestions([]);
+  };
+
+  const handleClearHistory = () => {
+    clearAllAttempts();
+    setAttempts([]);
+  };
+
+  const handleRetryQuestions = (questions: Question[], title: string) => {
+    setReviewAttempt(null);
+    setActiveTest({
+      id: `retry-${Date.now()}`,
+      title,
+      mode: 'custom-mix',
+      subjectScope: 'group-a',
+      questions,
+      timeLimitSeconds: 0,
+      instantFeedback: true,
+      negativeMarking: false,
+    });
+  };
+
+  if (activeTest) {
+    return (
+      <Suspense fallback={<ViewFallback />}>
+        <TestEngine
+          config={activeTest}
+          initialSession={resumeSessionData}
+          bookmarks={bookmarks}
+          onToggleBookmark={handleToggleBookmark}
+          onSaveProgress={handleSaveProgress}
+          onSaveAndPause={handleSaveAndPause}
+          onComplete={handleTestComplete}
+          onExit={() => {
+            clearSavedTestSession();
+            setSavedSession(null);
+            setResumeSessionData(null);
+            setActiveTest(null);
+          }}
+        />
+      </Suspense>
+    );
+  }
+
+  return (
+    <div className="app-shell">
+      <header className="top-navbar">
+        <div className="navbar-inner">
+          <button
+            className="brand-btn"
+            onClick={() => {
+              setReviewAttempt(null);
+              setNavTab('chapters');
+            }}
+          >
+            <div className="brand-logo">
+              <GraduationCap size={20} />
+            </div>
+            <div className="brand-text">
+              <strong>GUJCET 2027 Pro</strong>
+              <span>Group A · PCM CBT Suite</span>
+            </div>
+          </button>
+
+          <nav className="nav-links">
+            <button
+              className={`nav-btn ${!reviewAttempt && navTab === 'chapters' ? 'active' : ''}`}
+              onClick={() => {
+                setReviewAttempt(null);
+                setNavTab('chapters');
+              }}
+            >
+              <BookOpenCheck size={16} />
+              Chapterwise
+            </button>
+            <button
+              className={`nav-btn ${!reviewAttempt && navTab === 'mocks' ? 'active' : ''}`}
+              onClick={() => {
+                setReviewAttempt(null);
+                setNavTab('mocks');
+              }}
+            >
+              <Trophy size={16} />
+              Full Mocks
+            </button>
+            <button
+              className={`nav-btn ${!reviewAttempt && navTab === 'custom' ? 'active' : ''}`}
+              onClick={() => {
+                setReviewAttempt(null);
+                setNavTab('custom');
+              }}
+            >
+              <Sliders size={16} />
+              Custom Builder
+            </button>
+            <button
+              className={`nav-btn ${!reviewAttempt && navTab === 'notebook' ? 'active' : ''}`}
+              onClick={() => {
+                setReviewAttempt(null);
+                setNavTab('notebook');
+              }}
+            >
+              <BookMarked size={16} />
+              Correction Notebook
+              {notebookEntries.length > 0 && (
+                <span className="nav-badge">{notebookEntries.length}</span>
+              )}
+            </button>
+            <button
+              className={`nav-btn ${!reviewAttempt && navTab === 'analytics' ? 'active' : ''}`}
+              onClick={() => {
+                setReviewAttempt(null);
+                setNavTab('analytics');
+              }}
+            >
+              <BarChart3 size={16} />
+              Analytics
+            </button>
+            <button
+              className={`nav-btn ${!reviewAttempt && navTab === 'bank' ? 'active' : ''}`}
+              onClick={() => {
+                setReviewAttempt(null);
+                setNavTab('bank');
+              }}
+            >
+              <Database size={16} />
+              Question Bank
+            </button>
+          </nav>
+
+          <div className="btn-row">
+            <button
+              className="icon-btn"
+              onClick={() => setUpdateModalOpen(true)}
+              title="Check for App Updates"
+              style={{ position: 'relative' }}
+            >
+              <RefreshCw size={16} />
+              {availableUpdate && (
+                <span
+                  style={{
+                    position: 'absolute',
+                    top: '4px',
+                    right: '4px',
+                    width: '8px',
+                    height: '8px',
+                    borderRadius: '50%',
+                    backgroundColor: '#10b981',
+                  }}
+                />
+              )}
+            </button>
+            <button
+              className={`btn btn-sm ${liteMode ? 'btn-primary' : 'btn-secondary'}`}
+              onClick={() => setLiteMode((v) => !v)}
+              title="Lite Mode disables shadows, blurs & animations for low-end laptops"
+            >
+              <Zap size={14} />
+              {liteMode ? 'Lite: ON' : 'Lite Mode'}
+            </button>
+            <button
+              className="icon-btn theme-btn"
+              onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+              title="Toggle Light / Dark Theme"
+            >
+              {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main className="main-content">
+        <Suspense fallback={<ViewFallback />}>
+          {reviewAttempt ? (
+            <ResultReview
+              attempt={reviewAttempt}
+              questionLookup={questionLookup}
+              bookmarks={bookmarks}
+              onToggleBookmark={handleToggleBookmark}
+              onRetryQuestions={handleRetryQuestions}
+              onReattemptTest={handleReattemptAttempt}
+              onOpenNotebook={() => {
+                setReviewAttempt(null);
+                setNavTab('notebook');
+              }}
+              onBack={() => setReviewAttempt(null)}
+            />
+          ) : navTab === 'chapters' ? (
+            <DashboardView
+              allQuestions={allQuestions}
+              attempts={attempts}
+              perf={perf}
+              bookmarks={bookmarks}
+              notebookCount={notebookEntries.length}
+              savedSession={savedSession}
+              onResumeSaved={handleResumeSaved}
+              onDiscardSaved={handleDiscardSaved}
+              onStartTest={startNewTest}
+              onInspectAttempt={(att) => setReviewAttempt(att)}
+              onReattemptAttempt={handleReattemptAttempt}
+              onNavigate={(tab) => setNavTab(tab)}
+            />
+          ) : navTab === 'mocks' ? (
+            <MockSimulatorView
+              allQuestions={allQuestions}
+              onStartTest={startNewTest}
+            />
+          ) : navTab === 'custom' ? (
+            <CustomBuilderView
+              mainQuestions={allQuestions}
+              outsideQuestions={outsideQuestions}
+              perf={perf}
+              bookmarks={bookmarks}
+              onStartTest={startNewTest}
+            />
+          ) : navTab === 'notebook' ? (
+            <CorrectionNotebookView
+              entries={notebookEntries}
+              questionLookup={questionLookup}
+              onRemoveEntry={handleRemoveNotebookEntry}
+              onRestoreEntry={handleRestoreNotebookEntry}
+              onUpdateNote={handleUpdateNotebookNote}
+              onStartTest={startNewTest}
+            />
+          ) : navTab === 'analytics' ? (
+            <AnalyticsView
+              allQuestions={allQuestions}
+              combinedPool={combinedPool}
+              attempts={attempts}
+              perf={perf}
+              weakTopics={weakTopics}
+              onInspectAttempt={(att) => setReviewAttempt(att)}
+              onReattemptAttempt={handleReattemptAttempt}
+              onStartTest={startNewTest}
+              onRemoveWeakTopic={handleRemoveWeakTopic}
+              onRestoreWeakTopic={handleRestoreWeakTopic}
+              onClearHistory={handleClearHistory}
+            />
+          ) : (
+            <QuestionBankView
+              builtInQuestions={builtinQuestions}
+              customQuestions={customQuestions}
+              onAddCustomQuestions={handleAddCustomQuestions}
+              onDeleteCustomQuestion={handleDeleteCustomQuestion}
+              onClearCustomQuestions={handleClearCustomQuestions}
+            />
+          )}
+        </Suspense>
+      </main>
+
+      <UpdateModal
+        open={updateModalOpen}
+        updateAvailable={availableUpdate}
+        sourceUrl={updateSourceUrl}
+        onClose={() => setUpdateModalOpen(false)}
+        onUpdateFound={(remote, url) => {
+          setAvailableUpdate(remote);
+          setUpdateSourceUrl(url);
+        }}
+      />
+    </div>
+  );
+};
+
+export default App;
