@@ -1,10 +1,10 @@
-const CACHE_NAME = 'gujcet-2027-pro-v2';
+const CACHE_NAME = 'gujcet-2027-pro-__SW_BUILD_ID__';
+const PRECACHE_URLS = __SW_PRECACHE_URLS__;
 
 self.addEventListener('install', (event) => {
+  self.skipWaiting();
   event.waitUntil(
-    caches
-      .open(CACHE_NAME)
-      .then((cache) => cache.addAll(['./', './index.html', './manifest.webmanifest', './icon.svg']))
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE_URLS))
   );
 });
 
@@ -34,43 +34,39 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Never cache version.json so OTA update checks always hit the server
-  if (url.pathname.endsWith('/version.json')) {
+  // Never cache version.json or sw.js so OTA update checks always hit network
+  if (url.pathname.endsWith('/version.json') || url.pathname.endsWith('/sw.js')) {
     event.respondWith(fetch(req, { cache: 'no-store' }));
     return;
   }
 
-  // Cache-first for static hashed assets & KaTeX fonts (fast on low-end phones)
-  if (
-    url.pathname.includes('/assets/') ||
-    url.pathname.endsWith('.woff2') ||
-    url.pathname.endsWith('.ttf')
-  ) {
+  // Network-first for HTML navigation so updates appear cleanly, with offline fallback
+  if (req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('/index.html')) {
     event.respondWith(
-      caches.match(req).then((cached) => {
-        if (cached) return cached;
-        return fetch(req).then((res) => {
+      fetch(req, { cache: 'no-cache' })
+        .then((res) => {
           if (res.ok) {
             const copy = res.clone();
             caches.open(CACHE_NAME).then((c) => c.put(req, copy));
           }
           return res;
-        });
-      })
+        })
+        .catch(() => caches.match(req).then((r) => r || caches.match('./index.html')))
     );
     return;
   }
 
-  // Network-first with offline fallback for navigation / root
+  // Cache-first for hashed JS/CSS chunks & KaTeX fonts (instant on low-end phones)
   event.respondWith(
-    fetch(req, { cache: 'no-cache' })
-      .then((res) => {
+    caches.match(req).then((cached) => {
+      if (cached) return cached;
+      return fetch(req).then((res) => {
         if (res.ok) {
           const copy = res.clone();
           caches.open(CACHE_NAME).then((c) => c.put(req, copy));
         }
         return res;
-      })
-      .catch(() => caches.match(req).then((r) => r || caches.match('./index.html')))
+      });
+    })
   );
 });

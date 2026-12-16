@@ -2,19 +2,40 @@ import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
+const rootDir = path.dirname(fileURLToPath(import.meta.url));
 const pkg = JSON.parse(
-  fs.readFileSync(path.resolve(__dirname, 'package.json'), 'utf8')
+  fs.readFileSync(path.resolve(rootDir, 'package.json'), 'utf8')
 ) as { version: string };
 
 const BUILD_ID = `${pkg.version}-${Date.now()}`;
 const BUILT_AT = new Date().toISOString();
 
-function versionManifestPlugin(): Plugin {
+function walkFiles(dir: string, baseDir: string): string[] {
+  const results: string[] = [];
+  if (!fs.existsSync(dir)) return results;
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      results.push(...walkFiles(full, baseDir));
+    } else {
+      const rel = path.relative(baseDir, full).replace(/\\/g, '/');
+      if (rel !== 'sw.js' && rel !== 'version.json') {
+        results.push(`./${rel}`);
+      }
+    }
+  }
+  return results;
+}
+
+function versionAndSwPlugin(): Plugin {
   return {
-    name: 'gujcet-version-manifest',
+    name: 'gujcet-version-and-sw',
     writeBundle(options) {
-      const outDir = options.dir ?? path.resolve(__dirname, 'dist');
+      const outDir = options.dir ?? path.resolve(rootDir, 'dist');
+
+      // 1. Write version.json
       const manifest = {
         version: pkg.version,
         buildId: BUILD_ID,
@@ -26,6 +47,20 @@ function versionManifestPlugin(): Plugin {
         JSON.stringify(manifest, null, 2),
         'utf8'
       );
+
+      // 2. Stamp dist/sw.js with unique BUILD_ID and complete precache asset list
+      const swPath = path.join(outDir, 'sw.js');
+      if (fs.existsSync(swPath)) {
+        const allAssets = walkFiles(outDir, outDir);
+        const precacheList = Array.from(new Set(['./', ...allAssets]));
+        let swCode = fs.readFileSync(swPath, 'utf8');
+        swCode = swCode.replace('__SW_BUILD_ID__', BUILD_ID);
+        swCode = swCode.replace(
+          '__SW_PRECACHE_URLS__',
+          JSON.stringify(precacheList)
+        );
+        fs.writeFileSync(swPath, swCode, 'utf8');
+      }
     },
   };
 }
@@ -36,7 +71,7 @@ export default defineConfig({
     __APP_VERSION__: JSON.stringify(pkg.version),
     __APP_BUILD_ID__: JSON.stringify(BUILD_ID),
   },
-  plugins: [react(), versionManifestPlugin()],
+  plugins: [react(), versionAndSwPlugin()],
   build: {
     chunkSizeWarningLimit: 600,
     rolldownOptions: {

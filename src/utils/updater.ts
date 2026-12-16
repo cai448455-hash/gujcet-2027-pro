@@ -3,10 +3,10 @@ export interface RemoteVersionInfo {
   buildId: string;
   builtAt: string;
   notes?: string;
-  apkUrl?: string;
 }
 
 const UPDATE_URL_KEY = 'gujcet2027_update_url_v1';
+export const DEFAULT_LIVE_APP_URL = 'https://cai448455-hash.github.io/gujcet-2027-pro';
 
 export function getCurrentBuildInfo(): { version: string; buildId: string } {
   return {
@@ -41,9 +41,20 @@ export async function checkForAppUpdate(
   customBaseUrl?: string
 ): Promise<{ hasUpdate: boolean; remote: RemoteVersionInfo | null; sourceUrl: string }> {
   const current = getCurrentBuildInfo();
-  const base = (customBaseUrl ?? loadCustomUpdateUrl()).trim().replace(/\/+$/, '');
+  const saved = (customBaseUrl ?? loadCustomUpdateUrl()).trim().replace(/\/+$/, '');
 
-  // In browser/PWA/Wi-Fi mode, check relative ./version.json; in native APK, check saved URL if set
+  // If running on Capacitor local origin (https://localhost) or Electron file://, check the live GitHub Pages URL automatically
+  const isCapacitorLocalOrigin =
+    isNativeCapacitorApp() &&
+    (window.location.hostname === 'localhost' || window.location.protocol === 'capacitor:');
+  const isFileOrigin = window.location.protocol === 'file:';
+
+  const base =
+    saved ||
+    (isCapacitorLocalOrigin || isFileOrigin
+      ? DEFAULT_LIVE_APP_URL
+      : '');
+
   const targetUrl = base
     ? `${base}/version.json?t=${Date.now()}`
     : window.location.protocol.startsWith('http')
@@ -72,23 +83,19 @@ export async function checkForAppUpdate(
 
 export async function applyOtaUpdateAndReload(): Promise<void> {
   try {
-    if ('serviceWorker' in navigator) {
-      const reg = await navigator.serviceWorker.getRegistration();
-      if (reg?.waiting) {
-        reg.waiting.postMessage({ type: 'SKIP_WAITING' });
-      }
-      if (reg) {
-        await reg.update().catch(() => {});
-      }
-    }
+    // Clear all Service Worker caches and unregister old SW so browser pulls fresh index.html & chunks
     if ('caches' in window) {
       const keys = await caches.keys();
       await Promise.all(keys.map((k) => caches.delete(k)));
     }
+    if ('serviceWorker' in navigator) {
+      const regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map((r) => r.unregister()));
+    }
   } catch {
-    // ignore cache errors and still reload cleanly
+    // ignore cache/SW errors and force fresh reload
   }
   const url = new URL(window.location.href);
-  url.searchParams.set('_updated', String(Date.now()));
+  url.searchParams.set('_v', String(Date.now()));
   window.location.replace(url.toString());
 }

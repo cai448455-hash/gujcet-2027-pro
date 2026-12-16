@@ -130,7 +130,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
           </button>
           <button className="btn btn-danger" onClick={onSignOut}>
             {account.id === 'guest' ? <UserPlus size={15} /> : <LogOut size={15} />}
-            {account.id === 'guest' ? 'Sign In / Create Account' : 'Sign Out / Switch Account'}
+            {account.id === 'guest' ? 'Sign In / Create Account' : 'Log Out'}
           </button>
         </div>
       </div>

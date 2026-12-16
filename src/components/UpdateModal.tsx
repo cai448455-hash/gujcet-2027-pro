@@ -56,9 +56,9 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
 
   const handleOkUpdate = async () => {
     setUpdating(true);
-    if (isNative && customUrl.trim()) {
-      const target = customUrl.trim().replace(/\/+$/, '');
-      window.location.href = target;
+    if (window.location.protocol === 'file:') {
+      setUpdating(false);
+      setStatusMsg('You are on the offline Windows .exe. Re-run "npm run electron:build" on PC to update the .exe.');
       return;
     }
     await applyOtaUpdateAndReload();
@@ -93,6 +93,11 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
               <p className="muted-text" style={{ fontSize: '12px' }}>
                 Source: <code>{sourceUrl}</code>
               </p>
+            )}
+            {statusMsg && (
+              <div className="status-banner" style={{ fontSize: '13px' }}>
+                {statusMsg}
+              </div>
             )}
             <div className="modal-actions">
               <button className="btn btn-secondary" onClick={onClose} disabled={updating}>

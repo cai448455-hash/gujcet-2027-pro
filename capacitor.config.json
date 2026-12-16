@@ -3,6 +3,7 @@
   "appName": "GUJCET 2027 Pro",
   "webDir": "dist",
   "server": {
+    "url": "https://cai448455-hash.github.io/gujcet-2027-pro/",
     "androidScheme": "https"
   },
   "android": {
