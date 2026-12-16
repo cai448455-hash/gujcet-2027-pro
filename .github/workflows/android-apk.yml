@@ -15,7 +15,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build-apk-and-pwa:
+  build-apk:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -74,19 +74,38 @@ jobs:
             Download **GUJCET-2027-Pro-v1.0.${{ github.run_number }}.apk** on your Android phone and tap to install or update in-place without uninstalling.
           files: GUJCET-2027-Pro-v1.0.${{ github.run_number }}.apk
 
-      - name: Upload dist for GitHub Pages (enables 1-tap OK in-app updates)
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: ./dist
-
   deploy-pages:
-    needs: build-apk-and-pwa
     if: ${{ github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master' }}
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build web & offline PWA bundle
+        run: npm run build
+
+      - name: Configure GitHub Pages automatically
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - name: Upload dist for GitHub Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./dist
+
       - name: Deploy live PWA to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
