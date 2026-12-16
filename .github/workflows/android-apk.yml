@@ -39,8 +39,11 @@ jobs:
           distribution: "temurin"
           java-version: "21"
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Accept Android SDK Licenses & Install API 36
+        run: |
+          SDK_MGR="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDK_MGR" --licenses || true
+          "$SDK_MGR" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
 
       - name: Cache Android debug keystore (keeps APK signature consistent for in-place updates)
         uses: actions/cache@v4
