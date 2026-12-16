@@ -36,6 +36,7 @@ import {
 } from '../utils/testBuilder';
 
 interface AnalyticsViewProps {
+  accountUsername: string;
   allQuestions: Question[];
   combinedPool: Question[];
   attempts: TestAttempt[];
@@ -50,6 +51,7 @@ interface AnalyticsViewProps {
 }
 
 export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
+  accountUsername,
   allQuestions,
   combinedPool,
   attempts,
@@ -71,15 +73,15 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
   const [backupNotice, setBackupNotice] = useState<string | null>(null);
 
   const handleExportBackup = () => {
-    const json = exportAllBackupData();
+    const json = exportAllBackupData(accountUsername);
     const blob = new Blob([json], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `gujcet-2027-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `gujcet-${accountUsername}-backup-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
-    setBackupNotice('Backup downloaded! You can import this file on your Android phone or PC.');
+    setBackupNotice(`Backup downloaded for @${accountUsername}! You can import this file on your Android phone or PC.`);
   };
 
   const handleImportBackup = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -87,7 +89,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
     if (!file) return;
     const reader = new FileReader();
     reader.onload = () => {
-      const res = importAllBackupData(String(reader.result ?? ''));
+      const res = importAllBackupData(String(reader.result ?? ''), accountUsername);
       setBackupNotice(res.message);
       if (res.ok) {
         window.setTimeout(() => window.location.reload(), 600);

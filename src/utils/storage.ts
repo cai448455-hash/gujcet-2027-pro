@@ -7,15 +7,18 @@ import {
   WeakTopicEntry,
 } from '../types/exam';
 
-const KEYS = {
+const SCOPED_BASE_KEYS = {
   ATTEMPTS: 'gujcet2027_attempts_v1',
   CUSTOM_QUESTIONS: 'gujcet2027_custom_questions_v1',
   BOOKMARKS: 'gujcet2027_bookmarks_v1',
-  THEME: 'gujcet2027_theme_v1',
-  LITE_MODE: 'gujcet2027_lite_mode_v1',
   CORRECTION_NOTEBOOK: 'gujcet2027_correction_notebook_v1',
   SAVED_TEST_SESSION: 'gujcet2027_saved_session_v1',
   WEAK_TOPICS: 'gujcet2027_weak_topics_v1',
+};
+
+const GLOBAL_KEYS = {
+  THEME: 'gujcet2027_theme_v1',
+  LITE_MODE: 'gujcet2027_lite_mode_v1',
 };
 
 interface ElectronStoreAPI {
@@ -33,6 +36,23 @@ function getElectronStore(): ElectronStoreAPI | null {
 }
 
 let desktopCache: Record<string, string> | null = null;
+let activeUserId: string | null = null;
+
+export function setActiveStorageUserId(userId: string | null): void {
+  activeUserId = userId;
+}
+
+export function getActiveStorageUserId(): string | null {
+  return activeUserId;
+}
+
+function getScopedKey(baseKey: string, overrideUserId?: string | null): string {
+  const uid = overrideUserId !== undefined ? overrideUserId : activeUserId;
+  if (!uid || uid === 'guest') {
+    return baseKey;
+  }
+  return `${baseKey}__user_${uid}`;
+}
 
 function ensureDesktopCache(): Record<string, string> | null {
   const api = getElectronStore();
@@ -47,14 +67,13 @@ function ensureDesktopCache(): Record<string, string> | null {
   return desktopCache;
 }
 
-function kvGet(key: string): string | null {
+export function kvGetGlobal(key: string): string | null {
   const cache = ensureDesktopCache();
   if (cache && Object.prototype.hasOwnProperty.call(cache, key)) {
     return cache[key];
   }
   try {
     const lsVal = localStorage.getItem(key);
-    // Migrate existing localStorage value into desktop disk store if missing there
     if (lsVal !== null && cache) {
       cache[key] = lsVal;
       getElectronStore()?.setItem(key, lsVal);
@@ -65,7 +84,7 @@ function kvGet(key: string): string | null {
   }
 }
 
-function kvSet(key: string, value: string): void {
+export function kvSetGlobal(key: string, value: string): void {
   try {
     localStorage.setItem(key, value);
   } catch {
@@ -78,7 +97,7 @@ function kvSet(key: string, value: string): void {
   }
 }
 
-function kvRemove(key: string): void {
+export function kvRemoveGlobal(key: string): void {
   try {
     localStorage.removeItem(key);
   } catch {
@@ -88,6 +107,37 @@ function kvRemove(key: string): void {
   if (cache) {
     delete cache[key];
     getElectronStore()?.removeItem(key);
+  }
+}
+
+function kvGet(baseKey: string): string | null {
+  return kvGetGlobal(getScopedKey(baseKey));
+}
+
+function kvSet(baseKey: string, value: string): void {
+  kvSetGlobal(getScopedKey(baseKey), value);
+}
+
+function kvRemove(baseKey: string): void {
+  kvRemoveGlobal(getScopedKey(baseKey));
+}
+
+export function hasLegacyGuestProgress(): boolean {
+  const att = kvGetGlobal(SCOPED_BASE_KEYS.ATTEMPTS);
+  const nb = kvGetGlobal(SCOPED_BASE_KEYS.CORRECTION_NOTEBOOK);
+  const wt = kvGetGlobal(SCOPED_BASE_KEYS.WEAK_TOPICS);
+  const hasAtt = Boolean(att && att !== '[]');
+  const hasNb = Boolean(nb && nb !== '[]');
+  const hasWt = Boolean(wt && wt !== '[]');
+  return hasAtt || hasNb || hasWt;
+}
+
+export function migrateLegacyGuestDataToUser(userId: string): void {
+  for (const baseKey of Object.values(SCOPED_BASE_KEYS)) {
+    const val = kvGetGlobal(baseKey);
+    if (val !== null) {
+      kvSetGlobal(getScopedKey(baseKey, userId), val);
+    }
   }
 }
 
@@ -101,7 +151,7 @@ export function getDesktopDataFilePath(): string | null {
 
 export function loadAttempts(): TestAttempt[] {
   try {
-    const raw = kvGet(KEYS.ATTEMPTS);
+    const raw = kvGet(SCOPED_BASE_KEYS.ATTEMPTS);
     return raw ? (JSON.parse(raw) as TestAttempt[]) : [];
   } catch {
     return [];
@@ -111,17 +161,17 @@ export function loadAttempts(): TestAttempt[] {
 export function saveAttempt(attempt: TestAttempt): TestAttempt[] {
   const existing = loadAttempts();
   const next = [attempt, ...existing];
-  kvSet(KEYS.ATTEMPTS, JSON.stringify(next));
+  kvSet(SCOPED_BASE_KEYS.ATTEMPTS, JSON.stringify(next));
   return next;
 }
 
 export function clearAllAttempts(): void {
-  kvRemove(KEYS.ATTEMPTS);
+  kvRemove(SCOPED_BASE_KEYS.ATTEMPTS);
 }
 
 export function loadCustomQuestions(): Question[] {
   try {
-    const raw = kvGet(KEYS.CUSTOM_QUESTIONS);
+    const raw = kvGet(SCOPED_BASE_KEYS.CUSTOM_QUESTIONS);
     return raw ? (JSON.parse(raw) as Question[]) : [];
   } catch {
     return [];
@@ -129,12 +179,12 @@ export function loadCustomQuestions(): Question[] {
 }
 
 export function saveCustomQuestions(questions: Question[]): void {
-  kvSet(KEYS.CUSTOM_QUESTIONS, JSON.stringify(questions));
+  kvSet(SCOPED_BASE_KEYS.CUSTOM_QUESTIONS, JSON.stringify(questions));
 }
 
 export function loadBookmarks(): string[] {
   try {
-    const raw = kvGet(KEYS.BOOKMARKS);
+    const raw = kvGet(SCOPED_BASE_KEYS.BOOKMARKS);
     return raw ? (JSON.parse(raw) as string[]) : [];
   } catch {
     return [];
@@ -145,21 +195,21 @@ export function toggleBookmarkStorage(questionId: string): string[] {
   const current = loadBookmarks();
   const exists = current.includes(questionId);
   const next = exists ? current.filter((id) => id !== questionId) : [...current, questionId];
-  kvSet(KEYS.BOOKMARKS, JSON.stringify(next));
+  kvSet(SCOPED_BASE_KEYS.BOOKMARKS, JSON.stringify(next));
   return next;
 }
 
 export function loadTheme(): 'dark' | 'light' {
-  const raw = kvGet(KEYS.THEME);
+  const raw = kvGetGlobal(GLOBAL_KEYS.THEME);
   return raw === 'light' ? 'light' : 'dark';
 }
 
 export function saveTheme(theme: 'dark' | 'light'): void {
-  kvSet(KEYS.THEME, theme);
+  kvSetGlobal(GLOBAL_KEYS.THEME, theme);
 }
 
 export function loadLiteMode(): boolean {
-  const raw = kvGet(KEYS.LITE_MODE);
+  const raw = kvGetGlobal(GLOBAL_KEYS.LITE_MODE);
   if (raw !== null) return raw === 'true';
   const cores = typeof navigator !== 'undefined' ? navigator.hardwareConcurrency ?? 8 : 8;
   const mem =
@@ -174,17 +224,18 @@ export function loadLiteMode(): boolean {
 }
 
 export function saveLiteMode(enabled: boolean): void {
-  kvSet(KEYS.LITE_MODE, String(enabled));
+  kvSetGlobal(GLOBAL_KEYS.LITE_MODE, String(enabled));
 }
 
-export function exportAllBackupData(): string {
+export function exportAllBackupData(accountUsername?: string): string {
   const payload: Record<string, string | null> = {};
-  for (const key of Object.values(KEYS)) {
-    payload[key] = kvGet(key);
+  for (const baseKey of Object.values(SCOPED_BASE_KEYS)) {
+    payload[baseKey] = kvGet(baseKey);
   }
   return JSON.stringify(
     {
       app: 'GUJCET-2027-Pro',
+      accountUsername: accountUsername ?? activeUserId ?? 'guest',
       exportedAt: new Date().toISOString(),
       data: payload,
     },
@@ -193,21 +244,48 @@ export function exportAllBackupData(): string {
   );
 }
 
-export function importAllBackupData(jsonText: string): { ok: boolean; message: string } {
+export function importAllBackupData(
+  jsonText: string,
+  expectedAccountUsername?: string
+): { ok: boolean; message: string } {
   try {
-    const parsed = JSON.parse(jsonText) as { app?: string; data?: Record<string, string | null> };
+    const parsed = JSON.parse(jsonText) as {
+      app?: string;
+      accountUsername?: string;
+      data?: Record<string, string | null>;
+    };
     if (!parsed || parsed.app !== 'GUJCET-2027-Pro' || !parsed.data) {
       return { ok: false, message: 'Invalid GUJCET 2027 Pro backup file.' };
     }
-    const allowed = new Set<string>(Object.values(KEYS));
+    if (
+      expectedAccountUsername &&
+      parsed.accountUsername &&
+      parsed.accountUsername !== 'guest' &&
+      parsed.accountUsername !== expectedAccountUsername
+    ) {
+      return {
+        ok: false,
+        message: `This sync file belongs to account "${parsed.accountUsername}", not "${expectedAccountUsername}". Switch to that account to import it.`,
+      };
+    }
+
+    const allowed = new Set<string>(Object.values(SCOPED_BASE_KEYS));
     let count = 0;
     for (const [k, v] of Object.entries(parsed.data)) {
       if (allowed.has(k) && typeof v === 'string') {
         kvSet(k, v);
         count++;
+        continue;
+      }
+      // Support importing older un-scoped backups into the active account
+      for (const baseKey of allowed) {
+        if (k === baseKey && typeof v === 'string') {
+          kvSet(baseKey, v);
+          count++;
+        }
       }
     }
-    return { ok: true, message: `Restored ${count} data stores. Reloading…` };
+    return { ok: true, message: `Restored ${count} data stores into this account. Reloading…` };
   } catch (err) {
     return {
       ok: false,
@@ -218,7 +296,7 @@ export function importAllBackupData(jsonText: string): { ok: boolean; message: s
 
 export function loadSavedTestSession(): SavedTestSession | null {
   try {
-    const raw = kvGet(KEYS.SAVED_TEST_SESSION);
+    const raw = kvGet(SCOPED_BASE_KEYS.SAVED_TEST_SESSION);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as SavedTestSession;
     if (!parsed?.config?.questions?.length) return null;
@@ -229,16 +307,16 @@ export function loadSavedTestSession(): SavedTestSession | null {
 }
 
 export function saveActiveTestSession(session: SavedTestSession): void {
-  kvSet(KEYS.SAVED_TEST_SESSION, JSON.stringify(session));
+  kvSet(SCOPED_BASE_KEYS.SAVED_TEST_SESSION, JSON.stringify(session));
 }
 
 export function clearSavedTestSession(): void {
-  kvRemove(KEYS.SAVED_TEST_SESSION);
+  kvRemove(SCOPED_BASE_KEYS.SAVED_TEST_SESSION);
 }
 
 export function loadCorrectionNotebook(attemptsIfFirstRun: TestAttempt[] = []): CorrectionEntry[] {
   try {
-    const raw = kvGet(KEYS.CORRECTION_NOTEBOOK);
+    const raw = kvGet(SCOPED_BASE_KEYS.CORRECTION_NOTEBOOK);
     if (raw !== null) {
       return JSON.parse(raw) as CorrectionEntry[];
     }
@@ -261,7 +339,7 @@ export function loadCorrectionNotebook(attemptsIfFirstRun: TestAttempt[] = []): 
       }
     }
     const seeded = Array.from(map.values()).reverse();
-    kvSet(KEYS.CORRECTION_NOTEBOOK, JSON.stringify(seeded));
+    kvSet(SCOPED_BASE_KEYS.CORRECTION_NOTEBOOK, JSON.stringify(seeded));
     return seeded;
   } catch {
     return [];
@@ -269,7 +347,7 @@ export function loadCorrectionNotebook(attemptsIfFirstRun: TestAttempt[] = []): 
 }
 
 export function saveCorrectionNotebook(entries: CorrectionEntry[]): void {
-  kvSet(KEYS.CORRECTION_NOTEBOOK, JSON.stringify(entries));
+  kvSet(SCOPED_BASE_KEYS.CORRECTION_NOTEBOOK, JSON.stringify(entries));
 }
 
 export function recordMistakesToNotebook(attempt: TestAttempt): CorrectionEntry[] {
@@ -339,12 +417,12 @@ export function loadWeakTopics(
   attemptsIfFirstRun: TestAttempt[] = []
 ): WeakTopicEntry[] {
   try {
-    const raw = kvGet(KEYS.WEAK_TOPICS);
+    const raw = kvGet(SCOPED_BASE_KEYS.WEAK_TOPICS);
     if (raw !== null) {
       return JSON.parse(raw) as WeakTopicEntry[];
     }
     if (!questionLookup || attemptsIfFirstRun.length === 0) {
-      kvSet(KEYS.WEAK_TOPICS, JSON.stringify([]));
+      kvSet(SCOPED_BASE_KEYS.WEAK_TOPICS, JSON.stringify([]));
       return [];
     }
     const map = new Map<string, WeakTopicEntry>();
@@ -373,7 +451,7 @@ export function loadWeakTopics(
       }
     }
     const seeded = Array.from(map.values()).reverse();
-    kvSet(KEYS.WEAK_TOPICS, JSON.stringify(seeded));
+    kvSet(SCOPED_BASE_KEYS.WEAK_TOPICS, JSON.stringify(seeded));
     return seeded;
   } catch {
     return [];
@@ -381,7 +459,7 @@ export function loadWeakTopics(
 }
 
 export function saveWeakTopics(entries: WeakTopicEntry[]): void {
-  kvSet(KEYS.WEAK_TOPICS, JSON.stringify(entries));
+  kvSet(SCOPED_BASE_KEYS.WEAK_TOPICS, JSON.stringify(entries));
 }
 
 export function recordWeakTopicsFromAttempt(

@@ -108,3 +108,13 @@ export interface WeakTopicEntry {
   lastTestTitle: string;
   updatedAt: string;
 }
+
+export interface UserAccount {
+  id: string;
+  name: string;
+  username: string; // normalized lowercase username or email
+  salt: string;
+  passwordHash: string;
+  createdAt: string;
+  lastLoginAt: string;
+}

@@ -10,6 +10,7 @@ import {
   Sliders,
   Sun,
   Trophy,
+  User,
   Zap,
 } from 'lucide-react';
 import {
@@ -18,6 +19,7 @@ import {
   Question,
   SavedTestSession,
   TestAttempt,
+  UserAccount,
   WeakTopicEntry,
 } from './types/exam';
 import {
@@ -43,9 +45,14 @@ import {
   saveLiteMode,
   saveTheme,
   saveWeakTopics,
+  setActiveStorageUserId,
   toggleBookmarkStorage,
   updateCorrectionNote,
 } from './utils/storage';
+import {
+  restoreActiveSessionNamespace,
+  signOutAccount,
+} from './utils/auth';
 import { buildReattemptFromAttempt } from './utils/testBuilder';
 import {
   checkForAppUpdate,
@@ -54,8 +61,10 @@ import {
 } from './utils/updater';
 import { DashboardView } from './components/DashboardView';
 import { UpdateModal } from './components/UpdateModal';
+import { AuthView } from './components/AuthView';
+import { AccountModal } from './components/AccountModal';
 
-// Lazy-load secondary views & CBT engine so startup stays fast & light on low-end laptops
+// Lazy-load secondary views & CBT engine so startup stays fast & light on low-end phones
 const MockSimulatorView = lazy(() =>
   import('./components/MockSimulatorView').then((m) => ({ default: m.MockSimulatorView }))
 );
@@ -88,10 +97,27 @@ const ViewFallback: React.FC = () => (
   </div>
 );
 
-export const App: React.FC = () => {
+interface AuthenticatedAppProps {
+  account: UserAccount;
+  theme: 'dark' | 'light';
+  liteMode: boolean;
+  onToggleTheme: () => void;
+  onToggleLite: () => void;
+  onSignOut: () => void;
+}
+
+const AuthenticatedApp: React.FC<AuthenticatedAppProps> = ({
+  account,
+  theme,
+  liteMode,
+  onToggleTheme,
+  onToggleLite,
+  onSignOut,
+}) => {
+  // Ensure storage namespace matches this signed-in account before loading states
+  setActiveStorageUserId(account.id);
+
   const [navTab, setNavTab] = useState<NavTab>('chapters');
-  const [theme, setTheme] = useState<'dark' | 'light'>(() => loadTheme());
-  const [liteMode, setLiteMode] = useState<boolean>(() => loadLiteMode());
   const [builtinQuestions, setBuiltinQuestions] = useState<Question[]>([]);
   const [outsideQuestions, setOutsideQuestions] = useState<Question[]>([]);
   const [bankReady, setBankReady] = useState(false);
@@ -110,6 +136,7 @@ export const App: React.FC = () => {
   const [resumeSessionData, setResumeSessionData] = useState<SavedTestSession | null>(null);
   const [reviewAttempt, setReviewAttempt] = useState<TestAttempt | null>(null);
   const [updateModalOpen, setUpdateModalOpen] = useState(false);
+  const [accountModalOpen, setAccountModalOpen] = useState(false);
   const [availableUpdate, setAvailableUpdate] = useState<RemoteVersionInfo | null>(null);
   const [updateSourceUrl, setUpdateSourceUrl] = useState('');
 
@@ -130,7 +157,7 @@ export const App: React.FC = () => {
     };
   }, []);
 
-  // Load Outside-Bank questions on-demand (or when needed by Custom Builder / Analytics / Notebook / Review)
+  // Load Outside-Bank questions on-demand
   const needsOutsideBank =
     navTab === 'custom' ||
     navTab === 'analytics' ||
@@ -149,16 +176,6 @@ export const App: React.FC = () => {
       cancelled = true;
     };
   }, [needsOutsideBank, outsideQuestions.length]);
-
-  useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
-    saveTheme(theme);
-  }, [theme]);
-
-  useEffect(() => {
-    document.documentElement.setAttribute('data-lite', liteMode ? 'true' : 'false');
-    saveLiteMode(liteMode);
-  }, [liteMode]);
 
   // Automatic OTA update check on startup, foreground resume, and Service Worker update
   useEffect(() => {
@@ -205,7 +222,6 @@ export const App: React.FC = () => {
     [allQuestions, outsideQuestions]
   );
 
-  // Include exclusive Outside-Bank questions in lookup so ResultReview & CorrectionNotebook resolve them
   const questionLookup = useMemo(
     () => new Map(combinedPool.map((q) => [q.id, q])),
     [combinedPool]
@@ -215,7 +231,6 @@ export const App: React.FC = () => {
     loadWeakTopics()
   );
 
-  // One-time migration for existing users upgrading from pre-WeakTopics history once banks finish loading
   const seededWeakRef = React.useRef(false);
   useEffect(() => {
     if (seededWeakRef.current || !bankReady) return;
@@ -238,7 +253,6 @@ export const App: React.FC = () => {
   };
 
   const handleSaveProgress = (session: SavedTestSession) => {
-    // Persist immediately to disk/localStorage without re-rendering App mid-test
     saveActiveTestSession(session);
   };
 
@@ -342,6 +356,15 @@ export const App: React.FC = () => {
       instantFeedback: true,
       negativeMarking: false,
     });
+  };
+
+  const reloadAccountDataAfterImport = () => {
+    setAttempts(loadAttempts());
+    setNotebookEntries(loadCorrectionNotebook());
+    setWeakTopics(loadWeakTopics());
+    setCustomQuestions(loadCustomQuestions());
+    setBookmarks(loadBookmarks());
+    setSavedSession(loadSavedTestSession());
   };
 
   if (activeTest) {
@@ -454,6 +477,14 @@ export const App: React.FC = () => {
 
           <div className="btn-row">
             <button
+              className="btn btn-secondary btn-sm account-pill-btn"
+              onClick={() => setAccountModalOpen(true)}
+              title="Manage Account & Sync"
+            >
+              <User size={14} />
+              <span className="account-pill-name">{account.name}</span>
+            </button>
+            <button
               className="icon-btn"
               onClick={() => setUpdateModalOpen(true)}
               title="Check for App Updates"
@@ -476,7 +507,7 @@ export const App: React.FC = () => {
             </button>
             <button
               className={`btn btn-sm ${liteMode ? 'btn-primary' : 'btn-secondary'}`}
-              onClick={() => setLiteMode((v) => !v)}
+              onClick={onToggleLite}
               title="Lite Mode disables shadows, blurs & animations for low-end laptops"
             >
               <Zap size={14} />
@@ -484,7 +515,7 @@ export const App: React.FC = () => {
             </button>
             <button
               className="icon-btn theme-btn"
-              onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+              onClick={onToggleTheme}
               title="Toggle Light / Dark Theme"
             >
               {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
@@ -548,6 +579,7 @@ export const App: React.FC = () => {
             />
           ) : navTab === 'analytics' ? (
             <AnalyticsView
+              accountUsername={account.username}
               allQuestions={allQuestions}
               combinedPool={combinedPool}
               attempts={attempts}
@@ -582,7 +614,65 @@ export const App: React.FC = () => {
           setUpdateSourceUrl(url);
         }}
       />
+
+      <AccountModal
+        open={accountModalOpen}
+        account={account}
+        onClose={() => setAccountModalOpen(false)}
+        onSignOut={() => {
+          setAccountModalOpen(false);
+          onSignOut();
+        }}
+        onImportComplete={() => {
+          reloadAccountDataAfterImport();
+          setAccountModalOpen(false);
+        }}
+      />
     </div>
+  );
+};
+
+export const App: React.FC = () => {
+  const [account, setAccount] = useState<UserAccount | null>(() =>
+    restoreActiveSessionNamespace()
+  );
+  const [theme, setTheme] = useState<'dark' | 'light'>(() => loadTheme());
+  const [liteMode, setLiteMode] = useState<boolean>(() => loadLiteMode());
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    saveTheme(theme);
+  }, [theme]);
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-lite', liteMode ? 'true' : 'false');
+    saveLiteMode(liteMode);
+  }, [liteMode]);
+
+  if (!account) {
+    return (
+      <AuthView
+        onAuthenticated={(acc) => {
+          setActiveStorageUserId(acc.id);
+          setAccount(acc);
+        }}
+      />
+    );
+  }
+
+  return (
+    <AuthenticatedApp
+      key={account.id}
+      account={account}
+      theme={theme}
+      liteMode={liteMode}
+      onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+      onToggleLite={() => setLiteMode((v) => !v)}
+      onSignOut={() => {
+        signOutAccount();
+        setAccount(null);
+      }}
+    />
   );
 };
 
