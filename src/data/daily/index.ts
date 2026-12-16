@@ -1,0 +1,20 @@
+import { Question } from '../../types/exam';
+import { DAY1_PHY_1_5 } from './day1_phy_1_5';
+import { DAY1_PHY_6_10 } from './day1_phy_6_10';
+import { DAY1_PHY_11_14 } from './day1_phy_11_14';
+import { DAY1_CHEM_1_5 } from './day1_chem_1_5';
+import { DAY1_CHEM_6_10 } from './day1_chem_6_10';
+import { DAY1_MATH_1_4 } from './day1_math_1_4';
+import { DAY1_MATH_5_8 } from './day1_math_5_8';
+import { DAY1_MATH_9_13 } from './day1_math_9_13';
+
+export const DAILY_QUESTIONS: Question[] = [
+  ...DAY1_PHY_1_5,
+  ...DAY1_PHY_6_10,
+  ...DAY1_PHY_11_14,
+  ...DAY1_CHEM_1_5,
+  ...DAY1_CHEM_6_10,
+  ...DAY1_MATH_1_4,
+  ...DAY1_MATH_5_8,
+  ...DAY1_MATH_9_13,
+];

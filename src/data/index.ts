@@ -16,6 +16,7 @@ import { MATHS_EXT_PART1 } from './maths/ext_part1';
 import { MATHS_EXT_PART2A } from './maths/ext_part2a';
 import { MATHS_EXT_PART2B } from './maths/ext_part2b';
 import { MATHS_EXT_PART3 } from './maths/ext_part3';
+import { DAILY_QUESTIONS } from './daily';
 
 export const BUILTIN_QUESTIONS: Question[] = [
   ...PHYSICS_PART1,
@@ -35,4 +36,5 @@ export const BUILTIN_QUESTIONS: Question[] = [
   ...MATHS_EXT_PART2A,
   ...MATHS_EXT_PART2B,
   ...MATHS_EXT_PART3,
+  ...DAILY_QUESTIONS,
 ];

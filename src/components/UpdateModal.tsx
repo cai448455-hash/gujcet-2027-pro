@@ -83,6 +83,11 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
               A newer version of <strong>GUJCET 2027 Pro</strong> is ready ({updateAvailable.version}, built{' '}
               {new Date(updateAvailable.builtAt).toLocaleString()}).
             </p>
+            {updateAvailable.notes && (
+              <div className="status-banner" style={{ fontSize: '13px', marginBottom: '10px' }}>
+                <strong>What&apos;s New:</strong> {updateAvailable.notes}
+              </div>
+            )}
             <div className="feedback-ok" style={{ fontSize: '13px' }}>
               <ShieldCheck size={16} />
               <span>

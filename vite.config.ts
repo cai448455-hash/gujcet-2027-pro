@@ -37,11 +37,22 @@ function versionAndSwPlugin(): Plugin {
       const allAssets = walkFiles(outDir, outDir);
 
       // 1. Write version.json (includes full file list for Electron desktop & PWA OTA checks)
+      let dailyNotes = 'GUJCET 2027 Pro update with latest questions & improvements.';
+      try {
+        const metaPath = path.resolve(rootDir, 'src', 'data', 'daily', 'daily-meta.json');
+        if (fs.existsSync(metaPath)) {
+          const meta = JSON.parse(fs.readFileSync(metaPath, 'utf8')) as { notes?: string };
+          if (meta?.notes) dailyNotes = meta.notes;
+        }
+      } catch {
+        // fallback to default notes
+      }
+
       const manifest = {
         version: pkg.version,
         buildId: BUILD_ID,
         builtAt: BUILT_AT,
-        notes: 'GUJCET 2027 Pro update with latest questions & improvements.',
+        notes: dailyNotes,
         files: allAssets,
       };
       fs.writeFileSync(
@@ -94,6 +105,12 @@ export default defineConfig({
           }
           if (id.includes('/src/data/outside/') || id.includes('\\src\\data\\outside\\')) {
             return 'bank-outside';
+          }
+          if (id.includes('/src/data/daily/') || id.includes('\\src\\data\\daily\\')) {
+            if (id.includes('_phy')) return 'bank-daily-physics';
+            if (id.includes('_chem')) return 'bank-daily-chemistry';
+            if (id.includes('_math')) return 'bank-daily-maths';
+            return 'bank-daily';
           }
         },
       },
