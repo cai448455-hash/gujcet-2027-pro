@@ -127,7 +127,7 @@ export const CorrectionNotebookView: React.FC<CorrectionNotebookViewProps> = ({
         <div>
           <h1>Correction Notebook</h1>
           <p className="muted-text">
-            Every question you answer incorrectly is automatically saved here. Re-solve each one, add a mistake note, and remove it once cleared.
+            Every question you answer incorrectly, skip, or leave unattempted is automatically saved here. Re-solve each one, add a mistake note, and remove it once cleared.
           </p>
         </div>
         <div className="btn-row">
@@ -281,7 +281,7 @@ export const CorrectionNotebookView: React.FC<CorrectionNotebookViewProps> = ({
           </h3>
           <p className="muted-text">
             {enriched.length === 0
-              ? 'Any question you get wrong in a practice test or mock exam will automatically appear here until you clear and remove it.'
+              ? 'Any question you get wrong, skip, or leave unattempted in a practice test or mock exam will automatically appear here until you clear and remove it.'
               : 'Try changing the subject, chapter, or search filter.'}
           </p>
         </div>
@@ -333,9 +333,16 @@ export const CorrectionNotebookView: React.FC<CorrectionNotebookViewProps> = ({
                 </div>
 
                 <div className="nb-meta-line muted-text">
-                  Last missed in <strong>{entry.lastTestTitle}</strong> (you picked Option{' '}
-                  <strong>{OPTION_LABELS[entry.lastWrongOptionIndex] ?? '?'}</strong>) ·{' '}
-                  {new Date(entry.lastWrongAt).toLocaleDateString()}
+                  Last missed in <strong>{entry.lastTestTitle}</strong>{' '}
+                  {entry.lastWrongOptionIndex !== null && entry.lastWrongOptionIndex !== undefined ? (
+                    <>
+                      (you picked Option{' '}
+                      <strong>{OPTION_LABELS[entry.lastWrongOptionIndex] ?? '?'}</strong>)
+                    </>
+                  ) : (
+                    <>(<strong>skipped / unattempted</strong>)</>
+                  )}{' '}
+                  · {new Date(entry.lastWrongAt).toLocaleDateString()}
                 </div>
 
                 <div className="rq-stem">

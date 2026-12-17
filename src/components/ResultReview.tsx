@@ -265,10 +265,10 @@ export const ResultReview: React.FC<ResultReviewProps> = ({
             <RotateCcw size={16} />
             Re-attempt This Test
           </button>
-          {attempt.wrongCount > 0 && (
+          {missedQuestions.length > 0 && (
             <button className="btn btn-warning" onClick={onOpenNotebook}>
               <BookMarked size={16} />
-              Open Correction Notebook ({attempt.wrongCount} added)
+              Open Correction Notebook ({missedQuestions.length} added)
             </button>
           )}
           {missedQuestions.length > 0 && (

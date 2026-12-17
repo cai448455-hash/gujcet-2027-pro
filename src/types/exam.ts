@@ -79,7 +79,8 @@ export interface TestAttempt {
 export interface CorrectionEntry {
   questionId: string;
   wrongCount: number;
-  lastWrongOptionIndex: number;
+  lastWrongOptionIndex: number | null;
+  lastStatus?: 'wrong' | 'skipped';
   lastTestTitle: string;
   lastWrongAt: string;
   note: string;

@@ -343,6 +343,33 @@ export function clearSavedTestSession(): void {
   kvRemove(SCOPED_BASE_KEYS.SAVED_TEST_SESSION);
 }
 
+function appendAttemptMistakesToMap(
+  attempt: TestAttempt,
+  byId: Map<string, CorrectionEntry>
+): Set<string> {
+  const updatedIds = new Set<string>();
+  for (const qId of attempt.questionIds) {
+    const chosen = attempt.answers[qId];
+    const isSkipped = chosen === null || chosen === undefined;
+    const isCorrect = !isSkipped && Boolean(attempt.correctMap[qId]);
+    if (!isCorrect) {
+      const existing = byId.get(qId);
+      byId.delete(qId);
+      byId.set(qId, {
+        questionId: qId,
+        wrongCount: (existing?.wrongCount ?? 0) + 1,
+        lastWrongOptionIndex: isSkipped ? null : chosen,
+        lastStatus: isSkipped ? 'skipped' : 'wrong',
+        lastTestTitle: attempt.title,
+        lastWrongAt: attempt.completedAt,
+        note: existing?.note ?? '',
+      });
+      updatedIds.add(qId);
+    }
+  }
+  return updatedIds;
+}
+
 export function loadCorrectionNotebook(attemptsIfFirstRun: TestAttempt[] = []): CorrectionEntry[] {
   try {
     const raw = kvGet(SCOPED_BASE_KEYS.CORRECTION_NOTEBOOK);
@@ -351,21 +378,7 @@ export function loadCorrectionNotebook(attemptsIfFirstRun: TestAttempt[] = []): 
     }
     const map = new Map<string, CorrectionEntry>();
     for (let i = attemptsIfFirstRun.length - 1; i >= 0; i--) {
-      const att = attemptsIfFirstRun[i];
-      for (const qId of att.questionIds) {
-        const chosen = att.answers[qId];
-        if (chosen !== null && chosen !== undefined && !att.correctMap[qId]) {
-          const prev = map.get(qId);
-          map.set(qId, {
-            questionId: qId,
-            wrongCount: (prev?.wrongCount ?? 0) + 1,
-            lastWrongOptionIndex: chosen,
-            lastTestTitle: att.title,
-            lastWrongAt: att.completedAt,
-            note: prev?.note ?? '',
-          });
-        }
-      }
+      appendAttemptMistakesToMap(attemptsIfFirstRun[i], map);
     }
     const seeded = Array.from(map.values()).reverse();
     kvSetRaw(SCOPED_BASE_KEYS.CORRECTION_NOTEBOOK, JSON.stringify(seeded));
@@ -382,30 +395,8 @@ export function saveCorrectionNotebook(entries: CorrectionEntry[]): void {
 export function recordMistakesToNotebook(attempt: TestAttempt): CorrectionEntry[] {
   const current = loadCorrectionNotebook();
   const byId = new Map(current.map((e) => [e.questionId, e]));
+  const updatedIds = appendAttemptMistakesToMap(attempt, byId);
 
-  for (const qId of attempt.questionIds) {
-    const chosen = attempt.answers[qId];
-    if (chosen !== null && chosen !== undefined && !attempt.correctMap[qId]) {
-      const existing = byId.get(qId);
-      byId.delete(qId);
-      const updated: CorrectionEntry = {
-        questionId: qId,
-        wrongCount: (existing?.wrongCount ?? 0) + 1,
-        lastWrongOptionIndex: chosen,
-        lastTestTitle: attempt.title,
-        lastWrongAt: attempt.completedAt,
-        note: existing?.note ?? '',
-      };
-      byId.set(qId, updated);
-    }
-  }
-
-  const updatedIds = new Set(
-    attempt.questionIds.filter((qId) => {
-      const chosen = attempt.answers[qId];
-      return chosen !== null && chosen !== undefined && !attempt.correctMap[qId];
-    })
-  );
   const newestFirst: CorrectionEntry[] = [];
   for (const qId of updatedIds) {
     const entry = byId.get(qId);
