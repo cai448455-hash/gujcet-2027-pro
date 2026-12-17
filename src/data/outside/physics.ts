@@ -251,23 +251,6 @@ export const OUTSIDE_PHYSICS: Question[] = [
     source: "Outside Bank Exclusive"
   },
   {
-    id: "OUT-PHY-03-03",
-    subject: "physics",
-    chapterId: "phy-3",
-    question: "In a meter bridge experiment, an unknown resistor $R$ is placed in the left gap and a $30\\,\\Omega$ resistor in the right gap, giving a null point at $40\\,\\text{cm}$ from the left end. When another resistor $X$ is connected in parallel across the $30\\,\\Omega$ resistor, the null point shifts to $50\\,\\text{cm}$ from the left end. What is the value of $X$?",
-    options: [
-      "$20\\,\\Omega$",
-      "$40\\,\\Omega$",
-      "$60\\,\\Omega$",
-      "$30\\,\\Omega$"
-    ],
-    correctIndex: 2,
-    explanation: "Initially, $\\frac{R}{30} = \\frac{40}{100 - 40} = \\frac{2}{3} \\implies R = 20\\,\\Omega$. When $X$ is placed in parallel with $30\\,\\Omega$, the null point at $50\\,\\text{cm}$ means the right-gap equivalent resistance equals $R = 20\\,\\Omega$. Hence $\\frac{30X}{30 + X} = 20 \\implies 30X = 600 + 20X \\implies X = 60\\,\\Omega$.",
-    difficulty: "Moderate",
-    topic: "Meter Bridge",
-    source: "Outside Bank Exclusive"
-  },
-  {
     id: "OUT-PHY-03-04",
     subject: "physics",
     chapterId: "phy-3",
@@ -1010,23 +993,6 @@ export const OUTSIDE_PHYSICS: Question[] = [
     source: "Outside Bank Exclusive"
   },
   {
-    id: "OUT-PHY-10-04",
-    subject: "physics",
-    chapterId: "phy-10",
-    question: "Unpolarized light in air is incident on a transparent glass slab at the Brewster polarizing angle $i_B = 60^\\circ$. What is the critical angle $i_c$ for total internal reflection at the glass-air interface?",
-    options: [
-      "$30^\\circ$",
-      "$\\sin^{-1}\\left(\\frac{1}{\\sqrt{3}}\\right)$",
-      "$\\sin^{-1}\\left(\\frac{1}{2}\\right)$",
-      "$\\cos^{-1}\\left(\\frac{1}{\\sqrt{3}}\\right)$"
-    ],
-    correctIndex: 1,
-    explanation: "By Brewster's law, the refractive index of the glass is $\\mu = \\tan i_B = \\tan 60^\\circ = \\sqrt{3}$. For total internal reflection from glass to air, $\\sin i_c = \\frac{1}{\\mu} = \\frac{1}{\\sqrt{3}}$, so $i_c = \\sin^{-1}\\left(\\frac{1}{\\sqrt{3}}\\right)$.",
-    difficulty: "Moderate",
-    topic: "Brewster's Law & Critical Angle",
-    source: "Outside Bank Exclusive"
-  },
-  {
     id: "OUT-PHY-10-05",
     subject: "physics",
     chapterId: "phy-10",
@@ -1450,38 +1416,4 @@ export const OUTSIDE_PHYSICS: Question[] = [
     topic: "Practical Diode Circuit",
     source: "Outside Bank Exclusive"
   },
-  {
-    id: "OUT-PHY-14-05",
-    subject: "physics",
-    chapterId: "phy-14",
-    question: "A Zener diode of breakdown voltage $V_Z = 6\\,\\text{V}$ and maximum power dissipation rating $P_{Z,\\max} = 0.3\\,\\text{W}$ is used in a voltage regulator with a series resistor $R_s = 100\\,\\Omega$ and an unregulated input $V_{\\text{in}} = 12\\,\\text{V}$. What is the maximum safe load resistance $R_L$ that can be connected across the Zener diode without exceeding $P_{Z,\\max}$?",
-    options: [
-      "$100\\,\\Omega$",
-      "$200\\,\\Omega$",
-      "$600\\,\\Omega$",
-      "$1200\\,\\Omega$"
-    ],
-    correctIndex: 2,
-    explanation: "While regulating at $V_Z = 6\\,\\text{V}$, the current through $R_s$ is $I_s = \\frac{12 - 6}{100} = 60\\,\\text{mA}$. The maximum permissible Zener current is $I_{Z,\\max} = \\frac{P_{Z,\\max}}{V_Z} = \\frac{0.3}{6} = 50\\,\\text{mA}$. Thus the minimum required load current is $I_{L,\\min} = I_s - I_{Z,\\max} = 60 - 50 = 10\\,\\text{mA}$, giving $R_{L,\\max} = \\frac{V_Z}{I_{L,\\min}} = \\frac{6}{10 \\times 10^{-3}} = 600\\,\\Omega$.",
-    difficulty: "Tricky",
-    topic: "Zener Regulator Design Limits",
-    source: "Outside Bank Exclusive"
-  },
-  {
-    id: "OUT-PHY-14-06",
-    subject: "physics",
-    chapterId: "phy-14",
-    question: "Inputs $A$ and $B$ are each passed through separate NOT gates and then fed into a two-input NAND gate. The output of this NAND gate is connected to both inputs of a second two-input NAND gate to produce the final output $Y$. Which single logic gate is this circuit equivalent to?",
-    options: [
-      "NOR gate",
-      "AND gate",
-      "OR gate",
-      "XOR gate"
-    ],
-    correctIndex: 0,
-    explanation: "The first NAND gate receives $\\overline{A}$ and $\\overline{B}$, so its output is $Y_1 = \\overline{\\overline{A}\\cdot\\overline{B}} = A + B$ (by De Morgan's theorem). The second NAND gate has tied inputs, acting as a NOT gate, so $Y = \\overline{Y_1} = \\overline{A + B}$, which is a NOR gate.",
-    difficulty: "Tricky",
-    topic: "Logic Gate Equivalence",
-    source: "Outside Bank Exclusive"
-  }
 ];

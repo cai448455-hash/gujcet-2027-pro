@@ -41,18 +41,6 @@ export const DAY1_MATH_1_4: Question[] = [
     source: "GUJCET PYQ Pattern"
   },
   {
-    id: "D1-MATH-01-04",
-    subject: "mathematics",
-    chapterId: "math-1",
-    question: "If $f: \\mathbb{R} \\to \\mathbb{R}$ is defined by $f(x) = x^3 + 4$, then $f^{-1}(x)$ is:",
-    options: ["$(x - 4)^{1/3}$", "$(x + 4)^{1/3}$", "$x^{1/3} - 4$", "$(4 - x)^{1/3}$"],
-    correctIndex: 0,
-    explanation: "Setting $y = x^3 + 4$, we get $x^3 = y - 4 \\implies x = (y - 4)^{1/3}$. Replacing $y$ with $x$ gives $f^{-1}(x) = (x - 4)^{1/3}$.",
-    difficulty: "Easy",
-    topic: "Composition & Invertibility",
-    source: "Self-Made GUJCET 2027 Daily"
-  },
-  {
     id: "D1-MATH-01-05",
     subject: "mathematics",
     chapterId: "math-1",
@@ -80,18 +68,6 @@ export const DAY1_MATH_1_4: Question[] = [
     difficulty: "Easy",
     topic: "One-One & Onto Functions",
     source: "Self-Made GUJCET 2027 Daily"
-  },
-  {
-    id: "D1-MATH-01-07",
-    subject: "mathematics",
-    chapterId: "math-1",
-    question: "If $f(x) = \\frac{x - 1}{x + 1}$ ($x \\neq -1$), then for $x \\neq 0, -1$, the value of $f(f(x))$ is:",
-    options: ["$x$", "$-x$", "$-\\frac{1}{x}$", "$\\frac{1}{x}$"],
-    correctIndex: 2,
-    explanation: "We compute $f(f(x)) = \\frac{\\frac{x-1}{x+1} - 1}{\\frac{x-1}{x+1} + 1} = \\frac{(x - 1) - (x + 1)}{(x - 1) + (x + 1)} = \\frac{-2}{2x} = -\\frac{1}{x}$.",
-    difficulty: "Easy",
-    topic: "Composition & Invertibility",
-    source: "GUJCET PYQ Pattern"
   },
   {
     id: "D1-MATH-01-08",
@@ -152,23 +128,6 @@ export const DAY1_MATH_1_4: Question[] = [
     source: "Self-Made GUJCET 2027 Daily"
   },
   {
-    id: "D1-MATH-01-12",
-    subject: "mathematics",
-    chapterId: "math-1",
-    question: "Let $f: [1, \\infty) \\to [2, \\infty)$ be defined by $f(x) = x + \\frac{1}{x}$. Then $f^{-1}(x)$ is given by:",
-    options: [
-      "$\\frac{x + \\sqrt{x^2 - 4}}{2}$",
-      "$\\frac{x - \\sqrt{x^2 - 4}}{2}$",
-      "$\\frac{x + \\sqrt{x^2 + 4}}{2}$",
-      "$x + \\sqrt{x^2 - 4}$"
-    ],
-    correctIndex: 0,
-    explanation: "Let $y = x + \\frac{1}{x}$, so $x^2 - yx + 1 = 0 \\implies x = \\frac{y \\pm \\sqrt{y^2 - 4}}{2}$. Since the product of the two roots is $1$ and $x \\ge 1$, we select the larger root $\\frac{y + \\sqrt{y^2 - 4}}{2}$. Hence $f^{-1}(x) = \\frac{x + \\sqrt{x^2 - 4}}{2}$.",
-    difficulty: "Moderate",
-    topic: "Composition & Invertibility",
-    source: "GUJCET PYQ Pattern"
-  },
-  {
     id: "D1-MATH-01-13",
     subject: "mathematics",
     chapterId: "math-1",
@@ -198,18 +157,6 @@ export const DAY1_MATH_1_4: Question[] = [
     source: "GUJCET PYQ Pattern"
   },
   {
-    id: "D1-MATH-01-15",
-    subject: "mathematics",
-    chapterId: "math-1",
-    question: "If $f: \\mathbb{R} \\to \\mathbb{R}$ is given by $f(x) = (3 - x^3)^{1/3}$, then $(f \\circ f)(x)$ equals:",
-    options: ["$x^{1/3}$", "$x^3$", "$3 - x^3$", "$x$"],
-    correctIndex: 3,
-    explanation: "We have $(f \\circ f)(x) = f(f(x)) = \\left(3 - \\left((3 - x^3)^{1/3}\\right)^3\\right)^{1/3} = (3 - (3 - x^3))^{1/3} = (x^3)^{1/3} = x$.",
-    difficulty: "Moderate",
-    topic: "Composition & Invertibility",
-    source: "Self-Made GUJCET 2027 Daily"
-  },
-  {
     id: "D1-MATH-01-16",
     subject: "mathematics",
     chapterId: "math-1",
@@ -231,35 +178,6 @@ export const DAY1_MATH_1_4: Question[] = [
     explanation: "Completing the square gives $f(x) = (x - 2)^2 + 1 \\ge 1$ for all $x \\in \\mathbb{R}$, with minimum value $1$ at $x = 2$. Since $f$ is onto, its codomain $B$ must equal its range $[1, \\infty)$.",
     difficulty: "Moderate",
     topic: "One-One & Onto Functions",
-    source: "Self-Made GUJCET 2027 Daily"
-  },
-  {
-    id: "D1-MATH-01-18",
-    subject: "mathematics",
-    chapterId: "math-1",
-    question: "Let $f: A \\to B$ and $g: B \\to C$ be two functions. Which of the following statements is ALWAYS true?",
-    options: [
-      "If $g \\circ f$ is one-one, then $g$ is one-one",
-      "If $g \\circ f$ is onto, then $f$ is onto",
-      "If $g \\circ f$ is one-one, then $f$ is one-one",
-      "If $f$ is onto, then $g \\circ f$ is onto"
-    ],
-    correctIndex: 2,
-    explanation: "Suppose $g \\circ f$ is one-one. If $f(x_1) = f(x_2)$, then $g(f(x_1)) = g(f(x_2))$, which implies $x_1 = x_2$ by injectivity of $g \\circ f$. Therefore $f$ must be one-one.",
-    difficulty: "Moderate",
-    topic: "Composition & Invertibility",
-    source: "GUJCET PYQ Pattern"
-  },
-  {
-    id: "D1-MATH-01-19",
-    subject: "mathematics",
-    chapterId: "math-1",
-    question: "Let $f(x) = \\begin{cases} 1, & x > 0 \\\\ 0, & x = 0 \\\\ -1, & x < 0 \\end{cases}$ and $g(x) = [x]$ (greatest integer function). The value of $(f \\circ g)\\left(-\\frac{1}{2}\\right) + (g \\circ f)\\left(-\\frac{1}{2}\\right)$ is:",
-    options: ["$0$", "$-1$", "$1$", "$-2$"],
-    correctIndex: 3,
-    explanation: "Here $g\\left(-\\frac{1}{2}\\right) = \\left[-\\frac{1}{2}\\right] = -1$, so $f(g(-1/2)) = f(-1) = -1$. Also $f\\left(-\\frac{1}{2}\\right) = -1$, so $g(f(-1/2)) = [-1] = -1$. Their sum is $-1 + (-1) = -2$.",
-    difficulty: "Moderate",
-    topic: "Composition & Invertibility",
     source: "Self-Made GUJCET 2027 Daily"
   },
   {

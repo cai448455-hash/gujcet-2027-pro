@@ -5,18 +5,6 @@ export const DROP_20261217_MATH: Question[] = [
   // Chapter 1: Relations and Functions (math-1) — 4 Qs
   // =====================================================
   {
-    id: "D20261217-MATH-01",
-    subject: "mathematics",
-    chapterId: "math-1",
-    question: "If $f: \\mathbb{R} \\to \\mathbb{R}$ and $g: \\mathbb{R} \\to \\mathbb{R}$ are defined by $f(x) = |x|$ and $g(x) = [x]$ (where $[x]$ denotes the greatest integer $\\le x$), what is the value of $(g \\circ f)\\left(-\\frac{7}{3}\\right) - (f \\circ g)\\left(-\\frac{7}{3}\\right)$?",
-    options: ["$1$", "$0$", "$-1$", "$5$"],
-    correctIndex: 2,
-    explanation: "We have $f\\left(-\\frac{7}{3}\\right) = \\frac{7}{3}$, so $(g \\circ f)\\left(-\\frac{7}{3}\\right) = \\left[\\frac{7}{3}\\right] = 2$. Conversely, $g\\left(-\\frac{7}{3}\\right) = \\left[-\\frac{7}{3}\\right] = -3$, so $(f \\circ g)\\left(-\\frac{7}{3}\\right) = |-3| = 3$, giving $2 - 3 = -1$.",
-    difficulty: "Easy",
-    topic: "Composition & Invertibility",
-    source: "GUJCET PYQ Pattern"
-  },
-  {
     id: "D20261217-MATH-02",
     subject: "mathematics",
     chapterId: "math-1",
@@ -27,23 +15,6 @@ export const DROP_20261217_MATH: Question[] = [
     difficulty: "Moderate",
     topic: "Equivalence Relations",
     source: "Self-Made GUJCET 2027 Expected"
-  },
-  {
-    id: "D20261217-MATH-03",
-    subject: "mathematics",
-    chapterId: "math-1",
-    question: "Let $f: \\mathbb{R} - \\left\\{\\frac{3}{2}\\right\\} \\to \\mathbb{R} - \\left\\{\\frac{1}{2}\\right\\}$ be a bijection defined by $f(x) = \\frac{x + 4}{2x - 3}$. Which expression represents $f^{-1}(x)$?",
-    options: [
-      "$\\frac{3x - 4}{2x + 1}$",
-      "$\\frac{2x - 3}{x + 4}$",
-      "$\\frac{3x + 4}{2x + 1}$",
-      "$\\frac{3x + 4}{2x - 1}$"
-    ],
-    correctIndex: 3,
-    explanation: "Setting $y = \\frac{x + 4}{2x - 3}$ gives $2xy - 3y = x + 4 \\implies x(2y - 1) = 3y + 4$, hence $f^{-1}(x) = \\frac{3x + 4}{2x - 1}$.",
-    difficulty: "Moderate",
-    topic: "Composition & Invertibility",
-    source: "GUJCET PYQ Pattern"
   },
   {
     id: "D20261217-MATH-04",
@@ -268,18 +239,6 @@ export const DROP_20261217_MATH: Question[] = [
     topic: "Chain Rule",
     source: "Self-Made GUJCET 2027 Expected"
   },
-  {
-    id: "D20261217-MATH-20",
-    subject: "mathematics",
-    chapterId: "math-5",
-    question: "For the function $f(x) = x(x - 2)^2$ on $[0, 2]$, the value of $c \\in (0, 2)$ satisfying Rolle's theorem is:",
-    options: ["$\\frac{1}{3}$", "$1$", "$\\frac{2}{3}$", "$\\frac{4}{3}$"],
-    correctIndex: 2,
-    explanation: "Since $f(0) = f(2) = 0$, Rolle's theorem gives $f'(c) = 0$. Now $f'(x) = (x - 2)^2 + 2x(x - 2) = (x - 2)(3x - 2) = 0$, so the root in $(0, 2)$ is $c = \\frac{2}{3}$.",
-    difficulty: "Moderate",
-    topic: "Rolle's & Mean Value Theorem",
-    source: "Self-Made GUJCET 2027 Expected"
-  },
 
   // =====================================================
   // Chapter 6: Application of Derivatives (math-6) — 5 Qs
@@ -501,23 +460,6 @@ export const DROP_20261217_MATH: Question[] = [
   // =====================================================
   // Chapter 9: Differential Equations (math-9) — 4 Qs
   // =====================================================
-  {
-    id: "D20261217-MATH-36",
-    subject: "mathematics",
-    chapterId: "math-9",
-    question: "Which differential equation represents the one-parameter family of circles touching the $y$-axis at the origin?",
-    options: [
-      "$2xy\\frac{dy}{dx} = x^2 - y^2$",
-      "$2xy\\frac{dy}{dx} = x^2 + y^2$",
-      "$2xy\\frac{dy}{dx} = y^2 - x^2$",
-      "$(x^2 - y^2)\\frac{dy}{dx} = 2xy$"
-    ],
-    correctIndex: 2,
-    explanation: "A circle touching the $y$-axis at $(0,0)$ has equation $x^2 + y^2 = 2ax$. Differentiating gives $2x + 2y\\frac{dy}{dx} = 2a = \\frac{x^2 + y^2}{x}$, which simplifies to $2xy\\frac{dy}{dx} = y^2 - x^2$.",
-    difficulty: "Tricky",
-    topic: "Formation of Differential Equations",
-    source: "GUJCET PYQ Pattern"
-  },
   {
     id: "D20261217-MATH-37",
     subject: "mathematics",

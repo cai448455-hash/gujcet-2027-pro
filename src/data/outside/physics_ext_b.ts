@@ -578,23 +578,6 @@ export const OUTSIDE_PHYSICS_EXT_B: Question[] = [
     source: "Outside Bank Exclusive"
   },
   {
-    id: "OUT-PHY-14-10",
-    subject: "physics",
-    chapterId: "phy-14",
-    question: "A two-input digital logic gate produces a HIGH ($1$) output ONLY when both inputs $A$ and $B$ are LOW ($0$), and gives a LOW ($0$) output for all other input combinations. Which gate is this?",
-    options: [
-      "NAND gate",
-      "XOR gate",
-      "AND gate",
-      "NOR gate"
-    ],
-    correctIndex: 3,
-    explanation: "The truth table $(0,0)\\to 1$, $(0,1)\\to 0$, $(1,0)\\to 0$, $(1,1)\\to 0$ corresponds to $Y = \\overline{A + B} = \\overline{A}\\cdot\\overline{B}$, which is the definition of a NOR gate.",
-    difficulty: "Moderate",
-    topic: "Logic Gate Truth Table",
-    source: "Outside Bank Exclusive"
-  },
-  {
     id: "OUT-PHY-14-11",
     subject: "physics",
     chapterId: "phy-14",
@@ -646,23 +629,6 @@ export const OUTSIDE_PHYSICS_EXT_B: Question[] = [
     source: "Outside Bank Exclusive"
   },
   {
-    id: "OUT-PHY-14-14",
-    subject: "physics",
-    chapterId: "phy-14",
-    question: "A Zener diode of breakdown voltage $V_Z = 8\\,\\text{V}$ and maximum power rating $P_{Z,\\max} = 0.4\\,\\text{W}$ is connected in a voltage regulator with a series resistor $R_s = 120\\,\\Omega$ and a fixed load resistor $R_L = 400\\,\\Omega$. What is the maximum safe unregulated input voltage $V_{\\text{in},\\max}$?",
-    options: [
-      "$10.4\\,\\text{V}$",
-      "$14.0\\,\\text{V}$",
-      "$18.4\\,\\text{V}$",
-      "$16.4\\,\\text{V}$"
-    ],
-    correctIndex: 3,
-    explanation: "While regulating at $V_Z = 8\\,\\text{V}$, load current is $I_L = \\frac{8}{400} = 20\\,\\text{mA}$. Maximum permissible Zener current is $I_{Z,\\max} = \\frac{P_{Z,\\max}}{V_Z} = \\frac{0.4}{8} = 50\\,\\text{mA}$. Maximum total current through $R_s$ is $I_{s,\\max} = 20 + 50 = 70\\,\\text{mA}$, so $V_{\\text{in},\\max} = V_Z + I_{s,\\max}R_s = 8 + (0.070)(120) = 16.4\\,\\text{V}$.",
-    difficulty: "Tricky",
-    topic: "Zener Regulator Input Voltage Limit",
-    source: "Outside Bank Exclusive"
-  },
-  {
     id: "OUT-PHY-14-15",
     subject: "physics",
     chapterId: "phy-14",
@@ -679,21 +645,4 @@ export const OUTSIDE_PHYSICS_EXT_B: Question[] = [
     topic: "Parallel Dissimilar Diodes",
     source: "Outside PYQ Challenge"
   },
-  {
-    id: "OUT-PHY-14-16",
-    subject: "physics",
-    chapterId: "phy-14",
-    question: "In a combinational logic circuit, inputs $A$ and $B$ are fed to an AND gate (producing output $X$) and simultaneously to a NOR gate (producing output $Z$). The signals $X$ and $Z$ are then fed into an OR gate to obtain the final output $Y$. Which single logic gate is this circuit equivalent to?",
-    options: [
-      "XOR gate",
-      "XNOR gate",
-      "NAND gate",
-      "OR gate"
-    ],
-    correctIndex: 1,
-    explanation: "Here $X = A \\cdot B$ and $Z = \\overline{A + B} = \\overline{A}\\cdot\\overline{B}$. The final OR gate computes $Y = X + Z = A\\cdot B + \\overline{A}\\cdot\\overline{B}$, which outputs $1$ whenever $A = B$ and $0$ whenever $A \\neq B$—the truth table of an XNOR gate.",
-    difficulty: "Tricky",
-    topic: "Combinational Logic Equivalence",
-    source: "Outside Bank Exclusive"
-  }
 ];

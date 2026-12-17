@@ -16,18 +16,18 @@ const ALL_CHAPTERS = {
   phy: [
     { id: 'phy-1', title: 'Electric Charges and Fields', topics: "Coulomb's Law vector form, Electric dipole axial/equatorial field, Gauss's Law spherical shell & line charge", weight: 2 },
     { id: 'phy-2', title: 'Electrostatic Potential and Capacitance', topics: 'Equipotential surfaces, Capacitor series-parallel networks, Dielectric insertion & stored energy', weight: 2 },
-    { id: 'phy-3', title: 'Current Electricity', topics: "Drift velocity I=nAve, Kirchhoff's loop/junction rules, Resistor grouping & Wheatstone bridge", weight: 2 },
+    { id: 'phy-3', title: 'Current Electricity', topics: "Drift velocity I=nAve, Kirchhoff's loop/junction rules, Cells EMF & internal resistance, Wheatstone bridge", weight: 2 },
     { id: 'phy-4', title: 'Moving Charges and Magnetism', topics: 'Radius r=mv/qB, Force between parallel conductors, Biot-Savart & Galvanometer conversion', weight: 2 },
     { id: 'phy-5', title: 'Magnetism and Matter', topics: 'Bar magnet dipole moment, Dia/Para/Ferromagnetism susceptibility & Curie law', weight: 1 },
     { id: 'phy-6', title: 'Electromagnetic Induction', topics: "Faraday's & Lenz's Law, Motional EMF Blv, Self & Mutual inductance of solenoids", weight: 2 },
     { id: 'phy-7', title: 'Alternating Current', topics: 'LCR series resonance XL=XC, Power factor cos(phi), RMS values & Transformer efficiency', weight: 2 },
     { id: 'phy-8', title: 'Electromagnetic Waves', topics: 'Displacement current, EM spectrum frequency/wavelength order, E/B=c & intensity', weight: 1 },
     { id: 'phy-9', title: 'Ray Optics and Optical Instruments', topics: 'Lens Maker formula, Prism minimum deviation, Microscope & Telescope magnification', weight: 2 },
-    { id: 'phy-10', title: 'Wave Optics', topics: "YDSE fringe width & intensity ratio, Single-slit diffraction width, Brewster's law polarization", weight: 1 },
+    { id: 'phy-10', title: 'Wave Optics', topics: "Huygens principle & wavefront refraction, YDSE fringe width & intensity ratio, Single-slit diffraction", weight: 1 },
     { id: 'phy-11', title: 'Dual Nature of Radiation and Matter', topics: 'Photoelectric stopping potential & threshold frequency, de Broglie wavelength h/sqrt(2mE)', weight: 2 },
     { id: 'phy-12', title: 'Atoms', topics: 'Bohr radius r~n^2, Hydrogen spectral series transitions, Ionization & excitation energy', weight: 1 },
     { id: 'phy-13', title: 'Nuclei', topics: 'Nuclear radius R=R0 A^(1/3), Mass defect & Binding energy/nucleon, Fission/Fusion', weight: 1 },
-    { id: 'phy-14', title: 'Semiconductor Electronics', topics: 'Intrinsic/Extrinsic doping, Half & Full-wave rectifiers, Zener voltage regulator & Logic gates', weight: 2 },
+    { id: 'phy-14', title: 'Semiconductor Electronics', topics: 'Intrinsic/Extrinsic doping, p-n junction barrier & forward/reverse bias, Half & Full-wave rectifiers', weight: 2 },
   ],
   chem: [
     { id: 'chem-1', title: 'Solutions', topics: "Molarity/Molality/Henry's law, Azeotropes & Raoult deviations, Colligative properties & van't Hoff i", weight: 2 },
@@ -42,18 +42,18 @@ const ALL_CHAPTERS = {
     { id: 'chem-10', title: 'Biomolecules', topics: 'Reducing vs non-reducing sugars, Glycosidic/Peptide linkage, Vitamins deficiency & DNA/RNA bases', weight: 1 },
   ],
   math: [
-    { id: 'math-1', title: 'Relations and Functions', topics: 'Equivalence relations count, One-one & Onto function checks, Invertible & composite functions', weight: 1 },
-    { id: 'math-2', title: 'Inverse Trigonometric Functions', topics: 'Principal value branch range, tan^-1 identities & domain restrictions', weight: 1 },
+    { id: 'math-1', title: 'Relations and Functions', topics: 'Reflexive/Symmetric/Transitive & Equivalence relations count, One-one & Onto function checks', weight: 1 },
+    { id: 'math-2', title: 'Inverse Trigonometric Functions', topics: 'Principal value branch range, sin^-1/cos^-1/tan^-1 domain & standard values', weight: 1 },
     { id: 'math-3', title: 'Matrices', topics: 'Symmetric & Skew-symmetric decomposition, A^2 or A^n patterns, Transpose & Invertible matrix algebra', weight: 2 },
     { id: 'math-4', title: 'Determinants', topics: '|adj A|=|A|^(n-1), |kA|=k^n|A|, Area of triangle & Consistency of linear equations', weight: 2 },
-    { id: 'math-5', title: 'Continuity and Differentiability', topics: 'Continuity at point k-value, Logarithmic/Parametric differentiation, Rolle/MVT & second-order derivative', weight: 2 },
+    { id: 'math-5', title: 'Continuity and Differentiability', topics: 'Continuity at point k-value, Logarithmic/Parametric differentiation & second-order derivative', weight: 2 },
     { id: 'math-6', title: 'Application of Derivatives', topics: 'Rate of change, Strictly increasing/decreasing intervals, Local maxima/minima word problems', weight: 2 },
     { id: 'math-7', title: 'Integrals', topics: 'Substitution & sec^2 x csc^2 x shortcuts, Partial fractions, King property & odd-even definite integrals', weight: 2 },
-    { id: 'math-8', title: 'Application of Integrals', topics: 'Area under parabola/line, Area of circle/ellipse sector using definite integration', weight: 1 },
-    { id: 'math-9', title: 'Differential Equations', topics: 'Order & degree, Variable separable & homogeneous, Linear DE integrating factor', weight: 2 },
-    { id: 'math-10', title: 'Vector Algebra', topics: 'Dot & Cross product angles, Scalar projection, Area of triangle & collinearity', weight: 2 },
-    { id: 'math-11', title: 'Three Dimensional Geometry', topics: 'Direction cosines l^2+m^2+n^2=1, Angle between lines, Shortest distance between skew/parallel lines', weight: 2 },
-    { id: 'math-12', title: 'Linear Programming', topics: 'Corner point optimization, Bounded vs Unbounded feasible region Z=ax+by', weight: 1 },
+    { id: 'math-8', title: 'Application of Integrals', topics: 'Area under simple parabola/line/circle/ellipse single curves using definite integration', weight: 1 },
+    { id: 'math-9', title: 'Differential Equations', topics: 'Order & degree, Variable separable & homogeneous, Linear DE dy/dx + Py = Q integrating factor', weight: 2 },
+    { id: 'math-10', title: 'Vector Algebra', topics: 'Dot & Cross product angles, Scalar projection, Area of triangle/parallelogram', weight: 2 },
+    { id: 'math-11', title: 'Three Dimensional Geometry', topics: 'Direction cosines l^2+m^2+n^2=1, Cartesian/Vector lines, Angle & Shortest distance between lines', weight: 2 },
+    { id: 'math-12', title: 'Linear Programming', topics: 'Corner point optimization, Bounded feasible region Z=ax+by', weight: 1 },
     { id: 'math-13', title: 'Probability', topics: "Conditional probability P(A|B), Independent events P(A'∩B'), Total probability & Bayes' theorem", weight: 2 },
   ],
 };
@@ -130,6 +130,12 @@ function collectExistingBankState(dir) {
   return { ids, stems, byChapterStems, byChapterTokens };
 }
 
+const OUT_OF_SYLLABUS_BY_SUBJECT = {
+  physics: /\b(van de graaff|potentiometer|meter\s*bridge|metre\s*bridge|colou?r\s*code|carbon\s*resistor|cyclotron|toroid|angle of dip|dip angle|magnetic declination|earth['’]?s magnetic|hysteresis|retentivity|coercivity|tangent galvanometer|eddy current|lc oscillation|oscillating lc|rayleigh scattering|scattering of light|myopia|hypermetropia|rainbow|resolving power|limit of resolution|brewster|fresnel distance|davisson|radioactiv|half[-\s]?life|decay constant|becquerel|nuclear reactor|transistor|common[-\s]?emitter|zener|photodiode|light emitting diode|\bled\b|solar cell|logic gate|\bnand\b|\bnor\b|\bxor\b|\bnot gate\b|\band gate\b|\bor gate\b|truth table|boolean|voltage regulator|amplifier)\b/i,
+  chemistry: /\b(bragg|frenkel|schottky|unit cell|packing efficiency|\bfcc\b|\bbcc\b|octahedral void|tetrahedral void|freundlich|adsorption isotherm|tyndall|hardy[-\s]?schulze|peptization|peptisation|electrophoresis|critical micelle|froth float?ation|ellingham|hall[-\s]?heroult|mond['’]?s? process|van arkel|zone refining|blister copper|pig iron|group 15|group 16|group 17|group 18|ostwald process|xenon fluoride|XeF_|interhalogen|hypophosphorous|pyrophosphoric|aqua regia|bakelite|nylon[-\s]?6|buna[-\s]?[sn]|neoprene|dacron|terylene|teflon|novolac|melamine|vulcaniz|phbv|polymeriz|antacid|analgesic|antihistamine|antibiotic|disinfectant|tranquilizer|aspartame|saccharin|sucralose|alitame|detergent)\b/i,
+  mathematics: /\b(binary operation|invertible|composition of function|f\s*\\circ\s*g|g\s*\\circ\s*f|elementary row|elementary column|rolle|lagrange['’]?s? mean value|mean value theorem|\bmvt\b|\blmvt\b|equation of tangent|equation of normal|tangent to the curve|normal to the curve|approximate value|limit of a sum|form the differential|differential equation representing|scalar triple product|box product|parallelepiped|tetrahedron|equation of plane|equation of the plane|angle between two planes|distance of point from plane|binomial distribution|bernoulli trial|random variable|probability distribution|variance of x)\b/i,
+};
+
 function hasBalancedMathDelimiters(text) {
   if (typeof text !== 'string') return false;
   let count = 0;
@@ -164,6 +170,12 @@ function validateAndNormalizeQuestion(raw, allowedChapterIds, subject) {
     !hasBalancedMathDelimiters(raw.explanation) ||
     opts.some((o) => !hasBalancedMathDelimiters(o))
   ) {
+    return null;
+  }
+
+  const syllabusGuard = OUT_OF_SYLLABUS_BY_SUBJECT[subject];
+  const fullCheckText = `${raw.question} ${raw.topic} ${raw.explanation}`;
+  if (syllabusGuard && syllabusGuard.test(fullCheckText)) {
     return null;
   }
 
@@ -258,6 +270,10 @@ async function generateHighYieldChapterBatch(apiKey, subject, chapter, count, av
   const prompt = `You are a senior GSEB & GUJCET 2027 ${subject.toUpperCase()} paper setter specializing in Previous Year Questions (2015-2025) and expected 2027 patterns.
 Generate EXACTLY ${count} HIGH-YIELD, NON-REPEATING GUJCET MCQs for chapter "${chapter.id}" (${chapter.title}).
 Priority recurring GUJCET PYQ topics: ${chapter.topics}.
+
+STRICT GUJCET 2027 RATIONALIZED NCERT SYLLABUS RULE (MUST FOLLOW):
+- Include ONLY topics present in the rationalized GSEB/NCERT Class 12 Classbook (2024-2027).
+- EXCLUDE ALL DELETED TOPICS: Physics (Meter Bridge, Potentiometer, Color Code/Carbon Resistor, Cyclotron, Toroid, Earth's Magnetism/Dip/Hysteresis, Eddy Currents, LC Oscillations, Scattering, Resolving Power, Brewster's Law, Fresnel Distance, Davisson-Germer, Radioactivity/Half-Life, Nuclear Reactor, Zener/LED/Photodiode/Solar Cell/Transistors/Logic Gates); Chemistry (Solid State, Surface Chem, Metallurgy, p-Block, Polymers, Chem in Everyday Life); Maths (Binary Ops, Composite/Invertible Functions, Elementary Matrix Ops, Rolle's/LMVT, Tangents & Normals, Approximations, Limit of a Sum, Formation of DE, Scalar Triple Product, 3D Planes, Random Variable/Binomial Distribution).
 
 Focus strictly on **QUALITY and EXAM RELEVANCE**:
 - Mix ~55% authentic GUJCET PYQ-style questions ("source": "GUJCET PYQ Pattern") and ~45% high-probability fresh GUJCET 2027 variations/numericals ("source": "Self-Made GUJCET 2027 Expected").

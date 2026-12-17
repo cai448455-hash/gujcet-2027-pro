@@ -535,20 +535,6 @@ export const PHYSICS_PART2: Question[] = [
     source: "GUJCET 2027 Bank",
   },
   {
-    id: "PHY-10-04",
-    subject: "physics",
-    chapterId: "phy-10",
-    question:
-      "Unpolarized light is incident on a glass plate of refractive index $\\sqrt{3}$ at the Brewster (polarizing) angle. What is the angle of refraction inside the glass?",
-    options: ["$60^\\circ$", "$45^\\circ$", "$30^\\circ$", "$90^\\circ$"],
-    correctIndex: 2,
-    explanation:
-      "By Brewster's law, $\\tan i_B = \\mu = \\sqrt{3} \\implies i_B = 60^\\circ$. At the polarizing angle, the reflected and refracted rays are perpendicular, so $i_B + r = 90^\\circ \\implies r = 30^\\circ$.",
-    difficulty: "Easy",
-    topic: "Brewster's Law",
-    source: "GUJCET 2027 Bank",
-  },
-  {
     id: "PHY-10-05",
     subject: "physics",
     chapterId: "phy-10",
@@ -1560,34 +1546,6 @@ export const PHYSICS_PART2: Question[] = [
     source: "GUJCET 2027 Bank",
   },
   {
-    id: "PHY-14-10",
-    subject: "physics",
-    chapterId: "phy-14",
-    question:
-      "A Zener diode with breakdown voltage $V_Z = 6\\text{ V}$ is used as a voltage regulator with a series resistor $R_s = 200\\text{ }\\Omega$ and an unregulated DC input of $10\\text{ V}$. If a load resistor $R_L = 1000\\text{ }\\Omega$ is connected across the Zener diode, what is the Zener current $I_Z$?",
-    options: ["$14\\text{ mA}$", "$20\\text{ mA}$", "$6\\text{ mA}$", "$26\\text{ mA}$"],
-    correctIndex: 0,
-    explanation:
-      "Current through $R_s$ is $I = \\frac{10 - 6}{200} = 20\\text{ mA}$. Load current is $I_L = \\frac{6}{1000} = 6\\text{ mA}$. Therefore Zener current $I_Z = I - I_L = 20 - 6 = 14\\text{ mA}$.",
-    difficulty: "Moderate",
-    topic: "Zener Diode Regulator",
-    source: "GUJCET 2027 Bank",
-  },
-  {
-    id: "PHY-14-11",
-    subject: "physics",
-    chapterId: "phy-14",
-    question:
-      "Two NAND gates are connected so that the output of the first NAND gate (with inputs $A$ and $B$) is fed to both shorted inputs of the second NAND gate. The resulting combination acts as:",
-    options: ["OR gate", "AND gate", "NOR gate", "XOR gate"],
-    correctIndex: 1,
-    explanation:
-      "The first NAND gate gives $\\overline{A \\cdot B}$. The second NAND gate with shorted inputs acts as a NOT gate, giving $\\overline{\\overline{A \\cdot B}} = A \\cdot B$, which is an AND gate.",
-    difficulty: "Moderate",
-    topic: "Logic Gates",
-    source: "GUJCET 2027 Bank",
-  },
-  {
     id: "PHY-14-12",
     subject: "physics",
     chapterId: "phy-14",
@@ -1618,20 +1576,6 @@ export const PHYSICS_PART2: Question[] = [
       "The reverse-biased ideal diode $D_2$ acts as an open circuit, carrying zero current. The forward-biased ideal diode $D_1$ acts as a short circuit, so total series resistance in the active path is $50 + 50 = 100\\text{ }\\Omega$. Thus $I = \\frac{10}{100} = 0.1\\text{ A}$.",
     difficulty: "Tricky",
     topic: "Parallel Diode Network",
-    source: "GUJCET 2027 Bank",
-  },
-  {
-    id: "PHY-14-14",
-    subject: "physics",
-    chapterId: "phy-14",
-    question:
-      "In a logic circuit, binary inputs $A$ and $B$ are each passed through separate NOT gates, and the inverted outputs are then fed to the inputs of a NOR gate. Which single logic gate is equivalent to this combination?",
-    options: ["OR gate", "AND gate", "NAND gate", "NOR gate"],
-    correctIndex: 1,
-    explanation:
-      "The inputs to the NOR gate are $\\bar{A}$ and $\\bar{B}$. The output is $Y = \\overline{\\bar{A} + \\bar{B}} = \\overline{\\bar{A}} \\cdot \\overline{\\bar{B}} = A \\cdot B$ by De Morgan's theorem, which represents an AND gate.",
-    difficulty: "Tricky",
-    topic: "Logic Gate Equivalence",
     source: "GUJCET 2027 Bank",
   },
   {

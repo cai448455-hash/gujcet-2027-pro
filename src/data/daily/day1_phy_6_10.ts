@@ -2078,23 +2078,6 @@ export const DAY1_PHY_6_10: Question[] = [
     explanation: "In a denser medium ($n > 1$), wave speed $v = c/n$ and wavelength $\\lambda' = \\lambda/n$ both decrease, while frequency $f$ stays constant."
   },
   {
-    id: "D1-PHY-10-22",
-    subject: "physics",
-    chapterId: "phy-10",
-    topic: "Fresnel Distance",
-    difficulty: "Moderate",
-    source: "GUJCET PYQ Pattern",
-    question: "For what distance is ray optics a good approximation when the aperture is $3\\text{ mm}$ wide and the wavelength of light is $500\\text{ nm}$?",
-    options: [
-      "$9\\text{ m}$",
-      "$18\\text{ m}$",
-      "$36\\text{ m}$",
-      "$6\\text{ m}$"
-    ],
-    correctIndex: 1,
-    explanation: "Fresnel distance $z_F = \\frac{a^2}{\\lambda} = \\frac{(3 \\times 10^{-3})^2}{500 \\times 10^{-9}} = \\frac{9 \\times 10^{-6}}{5 \\times 10^{-7}} = 18\\text{ m}$."
-  },
-  {
     id: "D1-PHY-10-23",
     subject: "physics",
     chapterId: "phy-10",

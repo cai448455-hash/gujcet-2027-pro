@@ -472,23 +472,6 @@ export const OUTSIDE_PHYSICS_EXT: Question[] = [
     source: "Outside Bank Exclusive"
   },
   {
-    id: "OUT-PHY-03-14",
-    subject: "physics",
-    chapterId: "phy-3",
-    question: "In a meter bridge experiment with a $100\\,\\text{cm}$ uniform wire, the null point is found at $l_1 = 40\\,\\text{cm}$ from the left end with an unknown resistor $X$ in the left gap and resistor $Y$ in the right gap. When a $10\\,\\Omega$ resistor is connected in series with $X$, the null point shifts to $l_2 = 60\\,\\text{cm}$ from the left end. What is the resistance $X$?",
-    options: [
-      "$12\\,\\Omega$",
-      "$6\\,\\Omega$",
-      "$10\\,\\Omega$",
-      "$8\\,\\Omega$"
-    ],
-    correctIndex: 3,
-    explanation: "Initially, $\\frac{X}{Y} = \\frac{40}{60} = \\frac{2}{3} \\implies Y = \\frac{3}{2}X$. After adding $10\\,\\Omega$ in series with $X$, $\\frac{X + 10}{Y} = \\frac{60}{40} = \\frac{3}{2} \\implies X + 10 = \\frac{3}{2}Y = \\frac{9}{4}X$. Thus $\\frac{5}{4}X = 10 \\implies X = 8\\,\\Omega$.",
-    difficulty: "Tricky",
-    topic: "Meter Bridge",
-    source: "Outside PYQ Challenge"
-  },
-  {
     id: "OUT-PHY-03-15",
     subject: "physics",
     chapterId: "phy-3",
@@ -542,23 +525,6 @@ export const OUTSIDE_PHYSICS_EXT: Question[] = [
     difficulty: "Easy",
     topic: "Lorentz Magnetic Force",
     source: "Outside Bank Exclusive"
-  },
-  {
-    id: "OUT-PHY-04-08",
-    subject: "physics",
-    chapterId: "phy-4",
-    question: "A proton moves in a circular path perpendicular to a uniform magnetic field $B$ with time period $T$. If the kinetic energy of the proton is quadrupled while keeping $B$ unchanged, the new time period of revolution will be:",
-    options: [
-      "$2T$",
-      "$4T$",
-      "$\\frac{T}{2}$",
-      "$T$"
-    ],
-    correctIndex: 3,
-    explanation: "In a uniform magnetic field, the cyclotron time period is $T = \\frac{2\\pi m}{qB}$, which is independent of the particle's speed, orbital radius, and kinetic energy (non-relativistic). Thus the period remains $T$.",
-    difficulty: "Easy",
-    topic: "Cyclotron Time Period",
-    source: "Outside PYQ Challenge"
   },
   {
     id: "OUT-PHY-04-09",
@@ -837,23 +803,6 @@ export const OUTSIDE_PHYSICS_EXT: Question[] = [
     source: "Outside PYQ Challenge"
   },
   {
-    id: "OUT-PHY-05-15",
-    subject: "physics",
-    chapterId: "phy-5",
-    question: "Which pair of magnetic hysteresis properties is most desirable for a ferromagnetic material used to make a permanent magnet?",
-    options: [
-      "High retentivity and high coercivity",
-      "Low retentivity and low coercivity",
-      "High retentivity and low coercivity",
-      "Low retentivity and high coercivity"
-    ],
-    correctIndex: 0,
-    explanation: "A permanent magnet must retain strong magnetization after the magnetizing field is removed (high retentivity) and resist demagnetization by stray magnetic fields, mechanical shocks, or temperature fluctuations (high coercivity).",
-    difficulty: "Tricky",
-    topic: "Ferromagnetism & Permanent Magnets",
-    source: "Outside Bank Exclusive"
-  },
-  {
     id: "OUT-PHY-05-16",
     subject: "physics",
     chapterId: "phy-5",
@@ -1081,23 +1030,6 @@ export const OUTSIDE_PHYSICS_EXT: Question[] = [
     difficulty: "Easy",
     topic: "Inductive Reactance",
     source: "Outside PYQ Challenge"
-  },
-  {
-    id: "OUT-PHY-07-09",
-    subject: "physics",
-    chapterId: "phy-7",
-    question: "Which design measure is specifically adopted in practical power transformers to minimize energy losses due to eddy currents in the core?",
-    options: [
-      "Using thick copper wire for both primary and secondary windings",
-      "Selecting a core material with a very narrow hysteresis loop",
-      "Building the iron core from thin, mutually insulated laminated sheets",
-      "Winding the secondary coil directly on top of the primary coil"
-    ],
-    correctIndex: 2,
-    explanation: "Laminating the core with thin, insulated silicon-steel sheets restricts the cross-sectional paths available for induced eddy currents and greatly increases electrical resistance perpendicular to the laminations, minimizing $I^2R$ eddy-current losses.",
-    difficulty: "Easy",
-    topic: "Transformers & Losses",
-    source: "Outside Bank Exclusive"
   },
   {
     id: "OUT-PHY-07-10",

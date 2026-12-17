@@ -1552,86 +1552,6 @@ export const DAY1_PHY_11_14: Question[] = [
     source: "Self-Made GUJCET 2027 Daily",
   },
   {
-    id: "D1-PHY-14-16",
-    subject: "physics",
-    chapterId: "phy-14",
-    question:
-      "When a Zener diode is used as a DC voltage regulator, it is always operated in the:",
-    options: [
-      "Forward active region",
-      "Reverse breakdown region",
-      "Zero-bias condition",
-      "Zero-current cutoff region",
-    ],
-    correctIndex: 1,
-    explanation:
-      "In the reverse breakdown region, the voltage across a Zener diode remains nearly constant ($V_Z$) over a wide range of reverse currents, enabling voltage regulation.",
-    difficulty: "Easy",
-    topic: "Zener Diode",
-    source: "GUJCET PYQ Pattern",
-  },
-  {
-    id: "D1-PHY-14-17",
-    subject: "physics",
-    chapterId: "phy-14",
-    question:
-      "A Zener diode with $V_Z = 6\\text{ V}$ is connected in parallel with a load resistor $R_L = 300\\text{ }\\Omega$. If the unregulated input voltage is $V_{\\text{in}} = 14\\text{ V}$ and the series current-limiting resistor is $R_s = 200\\text{ }\\Omega$, what is the current through the Zener diode?",
-    options: ["$40\\text{ mA}$", "$20\\text{ mA}$", "$10\\text{ mA}$", "$60\\text{ mA}$"],
-    correctIndex: 1,
-    explanation:
-      "Open-circuit Thevenin voltage across the Zener is $14 \\times \\frac{300}{200+300} = 8.4\\text{ V} > 6\\text{ V}$, so the Zener conducts in breakdown. Load current $I_L = \\frac{6}{300} = 20\\text{ mA}$, series current $I_s = \\frac{14 - 6}{200} = 40\\text{ mA}$, hence $I_Z = I_s - I_L = 20\\text{ mA}$.",
-    difficulty: "Tricky",
-    topic: "Zener Voltage Regulator",
-    source: "GUJCET PYQ Pattern",
-  },
-  {
-    id: "D1-PHY-14-18",
-    subject: "physics",
-    chapterId: "phy-14",
-    question:
-      "Which pair of logic gates are called universal gates because any other logic gate can be constructed using either of them alone?",
-    options: [
-      "AND and OR",
-      "AND and NOT",
-      "OR and NOT",
-      "NAND and NOR",
-    ],
-    correctIndex: 3,
-    explanation:
-      "Both NAND and NOR gates are functionally complete (universal gates); combinations of only NAND gates or only NOR gates can realize NOT, AND, OR, and any Boolean expression.",
-    difficulty: "Easy",
-    topic: "Logic Gates",
-    source: "Self-Made GUJCET 2027 Daily",
-  },
-  {
-    id: "D1-PHY-14-19",
-    subject: "physics",
-    chapterId: "phy-14",
-    question:
-      "The output $Y$ of a 2-input logic gate is $1$ if and only if both inputs $A$ and $B$ are $0$. Identify the logic gate:",
-    options: ["NAND gate", "XOR gate", "NOR gate", "AND gate"],
-    correctIndex: 2,
-    explanation:
-      "For a NOR gate, $Y = \\overline{A + B}$. Only when $A = 0$ and $B = 0$ is $A + B = 0$, giving $Y = 1$; for all other input pairs, $Y = 0$.",
-    difficulty: "Moderate",
-    topic: "Logic Gate Truth Tables",
-    source: "GUJCET PYQ Pattern",
-  },
-  {
-    id: "D1-PHY-14-20",
-    subject: "physics",
-    chapterId: "phy-14",
-    question:
-      "Two binary inputs $A$ and $B$ are each passed through separate NOT gates, and the resulting inverted signals are fed into a 2-input NOR gate. The overall combination is equivalent to:",
-    options: ["AND gate", "OR gate", "NAND gate", "XOR gate"],
-    correctIndex: 0,
-    explanation:
-      "By De Morgan's theorem, $Y = \\overline{\\bar{A} + \\bar{B}} = \\overline{\\bar{A}} \\cdot \\overline{\\bar{B}} = A \\cdot B$, which is the Boolean expression of an AND gate.",
-    difficulty: "Tricky",
-    topic: "Logic Gate Combinations",
-    source: "Self-Made GUJCET 2027 Daily",
-  },
-  {
     id: "D1-PHY-14-21",
     subject: "physics",
     chapterId: "phy-14",
@@ -1701,19 +1621,5 @@ export const DAY1_PHY_11_14: Question[] = [
     difficulty: "Tricky",
     topic: "Diode Circuits",
     source: "Self-Made GUJCET 2027 Daily",
-  },
-  {
-    id: "D1-PHY-14-25",
-    subject: "physics",
-    chapterId: "phy-14",
-    question:
-      "When the two inputs of a 2-input NAND gate are shorted together and connected to a single input $A$, the resulting gate behaves as a:",
-    options: ["OR gate", "AND gate", "XOR gate", "NOT gate"],
-    correctIndex: 3,
-    explanation:
-      "With both inputs equal to $A$, the NAND output is $Y = \\overline{A \\cdot A} = \\bar{A}$, which is the logic of a NOT gate (inverter).",
-    difficulty: "Moderate",
-    topic: "Universal Gates",
-    source: "GUJCET PYQ Pattern",
   },
 ];

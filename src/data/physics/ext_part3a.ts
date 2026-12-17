@@ -1542,25 +1542,6 @@ export const PHYSICS_EXT_PART3A: Question[] = [
     source: "Self-Made GUJCET 2027"
   },
   {
-    id: "PHY-10-27",
-    subject: "physics",
-    chapterId: "phy-10",
-    question:
-      "When unpolarized light travelling in air is incident on a transparent medium of refractive index $\\mu$ at the Brewster angle $i_B$, the reflected light is completely plane-polarized and:",
-    options: [
-      "$\\mu = \\tan i_B$",
-      "$\\mu = \\sin i_B$",
-      "$\\mu = \\cos i_B$",
-      "$\\mu = \\cot i_B$"
-    ],
-    correctIndex: 0,
-    explanation:
-      "At the Brewster (polarizing) angle $i_B$, the reflected and refracted rays are perpendicular ($i_B + r = 90^\\circ$). By Snell's law, $\\mu = \\frac{\\sin i_B}{\\sin(90^\\circ - i_B)} = \\frac{\\sin i_B}{\\cos i_B} = \\tan i_B$.",
-    difficulty: "Easy",
-    topic: "Brewster's Law",
-    source: "GUJCET PYQ Pattern"
-  },
-  {
     id: "PHY-10-28",
     subject: "physics",
     chapterId: "phy-10",
@@ -1694,25 +1675,6 @@ export const PHYSICS_EXT_PART3A: Question[] = [
     source: "Self-Made GUJCET 2027"
   },
   {
-    id: "PHY-10-35",
-    subject: "physics",
-    chapterId: "phy-10",
-    question:
-      "What is the Fresnel distance $z_F$ (beyond which diffraction spreading becomes comparable to the aperture size) for an aperture of width $4\\,\\text{mm}$ illuminated by light of wavelength $400\\,\\text{nm}$?",
-    options: [
-      "$40\\,\\text{m}$",
-      "$10\\,\\text{m}$",
-      "$4\\,\\text{m}$",
-      "$160\\,\\text{m}$"
-    ],
-    correctIndex: 0,
-    explanation:
-      "The Fresnel distance is defined as $z_F = \\frac{a^2}{\\lambda}$. Substituting $a = 4 \\times 10^{-3}\\,\\text{m}$ and $\\lambda = 400 \\times 10^{-9}\\,\\text{m}$ gives $z_F = \\frac{16 \\times 10^{-6}}{4 \\times 10^{-7}} = 40\\,\\text{m}$.",
-    difficulty: "Moderate",
-    topic: "Fresnel Distance",
-    source: "Self-Made GUJCET 2027"
-  },
-  {
     id: "PHY-10-36",
     subject: "physics",
     chapterId: "phy-10",
@@ -1730,25 +1692,6 @@ export const PHYSICS_EXT_PART3A: Question[] = [
     difficulty: "Moderate",
     topic: "Polarization of Unpolarized Light",
     source: "GUJCET PYQ Pattern"
-  },
-  {
-    id: "PHY-10-37",
-    subject: "physics",
-    chapterId: "phy-10",
-    question:
-      "Unpolarized light in air ($c = 3 \\times 10^8\\,\\text{m/s}$) is incident on a transparent liquid in which the speed of light is $\\frac{c}{\\sqrt{3}}$. What is the Brewster polarizing angle $i_B$ for this air-liquid interface?",
-    options: [
-      "$30^\\circ$",
-      "$45^\\circ$",
-      "$60^\\circ$",
-      "$\\tan^{-1}\\left(\\frac{1}{\\sqrt{3}}\\right)$"
-    ],
-    correctIndex: 2,
-    explanation:
-      "The refractive index of the liquid is $\\mu = \\frac{c}{v} = \\sqrt{3}$. By Brewster's law, $\\tan i_B = \\mu = \\sqrt{3} \\implies i_B = 60^\\circ$.",
-    difficulty: "Moderate",
-    topic: "Brewster Angle & Refractive Index",
-    source: "Self-Made GUJCET 2027"
   },
   {
     id: "PHY-10-38",
@@ -1978,23 +1921,4 @@ export const PHYSICS_EXT_PART3A: Question[] = [
     topic: "Mixed Polarized & Unpolarized Beam",
     source: "Self-Made GUJCET 2027"
   },
-  {
-    id: "PHY-10-50",
-    subject: "physics",
-    chapterId: "phy-10",
-    question:
-      "A glass slab ($\\mu_g = 1.5$) is completely immersed in water ($\\mu_w = \\frac{4}{3}$). What is the Brewster (polarizing) angle $i_B$ for unpolarized light travelling in water and reflecting off the glass surface?",
-    options: [
-      "$\\tan^{-1}\\left(\\frac{8}{9}\\right)$",
-      "$\\sin^{-1}\\left(\\frac{8}{9}\\right)$",
-      "$\\tan^{-1}(1.5)$",
-      "$\\tan^{-1}\\left(\\frac{9}{8}\\right)$"
-    ],
-    correctIndex: 3,
-    explanation:
-      "When light travels from medium 1 (water, $\\mu_w = \\frac{4}{3}$) to medium 2 (glass, $\\mu_g = \\frac{3}{2}$), Brewster's law gives $\\tan i_B = \\frac{\\mu_g}{\\mu_w} = \\frac{3/2}{4/3} = \\frac{9}{8}$. Therefore, $i_B = \\tan^{-1}\\left(\\frac{9}{8}\\right)$.",
-    difficulty: "Tricky",
-    topic: "Brewster's Law in Immersed Media",
-    source: "Self-Made GUJCET 2027"
-  }
 ];

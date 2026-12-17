@@ -233,23 +233,6 @@ export const DROP_20261217_PHY: Question[] = [
     topic: "Cells in Parallel & Kirchhoff's Rules",
     source: "Self-Made GUJCET 2027 Expected"
   },
-  {
-    id: "D20261217-PHY-14",
-    subject: "physics",
-    chapterId: "phy-3",
-    question: "In a meter bridge experiment, an unknown resistance $R_1$ in the left gap and a standard resistance $R_2 = 12\\,\\Omega$ in the right gap give a null point at $40\\,\\text{cm}$ from the left end. When $R_1$ is shunted with an equal resistance $R_1$, the new null point from the left end shifts to:",
-    options: [
-      "$20\\,\\text{cm}$",
-      "$30\\,\\text{cm}$",
-      "$50\\,\\text{cm}$",
-      "$25\\,\\text{cm}$"
-    ],
-    correctIndex: 3,
-    explanation: "Initially, $\\frac{R_1}{12} = \\frac{40}{60} \\implies R_1 = 8\\,\\Omega$. Shunting $R_1$ with an equal resistance reduces the left-gap resistance to $R_1' = 4\\,\\Omega$. Then $\\frac{l'}{100 - l'} = \\frac{4}{12} = \\frac{1}{3} \\implies l' = 25\\,\\text{cm}$.",
-    difficulty: "Moderate",
-    topic: "Meter Bridge & Wheatstone Balance",
-    source: "GUJCET PYQ Pattern"
-  },
 
   // =========================================================================
   // Chapter 4: Moving Charges and Magnetism (phy-4) - 4 Questions
@@ -636,23 +619,6 @@ export const DROP_20261217_PHY: Question[] = [
     source: "GUJCET PYQ Pattern"
   },
   {
-    id: "D20261217-PHY-36",
-    subject: "physics",
-    chapterId: "phy-10",
-    question: "Unpolarized light in air is incident on a flat glass plate at the polarizing (Brewster) angle of $60^\\circ$. The angle of refraction inside the glass and the refractive index of the glass are respectively:",
-    options: [
-      "$60^\\circ,\\; \\sqrt{3}$",
-      "$30^\\circ,\\; \\frac{1}{\\sqrt{3}}$",
-      "$30^\\circ,\\; \\sqrt{3}$",
-      "$45^\\circ,\\; 1.5$"
-    ],
-    correctIndex: 2,
-    explanation: "At Brewster's angle, the reflected and refracted rays are perpendicular, so $i_p + r = 90^\\circ \\implies r = 30^\\circ$, and by Brewster's law $\\mu = \\tan i_p = \\tan 60^\\circ = \\sqrt{3}$.",
-    difficulty: "Easy",
-    topic: "Polarization & Brewster's Law",
-    source: "Self-Made GUJCET 2027 Expected"
-  },
-  {
     id: "D20261217-PHY-37",
     subject: "physics",
     chapterId: "phy-10",
@@ -801,23 +767,6 @@ export const DROP_20261217_PHY: Question[] = [
     source: "GUJCET PYQ Pattern"
   },
   {
-    id: "D20261217-PHY-45",
-    subject: "physics",
-    chapterId: "phy-13",
-    question: "A radioactive sample has a half-life of $12\\,\\text{hours}$. Starting from an initial activity of $640\\,\\text{Bq}$, after how much time will the activity drop to $40\\,\\text{Bq}$?",
-    options: [
-      "$36\\,\\text{hours}$",
-      "$48\\,\\text{hours}$",
-      "$60\\,\\text{hours}$",
-      "$24\\,\\text{hours}$"
-    ],
-    correctIndex: 1,
-    explanation: "Using $A = A_0 \\left(\\frac{1}{2}\\right)^n$, we have $\\frac{40}{640} = \\frac{1}{16} = \\left(\\frac{1}{2}\\right)^4$, so $n = 4$ half-lives. Elapsed time is $t = 4 \\times 12 = 48\\,\\text{hours}$.",
-    difficulty: "Moderate",
-    topic: "Radioactive Decay & Half-Life",
-    source: "GUJCET PYQ Pattern"
-  },
-  {
     id: "D20261217-PHY-46",
     subject: "physics",
     chapterId: "phy-13",
@@ -839,23 +788,6 @@ export const DROP_20261217_PHY: Question[] = [
   // Chapter 14: Semiconductor Electronics (phy-14) - 4 Questions
   // =========================================================================
   {
-    id: "D20261217-PHY-47",
-    subject: "physics",
-    chapterId: "phy-14",
-    question: "Which of the following correctly identifies the biasing conditions under which a photodiode and a Light Emitting Diode (LED) are normally operated?",
-    options: [
-      "Photodiode in reverse bias; LED in forward bias",
-      "Photodiode in forward bias; LED in reverse bias",
-      "Both photodiode and LED in forward bias",
-      "Both photodiode and LED in reverse bias"
-    ],
-    correctIndex: 0,
-    explanation: "A photodiode is operated in reverse bias so that fractional changes in reverse current caused by photogenerated minority carriers are easily detected, whereas an LED is operated in forward bias for radiative electron-hole recombination.",
-    difficulty: "Moderate",
-    topic: "Optoelectronic Junction Devices",
-    source: "GUJCET PYQ Pattern"
-  },
-  {
     id: "D20261217-PHY-48",
     subject: "physics",
     chapterId: "phy-14",
@@ -870,23 +802,6 @@ export const DROP_20261217_PHY: Question[] = [
     explanation: "A full-wave rectifier produces two output pulses per AC input cycle, so the fundamental ripple frequency is $2f_{\\text{in}} = 2 \\times 50 = 100\\,\\text{Hz}$.",
     difficulty: "Easy",
     topic: "Full-Wave Rectifier",
-    source: "GUJCET PYQ Pattern"
-  },
-  {
-    id: "D20261217-PHY-49",
-    subject: "physics",
-    chapterId: "phy-14",
-    question: "Two inputs $A$ and $B$ are first inverted using two separate NOT gates (formed by shorting the inputs of NAND gates), and the resulting outputs are fed to a third NAND gate. The overall logic circuit behaves as:",
-    options: [
-      "An AND gate",
-      "An OR gate",
-      "A NOR gate",
-      "An XOR gate"
-    ],
-    correctIndex: 1,
-    explanation: "The output is $Y = \\overline{\\overline{A} \\cdot \\overline{B}}$. By De Morgan's theorem, $Y = \\overline{\\overline{A}} + \\overline{\\overline{B}} = A + B$, which is the Boolean expression for an OR gate.",
-    difficulty: "Tricky",
-    topic: "NAND Gate Combinations",
     source: "GUJCET PYQ Pattern"
   },
   {

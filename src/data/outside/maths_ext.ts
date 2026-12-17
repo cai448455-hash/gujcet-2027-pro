@@ -46,35 +46,6 @@ export const OUTSIDE_MATHS_EXT: Question[] = [
     source: "Outside Bank Exclusive"
   },
   {
-    id: "OUT-MATH-01-10",
-    subject: "mathematics",
-    chapterId: "math-1",
-    question: "Let $f, g: \\mathbb{R} \\to \\mathbb{R}$ be defined by $f(x) = |x|$ and $g(x) = [x]$, where $[x]$ denotes the greatest integer less than or equal to $x$. Then $(g \\circ f)\\left(-\\frac{5}{2}\\right) - (f \\circ g)\\left(-\\frac{5}{2}\\right)$ equals:",
-    options: ["$1$", "$0$", "$-5$", "$-1$"],
-    correctIndex: 3,
-    explanation: "We have $f(-2.5) = |-2.5| = 2.5$, so $(g \\circ f)(-2.5) = [2.5] = 2$. Also $g(-2.5) = [-2.5] = -3$, so $(f \\circ g)(-2.5) = |-3| = 3$. Therefore the difference is $2 - 3 = -1$.",
-    difficulty: "Moderate",
-    topic: "Composition of Functions",
-    source: "Outside Bank Exclusive"
-  },
-  {
-    id: "OUT-MATH-01-11",
-    subject: "mathematics",
-    chapterId: "math-1",
-    question: "Let $f: \\mathbb{R} - \\{3\\} \\to \\mathbb{R} - \\{1\\}$ be defined by $f(x) = \\frac{x - 2}{x - 3}$. Then $f^{-1}(x)$ is given by:",
-    options: [
-      "$\\frac{3x - 2}{x - 1}$",
-      "$\\frac{x - 3}{x - 2}$",
-      "$\\frac{2x - 3}{x - 1}$",
-      "$\\frac{3x + 2}{x + 1}$"
-    ],
-    correctIndex: 0,
-    explanation: "Setting $y = \\frac{x - 2}{x - 3}$ gives $xy - 3y = x - 2 \\implies x(y - 1) = 3y - 2 \\implies x = \\frac{3y - 2}{y - 1}$. Replacing $y$ with $x$, we obtain $f^{-1}(x) = \\frac{3x - 2}{x - 1}$ for $x \\neq 1$.",
-    difficulty: "Moderate",
-    topic: "Invertible Functions",
-    source: "Outside PYQ Challenge"
-  },
-  {
     id: "OUT-MATH-01-12",
     subject: "mathematics",
     chapterId: "math-1",

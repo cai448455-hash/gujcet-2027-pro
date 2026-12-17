@@ -83,7 +83,7 @@ export const CHAPTERS: ChapterInfo[] = [
     shortTitle: 'Current Electricity',
     weightage: 'High',
     expectedQuestions: '4–5 Qs',
-    keyTopics: ['Drift Velocity & Ohm Law', "Kirchhoff's Rules", 'Wheatstone & Meter Bridge'],
+    keyTopics: ['Drift Velocity & Ohm Law', "Kirchhoff's Rules", 'Wheatstone Bridge & Cells'],
   },
   {
     id: 'phy-4',
@@ -153,7 +153,7 @@ export const CHAPTERS: ChapterInfo[] = [
     shortTitle: 'Wave Optics',
     weightage: 'Core',
     expectedQuestions: '2–3 Qs',
-    keyTopics: ["Young's Double Slit", 'Single Slit Diffraction', "Polarization & Malus' Law"],
+    keyTopics: ["Young's Double Slit", 'Single Slit Diffraction', 'Huygens Principle & Wavefronts'],
   },
   {
     id: 'phy-11',
@@ -193,7 +193,7 @@ export const CHAPTERS: ChapterInfo[] = [
     shortTitle: 'Semiconductor Electronics',
     weightage: 'High',
     expectedQuestions: '3–4 Qs',
-    keyTopics: ['Intrinsic & Extrinsic Semiconductors', 'p-n Junction & Zener Diode', 'Rectifiers & Logic Basics'],
+    keyTopics: ['Intrinsic & Extrinsic Semiconductors', 'p-n Junction Forward & Reverse Bias', 'Half & Full-Wave Rectifiers'],
   },
 
   // CHEMISTRY (10 Chapters)
@@ -307,7 +307,7 @@ export const CHAPTERS: ChapterInfo[] = [
     shortTitle: 'Relations & Functions',
     weightage: 'Core',
     expectedQuestions: '3 Qs',
-    keyTopics: ['Equivalence Relations', 'One-One & Onto Functions', 'Composition & Invertibility'],
+    keyTopics: ['Equivalence Relations', 'One-One & Onto Functions', 'Domain & Range Analysis'],
   },
   {
     id: 'math-2',

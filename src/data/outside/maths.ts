@@ -46,23 +46,6 @@ export const OUTSIDE_MATHS: Question[] = [
     source: "Outside Bank Exclusive"
   },
   {
-    id: "OUT-MATH-01-04",
-    subject: "mathematics",
-    chapterId: "math-1",
-    question: "Let $f: [1, \\infty) \\to [1, \\infty)$ be defined by $f(x) = 2^{x(x - 1)}$. Then $f^{-1}(x)$ is given by:",
-    options: [
-      "$\\frac{1 + \\sqrt{1 + 4\\log_2 x}}{2}$",
-      "$\\frac{1 - \\sqrt{1 + 4\\log_2 x}}{2}$",
-      "$\\left(\\frac{1}{2}\\right)^{x(x - 1)}$",
-      "$\\frac{1 + \\sqrt{1 - 4\\log_2 x}}{2}$"
-    ],
-    correctIndex: 0,
-    explanation: "Let $y = 2^{x(x - 1)}$, so $x(x - 1) = \\log_2 y$, giving $x^2 - x - \\log_2 y = 0$. By the quadratic formula, $x = \\frac{1 \\pm \\sqrt{1 + 4\\log_2 y}}{2}$. Since the domain of $f$ is $[1, \\infty)$, we take the $+$ sign, yielding $f^{-1}(x) = \\frac{1 + \\sqrt{1 + 4\\log_2 x}}{2}$.",
-    difficulty: "Moderate",
-    topic: "Composition & Invertibility",
-    source: "Outside Bank Exclusive"
-  },
-  {
     id: "OUT-MATH-01-05",
     subject: "mathematics",
     chapterId: "math-1",
@@ -72,23 +55,6 @@ export const OUTSIDE_MATHS: Question[] = [
     explanation: "The number of equivalence relations on a set of $4$ elements equals the number of partitions of $4$ elements (Bell number $B_4$): $1$ partition of size $4$, $4$ partitions of sizes $3+1$, $3$ partitions of sizes $2+2$, $6$ partitions of sizes $2+1+1$, and $1$ partition of sizes $1+1+1+1$. Total $= 1 + 4 + 3 + 6 + 1 = 15$.",
     difficulty: "Tricky",
     topic: "Equivalence Relations",
-    source: "Outside Bank Exclusive"
-  },
-  {
-    id: "OUT-MATH-01-06",
-    subject: "mathematics",
-    chapterId: "math-1",
-    question: "Let $f: \\mathbb{R} \\to (-1, 1)$ be defined by $f(x) = \\frac{x}{1 + |x|}$. Then $f^{-1}(x)$ for $x \\in (-1, 1)$ is:",
-    options: [
-      "$\\frac{x}{|x| - 1}$",
-      "$\\frac{x}{1 + x^2}$",
-      "$\\frac{|x|}{1 - |x|}$",
-      "$\\frac{x}{1 - |x|}$"
-    ],
-    correctIndex: 3,
-    explanation: "If $x \\ge 0$, $y = \\frac{x}{1+x} \\in [0, 1)$, so $x = \\frac{y}{1-y} = \\frac{y}{1-|y|}$. If $x < 0$, $y = \\frac{x}{1-x} \\in (-1, 0)$, so $x = \\frac{y}{1+y} = \\frac{y}{1-|y|}$ since $|y| = -y$. Thus $f^{-1}(x) = \\frac{x}{1 - |x|}$ for all $x \\in (-1, 1)$.",
-    difficulty: "Tricky",
-    topic: "Composition & Invertibility",
     source: "Outside Bank Exclusive"
   },
 

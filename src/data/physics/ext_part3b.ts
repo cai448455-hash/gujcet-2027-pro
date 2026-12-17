@@ -1232,39 +1232,6 @@ export const PHYSICS_EXT_PART3B: Question[] = [
     source: "GUJCET PYQ Pattern",
   },
   {
-    id: "PHY-13-20",
-    subject: "physics",
-    chapterId: "phy-13",
-    question:
-      "In a nuclear fission reactor, heavy water ($\\text{D}_2\\text{O}$) or graphite is primarily used as a:",
-    options: [
-      "Control rod to absorb all neutrons",
-      "Fuel material",
-      "Moderator to slow down fast neutrons",
-      "Radiation shield",
-    ],
-    correctIndex: 2,
-    explanation:
-      "Light nuclei in moderators (like deuterium in $\\text{D}_2\\text{O}$ or carbon in graphite) slow down fast fission neutrons via elastic collisions to thermal energies without absorbing them appreciably.",
-    difficulty: "Easy",
-    topic: "Nuclear Reactor",
-    source: "GUJCET PYQ Pattern",
-  },
-  {
-    id: "PHY-13-21",
-    subject: "physics",
-    chapterId: "phy-13",
-    question:
-      "Which material is commonly used to make control rods in a nuclear reactor to regulate the chain reaction rate?",
-    options: ["Graphite", "Heavy water", "Uranium-238", "Cadmium"],
-    correctIndex: 3,
-    explanation:
-      "Control rods made of high neutron-absorbing materials such as cadmium or boron are inserted or withdrawn to regulate the neutron multiplication factor.",
-    difficulty: "Easy",
-    topic: "Nuclear Reactor",
-    source: "Self-Made GUJCET 2027",
-  },
-  {
     id: "PHY-13-22",
     subject: "physics",
     chapterId: "phy-13",
@@ -1787,63 +1754,6 @@ export const PHYSICS_EXT_PART3B: Question[] = [
     source: "GUJCET PYQ Pattern",
   },
   {
-    id: "PHY-14-20",
-    subject: "physics",
-    chapterId: "phy-14",
-    question:
-      "A semiconductor photodiode used for detecting optical signals is normally operated under:",
-    options: [
-      "Forward bias",
-      "Reverse bias",
-      "Zero bias only",
-      "Alternating bias",
-    ],
-    correctIndex: 1,
-    explanation:
-      "A photodiode is operated in reverse bias because the fractional change in the small reverse current due to photogenerated electron-hole pairs is far easier to detect accurately than in a large forward current.",
-    difficulty: "Easy",
-    topic: "Optoelectronic Junction Devices",
-    source: "GUJCET PYQ Pattern",
-  },
-  {
-    id: "PHY-14-21",
-    subject: "physics",
-    chapterId: "phy-14",
-    question:
-      "A Light Emitting Diode (LED) emits light only when it is:",
-    options: [
-      "Reverse biased near breakdown",
-      "Unbiased in complete darkness",
-      "Forward biased",
-      "Heated above $500\\text{ K}$ without bias",
-    ],
-    correctIndex: 2,
-    explanation:
-      "Under forward bias, electrons and holes are injected across the junction and recombine radiatively, releasing photons with energy close to the semiconductor band gap.",
-    difficulty: "Easy",
-    topic: "Light Emitting Diode",
-    source: "GUJCET PYQ Pattern",
-  },
-  {
-    id: "PHY-14-22",
-    subject: "physics",
-    chapterId: "phy-14",
-    question:
-      "During normal operation while supplying power to an external load resistor, a solar cell operates with:",
-    options: [
-      "A large external forward-bias battery",
-      "A large external reverse-bias battery",
-      "Its terminals short-circuited in darkness",
-      "No external bias voltage (photovoltaic mode, fourth quadrant)",
-    ],
-    correctIndex: 3,
-    explanation:
-      "A solar cell generates its own open-circuit emf and load current directly from incident light without any external biasing source, operating in the fourth quadrant of its $I$-$V$ curve.",
-    difficulty: "Easy",
-    topic: "Solar Cell",
-    source: "Self-Made GUJCET 2027",
-  },
-  {
     id: "PHY-14-23",
     subject: "physics",
     chapterId: "phy-14",
@@ -1908,20 +1818,6 @@ export const PHYSICS_EXT_PART3B: Question[] = [
     difficulty: "Easy",
     topic: "Energy Bands in Extrinsic Semiconductors",
     source: "GUJCET PYQ Pattern",
-  },
-  {
-    id: "PHY-14-27",
-    subject: "physics",
-    chapterId: "phy-14",
-    question:
-      "Which two-input logic gate produces a HIGH ($1$) output if and only if BOTH of its inputs are LOW ($0$)?",
-    options: ["NOR gate", "NAND gate", "AND gate", "XOR gate"],
-    correctIndex: 0,
-    explanation:
-      "For a NOR gate, $Y = \\overline{A + B}$, which equals $1$ only when $A = 0$ and $B = 0$.",
-    difficulty: "Easy",
-    topic: "Logic Gates",
-    source: "Self-Made GUJCET 2027",
   },
   {
     id: "PHY-14-28",
@@ -2019,48 +1915,6 @@ export const PHYSICS_EXT_PART3B: Question[] = [
     source: "Self-Made GUJCET 2027",
   },
   {
-    id: "PHY-14-33",
-    subject: "physics",
-    chapterId: "phy-14",
-    question:
-      "A Zener diode operating in reverse breakdown maintains a constant voltage $V_Z = 5.6\\text{ V}$ while carrying a reverse current of $25\\text{ mA}$. What is the power dissipated in the Zener diode?",
-    options: ["$224\\text{ mW}$", "$56\\text{ mW}$", "$140\\text{ mW}$", "$280\\text{ mW}$"],
-    correctIndex: 2,
-    explanation:
-      "Power dissipated $P_Z = V_Z I_Z = 5.6 \\times (25 \\times 10^{-3}) = 0.140\\text{ W} = 140\\text{ mW}$.",
-    difficulty: "Moderate",
-    topic: "Zener Diode Power",
-    source: "Self-Made GUJCET 2027",
-  },
-  {
-    id: "PHY-14-34",
-    subject: "physics",
-    chapterId: "phy-14",
-    question:
-      "A semiconductor LED is fabricated from a material having a direct band gap of $2.0\\text{ eV}$. What is the approximate wavelength of the light emitted by this LED? ($hc = 1240\\text{ eV}\\cdot\\text{nm}$)",
-    options: ["$496\\text{ nm}$", "$310\\text{ nm}$", "$750\\text{ nm}$", "$620\\text{ nm}$"],
-    correctIndex: 3,
-    explanation:
-      "Photon energy is approximately equal to the band gap $E_g = 2.0\\text{ eV}$, so $\\lambda = \\frac{hc}{E_g} = \\frac{1240}{2.0} = 620\\text{ nm}$ (orange-red light).",
-    difficulty: "Moderate",
-    topic: "Light Emitting Diode",
-    source: "GUJCET PYQ Pattern",
-  },
-  {
-    id: "PHY-14-35",
-    subject: "physics",
-    chapterId: "phy-14",
-    question:
-      "A photodiode is constructed from a semiconductor of energy band gap $E_g = 2.48\\text{ eV}$. What is the maximum wavelength of electromagnetic radiation that it can detect? ($hc = 1240\\text{ eV}\\cdot\\text{nm}$)",
-    options: ["$500\\text{ nm}$", "$250\\text{ nm}$", "$620\\text{ nm}$", "$400\\text{ nm}$"],
-    correctIndex: 0,
-    explanation:
-      "For electron-hole pair generation, incident photon energy must satisfy $\\frac{hc}{\\lambda} \\ge E_g$. Thus $\\lambda_{\\max} = \\frac{1240}{2.48} = 500\\text{ nm}$.",
-    difficulty: "Moderate",
-    topic: "Photodiode Threshold",
-    source: "Self-Made GUJCET 2027",
-  },
-  {
     id: "PHY-14-36",
     subject: "physics",
     chapterId: "phy-14",
@@ -2091,44 +1945,6 @@ export const PHYSICS_EXT_PART3B: Question[] = [
       "Circuit current $I = \\frac{5.0 - 0.7}{430} = \\frac{4.3}{430} = 0.01\\text{ A} = 10\\text{ mA}$. Power dissipated in the diode is $P_D = V_D I = 0.7 \\times 0.01 = 7.0\\text{ mW}$.",
     difficulty: "Moderate",
     topic: "Diode Circuits",
-    source: "Self-Made GUJCET 2027",
-  },
-  {
-    id: "PHY-14-38",
-    subject: "physics",
-    chapterId: "phy-14",
-    question:
-      "A two-input logic circuit implements the Boolean function $Y = A \\cdot \\bar{B} + \\bar{A} \\cdot B$. For which input states $(A, B)$ is the output $Y = 1$?",
-    options: [
-      "$(0, 0)$ and $(1, 1)$",
-      "$(0, 0)$ and $(1, 0)$",
-      "$(0, 1)$ and $(1, 1)$",
-      "$(0, 1)$ and $(1, 0)$",
-    ],
-    correctIndex: 3,
-    explanation:
-      "The expression $Y = A \\cdot \\bar{B} + \\bar{A} \\cdot B$ represents the XOR gate, whose output is $1$ only when the two inputs are different: $(0, 1)$ and $(1, 0)$.",
-    difficulty: "Moderate",
-    topic: "Logic Gates",
-    source: "Self-Made GUJCET 2027",
-  },
-  {
-    id: "PHY-14-39",
-    subject: "physics",
-    chapterId: "phy-14",
-    question:
-      "In a two-input NOR gate, input $A$ is permanently held at logic $1$, while input $B$ is fed a square wave alternating between $0$ and $1$. What is the output $Y$?",
-    options: [
-      "Always logic $0$",
-      "Always logic $1$",
-      "Identical to $B$",
-      "Opposite to $B$",
-    ],
-    correctIndex: 0,
-    explanation:
-      "For a NOR gate, $Y = \\overline{A + B}$. When $A = 1$, $A + B = 1 + B = 1$ regardless of $B$, so $Y = \\bar{1} = 0$ at all times.",
-    difficulty: "Moderate",
-    topic: "Logic Gates",
     source: "Self-Made GUJCET 2027",
   },
   {
@@ -2165,25 +1981,6 @@ export const PHYSICS_EXT_PART3B: Question[] = [
     source: "Self-Made GUJCET 2027",
   },
   {
-    id: "PHY-14-42",
-    subject: "physics",
-    chapterId: "phy-14",
-    question:
-      "If both the $p$-side and the $n$-side of a $p$-$n$ junction diode are doped very heavily (as in a Zener diode), how does the width of the depletion layer change compared to a lightly doped junction?",
-    options: [
-      "It increases significantly",
-      "It remains unchanged",
-      "It becomes infinite",
-      "It decreases significantly, producing a very strong internal electric field",
-    ],
-    correctIndex: 3,
-    explanation:
-      "Heavier doping requires a much thinner region to uncover the charge needed to establish the barrier potential, so the depletion width becomes very narrow and the internal electric field becomes intense.",
-    difficulty: "Moderate",
-    topic: "Zener Diode Physics",
-    source: "Self-Made GUJCET 2027",
-  },
-  {
     id: "PHY-14-43",
     subject: "physics",
     chapterId: "phy-14",
@@ -2212,39 +2009,6 @@ export const PHYSICS_EXT_PART3B: Question[] = [
     source: "Self-Made GUJCET 2027",
   },
   {
-    id: "PHY-14-45",
-    subject: "physics",
-    chapterId: "phy-14",
-    question:
-      "A Zener voltage regulator uses a Zener diode with $V_Z = 5.0\\text{ V}$, a series resistor $R_s = 100\\text{ }\\Omega$, and a constant load resistor $R_L = 500\\text{ }\\Omega$. If the unregulated DC input voltage varies between $8.0\\text{ V}$ and $12.0\\text{ V}$, what are the minimum and maximum currents flowing through the Zener diode?",
-    options: [
-      "$30\\text{ mA}$ and $70\\text{ mA}$",
-      "$10\\text{ mA}$ and $50\\text{ mA}$",
-      "$20\\text{ mA}$ and $60\\text{ mA}$",
-      "$15\\text{ mA}$ and $45\\text{ mA}$",
-    ],
-    correctIndex: 2,
-    explanation:
-      "While regulating at $5.0\\text{ V}$, the load current is constant at $I_L = \\frac{5.0}{500} = 10\\text{ mA}$. At $V_{\\text{in}} = 8.0\\text{ V}$, $I_s = \\frac{8.0 - 5.0}{100} = 30\\text{ mA} \\implies I_{Z,\\min} = 30 - 10 = 20\\text{ mA}$. At $V_{\\text{in}} = 12.0\\text{ V}$, $I_s = \\frac{12.0 - 5.0}{100} = 70\\text{ mA} \\implies I_{Z,\\max} = 70 - 10 = 60\\text{ mA}$.",
-    difficulty: "Tricky",
-    topic: "Zener Voltage Regulator",
-    source: "GUJCET PYQ Pattern",
-  },
-  {
-    id: "PHY-14-46",
-    subject: "physics",
-    chapterId: "phy-14",
-    question:
-      "In a Zener voltage regulator circuit with $V_Z = 10\\text{ V}$, series resistor $R_s = 250\\text{ }\\Omega$, and load resistor $R_L = 1000\\text{ }\\Omega$, what is the minimum unregulated input voltage $V_{\\text{in},\\min}$ required for the Zener diode to just reach breakdown regulation (assume negligible knee current)?",
-    options: ["$10.0\\text{ V}$", "$15.0\\text{ V}$", "$12.0\\text{ V}$", "$12.5\\text{ V}$"],
-    correctIndex: 3,
-    explanation:
-      "Just before breakdown begins, $I_Z = 0$ and the resistors form a voltage divider: $V_L = V_{\\text{in}}\\frac{R_L}{R_s + R_L} = V_{\\text{in}}\\frac{1000}{1250} = 0.8 V_{\\text{in}}$. Setting $V_L = V_Z = 10\\text{ V}$ yields $V_{\\text{in},\\min} = \\frac{10}{0.8} = 12.5\\text{ V}$.",
-    difficulty: "Tricky",
-    topic: "Zener Turn-On Threshold",
-    source: "Self-Made GUJCET 2027",
-  },
-  {
     id: "PHY-14-47",
     subject: "physics",
     chapterId: "phy-14",
@@ -2261,20 +2025,6 @@ export const PHYSICS_EXT_PART3B: Question[] = [
       "Net donor density is $N_D - N_A = (5.0 - 2.0) \\times 10^{22} = 3.0 \\times 10^{22}\\text{ m}^{-3} > 0$, making the sample $n$-type with $n_e \\approx 3.0 \\times 10^{22}\\text{ m}^{-3}$. By $n_e n_h = n_i^2$, the minority hole concentration is $n_h = \\frac{(1.5 \\times 10^{16})^2}{3.0 \\times 10^{22}} = 7.5 \\times 10^9\\text{ m}^{-3}$.",
     difficulty: "Tricky",
     topic: "Compensated Semiconductors",
-    source: "Self-Made GUJCET 2027",
-  },
-  {
-    id: "PHY-14-48",
-    subject: "physics",
-    chapterId: "phy-14",
-    question:
-      "Binary inputs $A$ and $B$ are fed simultaneously into a two-input AND gate (producing output $X$) and a two-input NOR gate (producing output $Z$). The outputs $X$ and $Z$ are then fed into a two-input OR gate to produce the final output $Y$. Which single logic gate is equivalent to this circuit?",
-    options: ["XOR gate", "XNOR gate", "NAND gate", "NOR gate"],
-    correctIndex: 1,
-    explanation:
-      "Here $Y = (A \\cdot B) + \\overline{(A + B)}$. Evaluating all input pairs $(A, B)$: $(0,0) \\to 1$, $(0,1) \\to 0$, $(1,0) \\to 0$, and $(1,1) \\to 1$. The output is HIGH iff $A$ and $B$ are equal, which is an XNOR gate.",
-    difficulty: "Tricky",
-    topic: "Combinational Logic Circuits",
     source: "Self-Made GUJCET 2027",
   },
   {

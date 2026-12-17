@@ -85,23 +85,6 @@ export const MATHS_EXT_PART1: Question[] = [
     source: "Self-Made GUJCET 2027"
   },
   {
-    id: "MATH-01-21",
-    subject: "mathematics",
-    chapterId: "math-1",
-    question: "If $f: \\\\mathbb{R} \\\\to \\\\mathbb{R}$ is defined by $f(x) = 4x - 7$, then $f^{-1}(x)$ is:",
-    options: [
-      "$\\\\frac{x + 7}{4}$",
-      "$\\\\frac{x - 7}{4}$",
-      "$\\\\frac{7 - x}{4}$",
-      "$4x + 7$"
-    ],
-    correctIndex: 0,
-    explanation: "Setting $y = 4x - 7$ gives $4x = y + 7 \\\\implies x = \\\\frac{y + 7}{4}$. Replacing $y$ by $x$ yields $f^{-1}(x) = \\\\frac{x + 7}{4}$.",
-    difficulty: "Easy",
-    topic: "Composition & Invertibility",
-    source: "Self-Made GUJCET 2027"
-  },
-  {
     id: "MATH-01-22",
     subject: "mathematics",
     chapterId: "math-1",
@@ -112,18 +95,6 @@ export const MATHS_EXT_PART1: Question[] = [
     difficulty: "Easy",
     topic: "One-One & Onto Functions",
     source: "GUJCET PYQ Pattern"
-  },
-  {
-    id: "MATH-01-23",
-    subject: "mathematics",
-    chapterId: "math-1",
-    question: "If $f, g: \\\\mathbb{R} \\\\to \\\\mathbb{R}$ are defined by $f(x) = \\\\cos x$ and $g(x) = 3x^2$, then $(g \\\\circ f)(x)$ equals:",
-    options: ["$\\\\cos(3x^2)$", "$3\\\\cos^2 x$", "$3\\\\cos(x^2)$", "$9\\\\cos^2 x$"],
-    correctIndex: 1,
-    explanation: "By definition, $(g \\\\circ f)(x) = g(f(x)) = g(\\\\cos x) = 3(\\\\cos x)^2 = 3\\\\cos^2 x$.",
-    difficulty: "Easy",
-    topic: "Composition & Invertibility",
-    source: "Self-Made GUJCET 2027"
   },
   {
     id: "MATH-01-24",
@@ -208,35 +179,6 @@ export const MATHS_EXT_PART1: Question[] = [
     source: "Self-Made GUJCET 2027"
   },
   {
-    id: "MATH-01-30",
-    subject: "mathematics",
-    chapterId: "math-1",
-    question: "If $f: \\\\mathbb{R} \\\\to \\\\mathbb{R}$ is defined by $f(x) = (3 - x^3)^{1/3}$, then $(f \\\\circ f)(x)$ equals:",
-    options: ["$x^3$", "$x$", "$3 - x$", "$x^{1/3}$"],
-    correctIndex: 1,
-    explanation: "Computing $(f \\\\circ f)(x) = f(f(x)) = \\\\left(3 - \\\\left[(3 - x^3)^{1/3}\\\\right]^3\\\\right)^{1/3} = (3 - (3 - x^3))^{1/3} = (x^3)^{1/3} = x$.",
-    difficulty: "Moderate",
-    topic: "Composition & Invertibility",
-    source: "Self-Made GUJCET 2027"
-  },
-  {
-    id: "MATH-01-31",
-    subject: "mathematics",
-    chapterId: "math-1",
-    question: "Let $f: \\\\mathbb{R} - \\\\left\\\\{-\\\\frac{4}{3}\\\\right\\\\} \\\\to \\\\mathbb{R} - \\\\left\\\\{\\\\frac{4}{3}\\\\right\\\\}$ be defined by $f(x) = \\\\frac{4x}{3x + 4}$. The inverse of $f$ is given by:",
-    options: [
-      "$f^{-1}(y) = \\\\frac{4y}{3y + 4}$",
-      "$f^{-1}(y) = \\\\frac{3y}{4 - 3y}$",
-      "$f^{-1}(y) = \\\\frac{4y}{3y - 4}$",
-      "$f^{-1}(y) = \\\\frac{4y}{4 - 3y}$"
-    ],
-    correctIndex: 3,
-    explanation: "Let $y = \\\\frac{4x}{3x + 4}$. Cross-multiplying gives $3xy + 4y = 4x \\\\implies x(4 - 3y) = 4y \\\\implies x = \\\\frac{4y}{4 - 3y}$. Hence $f^{-1}(y) = \\\\frac{4y}{4 - 3y}$.",
-    difficulty: "Moderate",
-    topic: "Composition & Invertibility",
-    source: "GUJCET PYQ Pattern"
-  },
-  {
     id: "MATH-01-32",
     subject: "mathematics",
     chapterId: "math-1",
@@ -251,18 +193,6 @@ export const MATHS_EXT_PART1: Question[] = [
     explanation: "Since $1^2 + 1^2 = 2 \\\\neq 1$, $R$ is not reflexive. Since $a^2 + b^2 = 1 \\\\implies b^2 + a^2 = 1$, $R$ is symmetric. Also $(1, 0) \\\\in R$ and $(0, -1) \\\\in R$, but $1^2 + (-1)^2 = 2 \\\\neq 1$, so $(1, -1) \\\\notin R$ (not transitive).",
     difficulty: "Moderate",
     topic: "Types of Relations",
-    source: "Self-Made GUJCET 2027"
-  },
-  {
-    id: "MATH-01-33",
-    subject: "mathematics",
-    chapterId: "math-1",
-    question: "If $f, g: \\\\mathbb{R} \\\\to \\\\mathbb{R}$ are defined by $f(x) = 8x^3$ and $g(x) = x^{1/3}$, then $(g \\\\circ f)(x)$ equals:",
-    options: ["$8x$", "$4x$", "$2x$", "$x$"],
-    correctIndex: 2,
-    explanation: "We have $(g \\\\circ f)(x) = g(f(x)) = g(8x^3) = (8x^3)^{1/3} = 2x$.",
-    difficulty: "Moderate",
-    topic: "Composition & Invertibility",
     source: "Self-Made GUJCET 2027"
   },
   {
@@ -293,35 +223,6 @@ export const MATHS_EXT_PART1: Question[] = [
     difficulty: "Moderate",
     topic: "One-One & Onto Functions",
     source: "Self-Made GUJCET 2027"
-  },
-  {
-    id: "MATH-01-36",
-    subject: "mathematics",
-    chapterId: "math-1",
-    question: "Let $f: [2, \\\\infty) \\\\to [1, \\\\infty)$ be defined by $f(x) = x^2 - 4x + 5$. Then $f^{-1}(x)$ is given by:",
-    options: [
-      "$2 + \\\\sqrt{x - 1}$",
-      "$2 - \\\\sqrt{x - 1}$",
-      "$1 + \\\\sqrt{x - 2}$",
-      "$\\\\sqrt{x + 1} - 2$"
-    ],
-    correctIndex: 0,
-    explanation: "Rewrite $y = x^2 - 4x + 5 = (x - 2)^2 + 1$. Thus $(x - 2)^2 = y - 1$. Since $x \\\\ge 2$, $x - 2 = \\\\sqrt{y - 1} \\\\ge 0$, giving $x = 2 + \\\\sqrt{y - 1}$. Replacing $y$ with $x$ yields $f^{-1}(x) = 2 + \\\\sqrt{x - 1}$.",
-    difficulty: "Moderate",
-    topic: "Composition & Invertibility",
-    source: "Self-Made GUJCET 2027"
-  },
-  {
-    id: "MATH-01-37",
-    subject: "mathematics",
-    chapterId: "math-1",
-    question: "If $f, g: \\\\mathbb{R} \\\\to \\\\mathbb{R}$ are defined by $f(x) = |x|$ and $g(x) = |5x - 2|$, then $(g \\\\circ f)(-1) - (f \\\\circ g)(-1)$ equals:",
-    options: ["$4$", "$10$", "$-4$", "$0$"],
-    correctIndex: 2,
-    explanation: "First, $(g \\\\circ f)(-1) = g(f(-1)) = g(1) = |5(1) - 2| = 3$. Next, $(f \\\\circ g)(-1) = f(g(-1)) = f(|-5 - 2|) = f(7) = 7$. Hence $(g \\\\circ f)(-1) - (f \\\\circ g)(-1) = 3 - 7 = -4$.",
-    difficulty: "Moderate",
-    topic: "Composition & Invertibility",
-    source: "GUJCET PYQ Pattern"
   },
   {
     id: "MATH-01-38",
@@ -433,23 +334,6 @@ export const MATHS_EXT_PART1: Question[] = [
     source: "Self-Made GUJCET 2027"
   },
   {
-    id: "MATH-01-45",
-    subject: "mathematics",
-    chapterId: "math-1",
-    question: "Let $f: A \\\\to B$ and $g: B \\\\to C$ be two functions such that $g \\\\circ f: A \\\\to C$ is one-one. Which of the following statements MUST be true?",
-    options: [
-      "$g$ must be one-one",
-      "Both $f$ and $g$ must be onto",
-      "$f$ must be one-one",
-      "$f$ must be onto"
-    ],
-    correctIndex: 2,
-    explanation: "If $f(x_1) = f(x_2)$, then $g(f(x_1)) = g(f(x_2))$, i.e., $(g \\\\circ f)(x_1) = (g \\\\circ f)(x_2)$. Since $g \\\\circ f$ is one-one, $x_1 = x_2$, proving that $f$ must be one-one (while $g$ need not be one-one outside the range of $f$).",
-    difficulty: "Tricky",
-    topic: "Composition & Invertibility",
-    source: "Self-Made GUJCET 2027"
-  },
-  {
     id: "MATH-01-46",
     subject: "mathematics",
     chapterId: "math-1",
@@ -484,18 +368,6 @@ export const MATHS_EXT_PART1: Question[] = [
     source: "Self-Made GUJCET 2027"
   },
   {
-    id: "MATH-01-48",
-    subject: "mathematics",
-    chapterId: "math-1",
-    question: "Let $f: \\\\mathbb{R} - \\\\{-1\\\\} \\\\to \\\\mathbb{R} - \\\\{1\\\\}$ be defined by $f(x) = \\\\frac{x - 1}{x + 1}$. If $f^n$ denotes the $n$-fold composition of $f$ with itself, then $f^4(2)$ equals:",
-    options: ["$\\\\frac{1}{3}$", "$-3$", "$2$", "$-\\\\frac{1}{2}$"],
-    correctIndex: 2,
-    explanation: "We compute $f(2) = \\\\frac{1}{3}$, $f^2(2) = f\\\\left(\\\\frac{1}{3}\\\\right) = -\\\\frac{1}{2}$, $f^3(2) = f\\\\left(-\\\\frac{1}{2}\\\\right) = -3$, and $f^4(2) = f(-3) = \\\\frac{-4}{-2} = 2$.",
-    difficulty: "Tricky",
-    topic: "Composition & Invertibility",
-    source: "Self-Made GUJCET 2027"
-  },
-  {
     id: "MATH-01-49",
     subject: "mathematics",
     chapterId: "math-1",
@@ -506,18 +378,6 @@ export const MATHS_EXT_PART1: Question[] = [
     difficulty: "Tricky",
     topic: "One-One & Onto Functions",
     source: "GUJCET PYQ Pattern"
-  },
-  {
-    id: "MATH-01-50",
-    subject: "mathematics",
-    chapterId: "math-1",
-    question: "If $f: \\\\mathbb{R} \\\\to \\\\mathbb{R}$ is a linear function $f(x) = ax + b$ ($a \\\\neq 1$) satisfying $(f \\\\circ f)(x) = x$ for all $x \\\\in \\\\mathbb{R}$, then $a$ must be equal to:",
-    options: ["$0$", "$2$", "$-2$", "$-1$"],
-    correctIndex: 3,
-    explanation: "We have $(f \\\\circ f)(x) = a(ax + b) + b = a^2 x + b(a + 1) = x$ for all $x \\\\in \\\\mathbb{R}$. Comparing coefficients gives $a^2 = 1$ and $b(a + 1) = 0$. Since $a \\\\neq 1$, we get $a = -1$.",
-    difficulty: "Tricky",
-    topic: "Composition & Invertibility",
-    source: "Self-Made GUJCET 2027"
   },
 
   // ==========================================

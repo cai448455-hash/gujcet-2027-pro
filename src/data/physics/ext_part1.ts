@@ -1577,23 +1577,6 @@ export const PHYSICS_EXT_PART1: Question[] = [
     source: "GUJCET PYQ Pattern"
   },
   {
-    id: "PHY-03-38",
-    subject: "physics",
-    chapterId: "phy-3",
-    question: "In a meter bridge, a resistor $R$ in the left gap and a resistor $S$ in the right gap give a null point at $40\\,\\text{cm}$ from the left end. When a $12\\,\\Omega$ resistor is connected in series with $R$ in the left gap, the null point shifts to $60\\,\\text{cm}$ from the left end. What is the value of $S$?",
-    options: [
-      "$9.6\\,\\Omega$",
-      "$12.0\\,\\Omega$",
-      "$14.4\\,\\Omega$",
-      "$18.0\\,\\Omega$"
-    ],
-    correctIndex: 2,
-    explanation: "Initially, $\\frac{R}{S} = \\frac{40}{60} = \\frac{2}{3}$. After adding $12\\,\\Omega$ in series with $R$, $\\frac{R + 12}{S} = \\frac{60}{40} = \\frac{3}{2}$. Subtracting the two gives $\\frac{12}{S} = \\frac{3}{2} - \\frac{2}{3} = \\frac{5}{6} \\implies S = \\frac{72}{5} = 14.4\\,\\Omega$.",
-    difficulty: "Moderate",
-    topic: "Meter Bridge",
-    source: "Self-Made GUJCET 2027"
-  },
-  {
     id: "PHY-03-39",
     subject: "physics",
     chapterId: "phy-3",
@@ -1625,23 +1608,6 @@ export const PHYSICS_EXT_PART1: Question[] = [
     explanation: "Since $\\frac{R_{AC}}{R_{CB}} = \\frac{10}{20} = \\frac{5}{10} = \\frac{R_{AD}}{R_{DB}}$, the bridge is balanced and the $50\\,\\Omega$ resistor carries zero current. Upper branch $= 30\\,\\Omega$, lower branch $= 15\\,\\Omega$, so $R_{AB} = \\frac{30 \\times 15}{30 + 15} = 10\\,\\Omega$.",
     difficulty: "Moderate",
     topic: "Wheatstone Bridge",
-    source: "Self-Made GUJCET 2027"
-  },
-  {
-    id: "PHY-03-41",
-    subject: "physics",
-    chapterId: "phy-3",
-    question: "A carbon resistor ($R_1$ at $0^\\circ\\text{C}$, $\\alpha_1 = -5 \\times 10^{-4}\\,{^\\circ\\text{C}}^{-1}$) is connected in series with a nichrome resistor ($R_2 = 20\\,\\Omega$ at $0^\\circ\\text{C}$, $\\alpha_2 = +4 \\times 10^{-4}\\,{^\\circ\\text{C}}^{-1}$). What should be the value of $R_1$ so that the total series resistance is independent of temperature?",
-    options: [
-      "$16\\,\\Omega$",
-      "$25\\,\\Omega$",
-      "$10\\,\\Omega$",
-      "$20\\,\\Omega$"
-    ],
-    correctIndex: 0,
-    explanation: "For zero net temperature variation, $\\Delta R_1 + \\Delta R_2 = 0 \\implies R_1\\alpha_1 + R_2\\alpha_2 = 0$. Thus $R_1 = -R_2\\frac{\\alpha_2}{\\alpha_1} = 20 \\times \\frac{4 \\times 10^{-4}}{5 \\times 10^{-4}} = 16\\,\\Omega$.",
-    difficulty: "Moderate",
-    topic: "Temperature Dependence of Resistance",
     source: "Self-Made GUJCET 2027"
   },
   {
@@ -1870,23 +1836,6 @@ export const PHYSICS_EXT_PART1: Question[] = [
     source: "Self-Made GUJCET 2027"
   },
   {
-    id: "PHY-04-20",
-    subject: "physics",
-    chapterId: "phy-4",
-    question: "An electron enters a uniform magnetic field perpendicular to the field with speed $v$, describing a circular orbit of radius $R$ and time period $T$. If its entry speed is doubled to $2v$ in the same magnetic field, what are the new radius and time period?",
-    options: [
-      "Radius $2R$ and time period $2T$",
-      "Radius $2R$ and time period $T$",
-      "Radius $R$ and time period $T/2$",
-      "Radius $4R$ and time period $2T$"
-    ],
-    correctIndex: 1,
-    explanation: "Orbital radius $R = \\frac{mv}{qB} \\propto v$, so doubling $v$ doubles the radius to $2R$. Time period $T = \\frac{2\\pi m}{qB}$ is independent of speed, so it remains $T$.",
-    difficulty: "Easy",
-    topic: "Cyclotron Frequency & Period",
-    source: "GUJCET PYQ Pattern"
-  },
-  {
     id: "PHY-04-21",
     subject: "physics",
     chapterId: "phy-4",
@@ -1919,23 +1868,6 @@ export const PHYSICS_EXT_PART1: Question[] = [
     difficulty: "Easy",
     topic: "Parallel Currents & Beams",
     source: "Self-Made GUJCET 2027"
-  },
-  {
-    id: "PHY-04-23",
-    subject: "physics",
-    chapterId: "phy-4",
-    question: "An air-core toroid has a mean radius of $20\\,\\text{cm}$, $1000$ total turns, and carries a steady current of $2.0\\,\\text{A}$. Taking $\\mu_0 = 4\\pi \\times 10^{-7}\\,\\text{T}\\cdot\\text{m/A}$, what is the magnetic field inside the core of the toroid?",
-    options: [
-      "$1.0\\,\\text{mT}$",
-      "$4.0\\,\\text{mT}$",
-      "$0.5\\,\\text{mT}$",
-      "$2.0\\,\\text{mT}$"
-    ],
-    correctIndex: 3,
-    explanation: "Inside a toroid, $B = \\frac{\\mu_0 N I}{2\\pi R} = \\frac{(4\\pi \\times 10^{-7})(1000)(2.0)}{2\\pi (0.20)} = 2.0 \\times 10^{-3}\\,\\text{T} = 2.0\\,\\text{mT}$.",
-    difficulty: "Easy",
-    topic: "Magnetic Field of Toroid",
-    source: "GUJCET PYQ Pattern"
   },
   {
     id: "PHY-04-24",

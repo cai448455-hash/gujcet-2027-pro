@@ -1084,23 +1084,6 @@ export const DAY1_PHY_1_5: Question[] = [
     source: "Self-Made GUJCET 2027 Daily"
   },
   {
-    id: "D1-PHY-03-14",
-    subject: "physics",
-    chapterId: "phy-3",
-    question: "In a meter bridge experiment, the null point is obtained at $40\\,\\text{cm}$ from the left end when resistances $R_1$ and $R_2$ are placed in the left and right gaps respectively. When a $12\\,\\Omega$ resistor is connected in parallel with $R_2$, the null point shifts to $50\\,\\text{cm}$. The values of $R_1$ and $R_2$ are:",
-    options: [
-      "$R_1 = 4\\,\\Omega,\\; R_2 = 6\\,\\Omega$",
-      "$R_1 = 6\\,\\Omega,\\; R_2 = 9\\,\\Omega$",
-      "$R_1 = 8\\,\\Omega,\\; R_2 = 12\\,\\Omega$",
-      "$R_1 = 2\\,\\Omega,\\; R_2 = 3\\,\\Omega$"
-    ],
-    correctIndex: 0,
-    explanation: "Initially, $\\frac{R_1}{R_2} = \\frac{40}{60} = \\frac{2}{3}$. With $12\\,\\Omega$ in parallel with $R_2$, null point is at $50\\,\\text{cm}$, so $R_1 = \\frac{12 R_2}{12 + R_2}$. Substituting $R_1 = \\frac{2}{3}R_2$ gives $\\frac{2}{3}R_2 = \\frac{12 R_2}{12 + R_2} \\implies 2(12 + R_2) = 36 \\implies R_2 = 6\\,\\Omega$ and $R_1 = 4\\,\\Omega$.",
-    difficulty: "Tricky",
-    topic: "Meter Bridge",
-    source: "GUJCET PYQ Pattern"
-  },
-  {
     id: "D1-PHY-03-15",
     subject: "physics",
     chapterId: "phy-3",
@@ -1530,23 +1513,6 @@ export const DAY1_PHY_1_5: Question[] = [
     source: "GUJCET PYQ Pattern"
   },
   {
-    id: "D1-PHY-04-15",
-    subject: "physics",
-    chapterId: "phy-4",
-    question: "A toroid has a non-ferromagnetic core of mean radius $25\\,\\text{cm}$ and $500$ turns carrying a current of $4\\,\\text{A}$. The magnetic field inside the core of the toroid is:",
-    options: [
-      "$8.0 \\times 10^{-4}\\,\\text{T}$",
-      "$1.6 \\times 10^{-3}\\,\\text{T}$",
-      "$3.2 \\times 10^{-3}\\,\\text{T}$",
-      "$4.0 \\times 10^{-4}\\,\\text{T}$"
-    ],
-    correctIndex: 1,
-    explanation: "For a toroid, $B = \\frac{\\mu_0 N I}{2\\pi r} = \\frac{(2 \\times 10^{-7})(500)(4)}{0.25} = 1.6 \\times 10^{-3}\\,\\text{T}$.",
-    difficulty: "Easy",
-    topic: "Toroid",
-    source: "Self-Made GUJCET 2027 Daily"
-  },
-  {
     id: "D1-PHY-04-16",
     subject: "physics",
     chapterId: "phy-4",
@@ -1923,23 +1889,6 @@ export const DAY1_PHY_1_5: Question[] = [
     difficulty: "Easy",
     topic: "Susceptibility & Permeability",
     source: "Self-Made GUJCET 2027 Daily"
-  },
-  {
-    id: "D1-PHY-05-13",
-    subject: "physics",
-    chapterId: "phy-5",
-    question: "A Rowland ring (toroid) of mean circumference has $1000$ turns per metre wound on a core of relative permeability $400$. If the windings carry a current of $2\\,\\text{A}$, the magnetic intensity $H$ and magnetic field $B$ inside the core are respectively:",
-    options: [
-      "$2000\\,\\text{A/m},\\; 0.32\\pi\\,\\text{T}$",
-      "$1000\\,\\text{A/m},\\; 0.16\\pi\\,\\text{T}$",
-      "$2000\\,\\text{A/m},\\; 0.64\\pi\\,\\text{T}$",
-      "$4000\\,\\text{A/m},\\; 0.32\\pi\\,\\text{T}$"
-    ],
-    correctIndex: 0,
-    explanation: "Magnetic intensity $H = nI = 1000 \\times 2 = 2000\\,\\text{A/m}$. Magnetic field $B = \\mu_0 \\mu_r H = (4\\pi \\times 10^{-7})(400)(2000) = 0.32\\pi\\,\\text{T}$.",
-    difficulty: "Moderate",
-    topic: "Magnetic Field in Material",
-    source: "GUJCET PYQ Pattern"
   },
   {
     id: "D1-PHY-05-14",

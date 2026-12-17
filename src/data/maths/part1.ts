@@ -53,18 +53,6 @@ export const MATHS_PART1: Question[] = [
     source: "GUJCET 2027 Bank"
   },
   {
-    id: "MATH-01-05",
-    subject: "mathematics",
-    chapterId: "math-1",
-    question: "If $f, g: \\mathbb{R} \\to \\mathbb{R}$ are defined by $f(x) = x^2 + 1$ and $g(x) = 2x - 3$, then $(f \\circ g)(2)$ equals:",
-    options: ["$2$", "$7$", "$5$", "$1$"],
-    correctIndex: 0,
-    explanation: "First evaluate $g(2) = 2(2) - 3 = 1$. Then $(f \\circ g)(2) = f(g(2)) = f(1) = 1^2 + 1 = 2$.",
-    difficulty: "Easy",
-    topic: "Composition of Functions",
-    source: "GUJCET 2027 Bank"
-  },
-  {
     id: "MATH-01-06",
     subject: "mathematics",
     chapterId: "math-1",
@@ -89,18 +77,6 @@ export const MATHS_PART1: Question[] = [
     source: "GUJCET 2027 Bank"
   },
   {
-    id: "MATH-01-08",
-    subject: "mathematics",
-    chapterId: "math-1",
-    question: "Let $f: [0, \\infty) \\to [2, \\infty)$ be defined by $f(x) = x^2 + 2$. Then $f^{-1}(x)$ is:",
-    options: ["$\\sqrt{x + 2}$", "$x^2 - 2$", "$\\pm\\sqrt{x - 2}$", "$\\sqrt{x - 2}$"],
-    correctIndex: 3,
-    explanation: "Setting $y = x^2 + 2$ gives $x^2 = y - 2$. Since the domain of $f$ is $[0, \\infty)$, $x = \\sqrt{y - 2} \\ge 0$. Replacing $y$ with $x$ yields $f^{-1}(x) = \\sqrt{x - 2}$.",
-    difficulty: "Moderate",
-    topic: "Composition & Invertibility",
-    source: "GUJCET 2027 Bank"
-  },
-  {
     id: "MATH-01-09",
     subject: "mathematics",
     chapterId: "math-1",
@@ -110,18 +86,6 @@ export const MATHS_PART1: Question[] = [
     explanation: "An integer $x \\in [2]$ satisfies $(x, 2) \\in R$, meaning $x - 2 = 5k$ for some $k \\in \\mathbb{Z}$. Hence $x = 5k + 2$, so $[2] = \\{5k + 2 : k \\in \\mathbb{Z}\\}$.",
     difficulty: "Moderate",
     topic: "Equivalence Relations",
-    source: "GUJCET 2027 Bank"
-  },
-  {
-    id: "MATH-01-10",
-    subject: "mathematics",
-    chapterId: "math-1",
-    question: "If $f(x) = \\frac{4x + 3}{6x - 4}$ for $x \\neq \\frac{2}{3}$, then $(f \\circ f)(x)$ equals:",
-    options: ["$\\frac{1}{x}$", "$x$", "$4x - 3$", "$-x$"],
-    correctIndex: 1,
-    explanation: "We compute $f(f(x)) = \\frac{4\\left(\\frac{4x+3}{6x-4}\\right) + 3}{6\\left(\\frac{4x+3}{6x-4}\\right) - 4} = \\frac{16x + 12 + 18x - 12}{24x + 18 - 24x + 16} = \\frac{34x}{34} = x$.",
-    difficulty: "Moderate",
-    topic: "Composition & Invertibility",
     source: "GUJCET 2027 Bank"
   },
   {
