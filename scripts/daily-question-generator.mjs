@@ -6,136 +6,128 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, '..');
 const DAILY_DIR = path.join(ROOT_DIR, 'src', 'data', 'daily');
 
-const CHAPTER_GROUPS = [
-  // Physics (14 chapters * 25 = 350 Qs)
-  {
-    subject: 'physics',
-    fileKey: 'phy',
-    chapters: [
-      { id: 'phy-1', title: 'Electric Charges and Fields', topics: "Coulomb's Law, Electric Field & Dipole, Gauss's Law & Flux", count: 25 },
-      { id: 'phy-2', title: 'Electrostatic Potential and Capacitance', topics: 'Equipotential Surfaces, Parallel Plate Capacitor, Dielectrics & Energy', count: 25 },
-      { id: 'phy-3', title: 'Current Electricity', topics: "Drift Velocity & Ohm's Law, Kirchhoff's Rules, Wheatstone & Meter Bridge", count: 25 },
-    ],
-  },
-  {
-    subject: 'physics',
-    fileKey: 'phy',
-    chapters: [
-      { id: 'phy-4', title: 'Moving Charges and Magnetism', topics: 'Biot-Savart & Ampere Law, Lorentz Force, Galvanometer Conversion', count: 25 },
-      { id: 'phy-5', title: 'Magnetism and Matter', topics: 'Bar Magnet & Dipole, Dia/Para/Ferromagnetism, Magnetic Susceptibility', count: 25 },
-      { id: 'phy-6', title: 'Electromagnetic Induction', topics: "Faraday's & Lenz's Law, Motional EMF, Self & Mutual Inductance", count: 25 },
-    ],
-  },
-  {
-    subject: 'physics',
-    fileKey: 'phy',
-    chapters: [
-      { id: 'phy-7', title: 'Alternating Current', topics: 'LCR Series Resonance, Power Factor & RMS, Transformers', count: 25 },
-      { id: 'phy-8', title: 'Electromagnetic Waves', topics: 'Displacement Current, EM Spectrum Order, E/B Ratio & Energy Density', count: 25 },
-      { id: 'phy-9', title: 'Ray Optics and Optical Instruments', topics: 'TIR & Prism Formula, Lens Maker Formula, Microscope & Telescope', count: 25 },
-      { id: 'phy-10', title: 'Wave Optics', topics: "Young's Double Slit, Single Slit Diffraction, Polarization & Malus' Law", count: 25 },
-    ],
-  },
-  {
-    subject: 'physics',
-    fileKey: 'phy',
-    chapters: [
-      { id: 'phy-11', title: 'Dual Nature of Radiation and Matter', topics: 'Photoelectric Effect, Stopping Potential, de Broglie Wavelength', count: 25 },
-      { id: 'phy-12', title: 'Atoms', topics: 'Bohr Model & Radius, Hydrogen Spectral Series, Energy Levels & Ionization', count: 25 },
-      { id: 'phy-13', title: 'Nuclei', topics: 'Nuclear Radius & Density, Mass Defect & Binding Energy, Fission & Fusion', count: 25 },
-      { id: 'phy-14', title: 'Semiconductor Electronics', topics: 'Intrinsic & Extrinsic Semiconductors, p-n Junction & Zener Diode, Rectifiers & Logic Gates', count: 25 },
-    ],
-  },
-  // Chemistry (10 chapters * 34 = 340 Qs)
-  {
-    subject: 'chemistry',
-    fileKey: 'chem',
-    chapters: [
-      { id: 'chem-1', title: 'Solutions', topics: "Molarity/Molality/Henry's Law, Raoult's Law & Azeotropes, Colligative Properties & van't Hoff Factor", count: 34 },
-      { id: 'chem-2', title: 'Electrochemistry', topics: 'Nernst Equation & Cell EMF, Molar Conductivity & Kohlrausch Law, Faraday Laws & Batteries', count: 34 },
-    ],
-  },
-  {
-    subject: 'chemistry',
-    fileKey: 'chem',
-    chapters: [
-      { id: 'chem-3', title: 'Chemical Kinetics', topics: 'Order & Molecularity, Zero & First Order Half-life, Arrhenius Equation', count: 34 },
-      { id: 'chem-4', title: 'The d- and f- Block Elements', topics: 'Oxidation States & Magnetic Moment, KMnO4 & K2Cr2O7 Properties, Lanthanoid Contraction', count: 34 },
-    ],
-  },
-  {
-    subject: 'chemistry',
-    fileKey: 'chem',
-    chapters: [
-      { id: 'chem-5', title: 'Coordination Compounds', topics: 'IUPAC Naming & Isomerism, Valence Bond Theory, Crystal Field Splitting & Color', count: 34 },
-      { id: 'chem-6', title: 'Haloalkanes and Haloarenes', topics: 'SN1 vs SN2 Mechanisms, Optical Activity & Chirality, Aryl Halide Reactions', count: 34 },
-    ],
-  },
-  {
-    subject: 'chemistry',
-    fileKey: 'chem',
-    chapters: [
-      { id: 'chem-7', title: 'Alcohols, Phenols and Ethers', topics: 'Lucas Test & Dehydration, Phenol Acidity & Reimer-Tiemann, Williamson Ether Synthesis', count: 34 },
-      { id: 'chem-8', title: 'Aldehydes, Ketones and Carboxylic Acids', topics: 'Nucleophilic Addition & Tollens, Aldol & Cannizzaro Reactions, Acidity of Carboxylic Acids', count: 34 },
-    ],
-  },
-  {
-    subject: 'chemistry',
-    fileKey: 'chem',
-    chapters: [
-      { id: 'chem-9', title: 'Amines', topics: 'Basicity Order (Gas & Aqueous), Gabriel Phthalimide & Hofmann Bromamide, Diazonium Salts & Coupling', count: 34 },
-      { id: 'chem-10', title: 'Biomolecules', topics: 'Carbohydrates & Glycosidic Linkage, Amino Acids & Proteins, Vitamins & Nucleic Acids', count: 34 },
-    ],
-  },
-  // Mathematics (13 chapters = 355 Qs)
-  {
-    subject: 'mathematics',
-    fileKey: 'math',
-    chapters: [
-      { id: 'math-1', title: 'Relations and Functions', topics: 'Equivalence Relations, One-One & Onto Functions, Composition & Invertibility', count: 27 },
-      { id: 'math-2', title: 'Inverse Trigonometric Functions', topics: 'Principal Value Branch, Domain & Range Identities, Simplification Formulas', count: 27 },
-      { id: 'math-3', title: 'Matrices', topics: 'Matrix Algebra & Transpose, Symmetric & Skew-Symmetric, Invertible Matrices', count: 27 },
-      { id: 'math-4', title: 'Determinants', topics: 'Area of Triangle & Minors, Adjoint & Inverse Properties, System of Linear Equations', count: 27 },
-    ],
-  },
-  {
-    subject: 'mathematics',
-    fileKey: 'math',
-    chapters: [
-      { id: 'math-5', title: 'Continuity and Differentiability', topics: 'Continuity at a Point, Chain Rule & Implicit Differentiation, Logarithmic & Parametric Derivatives', count: 28 },
-      { id: 'math-6', title: 'Application of Derivatives', topics: 'Rate of Change, Increasing & Decreasing Functions, Maxima & Minima', count: 28 },
-      { id: 'math-7', title: 'Integrals', topics: 'Substitution & Partial Fractions, Integration by Parts, Properties of Definite Integrals', count: 28 },
-      { id: 'math-8', title: 'Application of Integrals', topics: 'Area Under Simple Curves, Area Bounded by Lines & Parabolas, Ellipse & Circle Area', count: 28 },
-    ],
-  },
-  {
-    subject: 'mathematics',
-    fileKey: 'math',
-    chapters: [
-      { id: 'math-9', title: 'Differential Equations', topics: 'Order & Degree, Variable Separable & Homogeneous, Linear Differential Equations', count: 27 },
-      { id: 'math-10', title: 'Vector Algebra', topics: 'Dot & Cross Product, Projection & Unit Vectors, Area of Triangle & Parallelogram', count: 27 },
-      { id: 'math-11', title: 'Three Dimensional Geometry', topics: 'Direction Cosines & Ratios, Line Equations in Space, Angle & Shortest Distance Between Lines', count: 27 },
-      { id: 'math-12', title: 'Linear Programming', topics: 'Feasible Region & Corner Points, Bounded & Unbounded Optimization, LPP Formulation', count: 27 },
-      { id: 'math-13', title: 'Probability', topics: "Conditional Probability, Independent Events & Multiplication Theorem, Bayes' Theorem", count: 27 },
-    ],
-  },
+const MODELS_PRIORITY = [
+  'gemini-2.5-flash',
+  'gemini-2.5-flash-lite',
+  'gemini-2.0-flash',
 ];
 
-function collectExistingQuestionIds(dir) {
+const ALL_CHAPTERS = {
+  phy: [
+    { id: 'phy-1', title: 'Electric Charges and Fields', topics: "Coulomb's Law vector form, Electric dipole axial/equatorial field, Gauss's Law spherical shell & line charge", weight: 2 },
+    { id: 'phy-2', title: 'Electrostatic Potential and Capacitance', topics: 'Equipotential surfaces, Capacitor series-parallel networks, Dielectric insertion & stored energy', weight: 2 },
+    { id: 'phy-3', title: 'Current Electricity', topics: "Drift velocity I=nAve, Kirchhoff's loop/junction rules, Resistor grouping & Wheatstone bridge", weight: 2 },
+    { id: 'phy-4', title: 'Moving Charges and Magnetism', topics: 'Radius r=mv/qB, Force between parallel conductors, Biot-Savart & Galvanometer conversion', weight: 2 },
+    { id: 'phy-5', title: 'Magnetism and Matter', topics: 'Bar magnet dipole moment, Dia/Para/Ferromagnetism susceptibility & Curie law', weight: 1 },
+    { id: 'phy-6', title: 'Electromagnetic Induction', topics: "Faraday's & Lenz's Law, Motional EMF Blv, Self & Mutual inductance of solenoids", weight: 2 },
+    { id: 'phy-7', title: 'Alternating Current', topics: 'LCR series resonance XL=XC, Power factor cos(phi), RMS values & Transformer efficiency', weight: 2 },
+    { id: 'phy-8', title: 'Electromagnetic Waves', topics: 'Displacement current, EM spectrum frequency/wavelength order, E/B=c & intensity', weight: 1 },
+    { id: 'phy-9', title: 'Ray Optics and Optical Instruments', topics: 'Lens Maker formula, Prism minimum deviation, Microscope & Telescope magnification', weight: 2 },
+    { id: 'phy-10', title: 'Wave Optics', topics: "YDSE fringe width & intensity ratio, Single-slit diffraction width, Brewster's law polarization", weight: 1 },
+    { id: 'phy-11', title: 'Dual Nature of Radiation and Matter', topics: 'Photoelectric stopping potential & threshold frequency, de Broglie wavelength h/sqrt(2mE)', weight: 2 },
+    { id: 'phy-12', title: 'Atoms', topics: 'Bohr radius r~n^2, Hydrogen spectral series transitions, Ionization & excitation energy', weight: 1 },
+    { id: 'phy-13', title: 'Nuclei', topics: 'Nuclear radius R=R0 A^(1/3), Mass defect & Binding energy/nucleon, Fission/Fusion', weight: 1 },
+    { id: 'phy-14', title: 'Semiconductor Electronics', topics: 'Intrinsic/Extrinsic doping, Half & Full-wave rectifiers, Zener voltage regulator & Logic gates', weight: 2 },
+  ],
+  chem: [
+    { id: 'chem-1', title: 'Solutions', topics: "Molarity/Molality/Henry's law, Azeotropes & Raoult deviations, Colligative properties & van't Hoff i", weight: 2 },
+    { id: 'chem-2', title: 'Electrochemistry', topics: 'Nernst equation EMF, Molar conductivity & Kohlrausch law, Faraday electrolysis & Lead storage/fuel cell', weight: 2 },
+    { id: 'chem-3', title: 'Chemical Kinetics', topics: 'Order vs molecularity, Zero & First order t1/2, Arrhenius activation energy Ea', weight: 2 },
+    { id: 'chem-4', title: 'The d- and f- Block Elements', topics: 'Spin-only magnetic moment sqrt(n(n+2)), KMnO4 & K2Cr2O7 oxidizing actions, Lanthanoid contraction', weight: 1 },
+    { id: 'chem-5', title: 'Coordination Compounds', topics: 'IUPAC nomenclature, Geometrical/Optical isomerism, VBT hybridization & CFT splitting', weight: 2 },
+    { id: 'chem-6', title: 'Haloalkanes and Haloarenes', topics: 'SN1 vs SN2 reactivity order, Swarts/Finkelstein/Wurtz-Fittig, Optical activity & Aryl halide', weight: 2 },
+    { id: 'chem-7', title: 'Alcohols, Phenols and Ethers', topics: 'Lucas test, Phenol acidity, Reimer-Tiemann/Kolbe reaction, Williamson SN2 ether synthesis', weight: 2 },
+    { id: 'chem-8', title: 'Aldehydes, Ketones and Carboxylic Acids', topics: 'Aldol vs Cannizzaro (alpha-H), Rosenmund/Clemmensen/Wolff-Kishner, Tollens/Fehling & pKa', weight: 2 },
+    { id: 'chem-9', title: 'Amines', topics: 'Basicity in gas vs aqueous phase, Hoffmann bromamide degradation, Carbylamine test & Diazonium coupling', weight: 2 },
+    { id: 'chem-10', title: 'Biomolecules', topics: 'Reducing vs non-reducing sugars, Glycosidic/Peptide linkage, Vitamins deficiency & DNA/RNA bases', weight: 1 },
+  ],
+  math: [
+    { id: 'math-1', title: 'Relations and Functions', topics: 'Equivalence relations count, One-one & Onto function checks, Invertible & composite functions', weight: 1 },
+    { id: 'math-2', title: 'Inverse Trigonometric Functions', topics: 'Principal value branch range, tan^-1 identities & domain restrictions', weight: 1 },
+    { id: 'math-3', title: 'Matrices', topics: 'Symmetric & Skew-symmetric decomposition, A^2 or A^n patterns, Transpose & Invertible matrix algebra', weight: 2 },
+    { id: 'math-4', title: 'Determinants', topics: '|adj A|=|A|^(n-1), |kA|=k^n|A|, Area of triangle & Consistency of linear equations', weight: 2 },
+    { id: 'math-5', title: 'Continuity and Differentiability', topics: 'Continuity at point k-value, Logarithmic/Parametric differentiation, Rolle/MVT & second-order derivative', weight: 2 },
+    { id: 'math-6', title: 'Application of Derivatives', topics: 'Rate of change, Strictly increasing/decreasing intervals, Local maxima/minima word problems', weight: 2 },
+    { id: 'math-7', title: 'Integrals', topics: 'Substitution & sec^2 x csc^2 x shortcuts, Partial fractions, King property & odd-even definite integrals', weight: 2 },
+    { id: 'math-8', title: 'Application of Integrals', topics: 'Area under parabola/line, Area of circle/ellipse sector using definite integration', weight: 1 },
+    { id: 'math-9', title: 'Differential Equations', topics: 'Order & degree, Variable separable & homogeneous, Linear DE integrating factor', weight: 2 },
+    { id: 'math-10', title: 'Vector Algebra', topics: 'Dot & Cross product angles, Scalar projection, Area of triangle & collinearity', weight: 2 },
+    { id: 'math-11', title: 'Three Dimensional Geometry', topics: 'Direction cosines l^2+m^2+n^2=1, Angle between lines, Shortest distance between skew/parallel lines', weight: 2 },
+    { id: 'math-12', title: 'Linear Programming', topics: 'Corner point optimization, Bounded vs Unbounded feasible region Z=ax+by', weight: 1 },
+    { id: 'math-13', title: 'Probability', topics: "Conditional probability P(A|B), Independent events P(A'∩B'), Total probability & Bayes' theorem", weight: 2 },
+  ],
+};
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+function normalizeQuestionStem(text) {
+  return String(text || '')
+    .toLowerCase()
+    .replace(/\$+/g, '')
+    .replace(/\\[a-z]+/g, ' ')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
+function tokenSet(normText) {
+  return new Set(normText.split(/\s+/).filter((w) => w.length > 2));
+}
+
+function isTooSimilar(normCandidate, candTokens, existingStemsSet, existingChapterBuckets) {
+  if (existingStemsSet.has(normCandidate)) return true;
+  if (candTokens.size < 4) return false;
+  for (const existingTokens of existingChapterBuckets) {
+    let intersection = 0;
+    for (const tok of candTokens) {
+      if (existingTokens.has(tok)) intersection++;
+    }
+    const union = candTokens.size + existingTokens.size - intersection;
+    if (union > 0 && intersection / union >= 0.72) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function collectExistingBankState(dir) {
   const ids = new Set();
-  if (!fs.existsSync(dir)) return ids;
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) {
-      for (const id of collectExistingQuestionIds(full)) ids.add(id);
-    } else if (entry.name.endsWith('.ts') && entry.name !== 'syllabus.ts' && entry.name !== 'index.ts') {
+  const stems = new Set();
+  const byChapterStems = new Map();
+  const byChapterTokens = new Map();
+
+  function walk(d) {
+    if (!fs.existsSync(d)) return;
+    for (const entry of fs.readdirSync(d, { withFileTypes: true })) {
+      const full = path.join(d, entry.name);
+      if (entry.isDirectory()) {
+        walk(full);
+        continue;
+      }
+      if (!entry.name.endsWith('.ts') || entry.name === 'syllabus.ts' || entry.name === 'index.ts') {
+        continue;
+      }
       const content = fs.readFileSync(full, 'utf8');
       for (const m of content.matchAll(/id:\s*["'`]([^"'`]+)["'`]/g)) {
         ids.add(m[1]);
       }
+      const qRegex =
+        /chapterId:\s*["'`]([^"'`]+)["'`][\s\S]*?question:\s*(?:"((?:\\.|[^"\\])*)"|'((?:\\.|[^'\\])*)'|`([^`]*)`)/g;
+      for (const m of content.matchAll(qRegex)) {
+        const chId = m[1];
+        const rawQ = m[2] ?? m[3] ?? m[4] ?? '';
+        const norm = normalizeQuestionStem(rawQ);
+        if (!norm) continue;
+        stems.add(norm);
+        if (!byChapterStems.has(chId)) byChapterStems.set(chId, []);
+        byChapterStems.get(chId).push(rawQ.slice(0, 95));
+        if (!byChapterTokens.has(chId)) byChapterTokens.set(chId, []);
+        byChapterTokens.get(chId).push(tokenSet(norm));
+      }
     }
   }
-  return ids;
+
+  walk(dir);
+  return { ids, stems, byChapterStems, byChapterTokens };
 }
 
 function hasBalancedMathDelimiters(text) {
@@ -165,7 +157,7 @@ function validateAndNormalizeQuestion(raw, allowedChapterIds, subject) {
     ? raw.difficulty
     : 'Moderate';
   const source =
-    raw.source === 'GUJCET PYQ Pattern' ? 'GUJCET PYQ Pattern' : 'Self-Made GUJCET 2027 Daily';
+    raw.source === 'GUJCET PYQ Pattern' ? 'GUJCET PYQ Pattern' : 'Self-Made GUJCET 2027 Expected';
 
   if (
     !hasBalancedMathDelimiters(raw.question) ||
@@ -189,56 +181,117 @@ function validateAndNormalizeQuestion(raw, allowedChapterIds, subject) {
   };
 }
 
-async function generateChapterBatch(apiKey, group, chapter, neededCount, existingSnippets) {
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+function selectDailyChapters(subjectList, pickCount, dayNumber) {
+  // Build weighted list so high-weightage GUJCET chapters appear more often, rotating cleanly
+  const weighted = [];
+  for (const ch of subjectList) {
+    weighted.push(ch);
+    if (ch.weight >= 2) weighted.push(ch);
+  }
+  const selected = [];
+  const seen = new Set();
+  let cursor = (dayNumber * 3) % weighted.length;
+  while (selected.length < pickCount && seen.size < subjectList.length) {
+    const ch = weighted[cursor % weighted.length];
+    if (!seen.has(ch.id)) {
+      seen.add(ch.id);
+      selected.push(ch);
+    }
+    cursor++;
+  }
+  return selected;
+}
 
-  const prompt = `You are a strict GSEB Class 12 & GUJCET 2027 ${group.subject.toUpperCase()} exam paper setter.
-Generate EXACTLY ${neededCount} distinct, crisp, mathematically verified MCQs for chapter "${chapter.id}" (${chapter.title}).
-Topics to cover evenly: ${chapter.topics}.
+async function callGeminiWithFallback(apiKey, prompt) {
+  let lastErr = 'Unknown error';
+  for (const model of MODELS_PRIORITY) {
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      try {
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ role: 'user', parts: [{ text: prompt }] }],
+            generationConfig: {
+              temperature: 0.8,
+              responseMimeType: 'application/json',
+            },
+          }),
+        });
 
-Strict JSON rules:
-- Output ONLY a valid JSON array of ${neededCount} objects (no markdown fences).
-- Each object MUST match:
+        if (res.ok) {
+          const data = await res.json();
+          const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text ?? '[]';
+          return { ok: true, model, parsed: JSON.parse(rawText) };
+        }
+
+        const errSnippet = (await res.text()).slice(0, 220);
+        lastErr = `${model} HTTP ${res.status}: ${errSnippet}`;
+        if (res.status === 429 || res.status >= 500) {
+          const waitMs = attempt === 1 ? 15000 : 30000;
+          console.warn(`[RATE/RETRY] ${lastErr} -> waiting ${waitMs / 1000}s`);
+          await sleep(waitMs);
+          continue;
+        }
+        // For 400/403/404, break immediately to next fallback model (or fail clearly if invalid key)
+        if (res.status === 400 || res.status === 403) {
+          throw new Error(`API auth/request error (${lastErr})`);
+        }
+        break;
+      } catch (err) {
+        lastErr = err instanceof Error ? err.message : String(err);
+        if (lastErr.includes('API auth/request error')) throw err;
+        await sleep(5000);
+      }
+    }
+  }
+  return { ok: false, error: lastErr, parsed: [] };
+}
+
+async function generateHighYieldChapterBatch(apiKey, subject, chapter, count, avoidSnippets) {
+  const avoidBlock =
+    avoidSnippets.length > 0
+      ? `STRICT ANTI-REPEAT RULE — DO NOT repeat, paraphrase, or reuse exact numbers from these existing questions:\n- ${avoidSnippets.slice(0, 12).join('\n- ')}`
+      : '';
+
+  const prompt = `You are a senior GSEB & GUJCET 2027 ${subject.toUpperCase()} paper setter specializing in Previous Year Questions (2015-2025) and expected 2027 patterns.
+Generate EXACTLY ${count} HIGH-YIELD, NON-REPEATING GUJCET MCQs for chapter "${chapter.id}" (${chapter.title}).
+Priority recurring GUJCET PYQ topics: ${chapter.topics}.
+
+Focus strictly on **QUALITY and EXAM RELEVANCE**:
+- Mix ~55% authentic GUJCET PYQ-style questions ("source": "GUJCET PYQ Pattern") and ~45% high-probability fresh GUJCET 2027 variations/numericals ("source": "Self-Made GUJCET 2027 Expected").
+- Target GUJCET's 1-mark / 90-second speed level: direct formula twists, unit traps, exception cases, graph interpretations, and NCERT statement checks.
+- Every question MUST be solvable cleanly with an unambiguous single correct option.
+
+${avoidBlock}
+
+Strict JSON format (output ONLY a valid JSON array of ${count} items, no markdown):
+[
   {
     "chapterId": "${chapter.id}",
     "question": "...",
     "options": ["...", "...", "...", "..."],
     "correctIndex": 0,
-    "explanation": "1-3 sentence solution",
+    "explanation": "Crisp 1-3 sentence derivation/reason",
     "difficulty": "Easy" | "Moderate" | "Tricky",
     "topic": "Short topic label",
-    "source": "GUJCET PYQ Pattern" | "Self-Made GUJCET 2027 Daily"
+    "source": "GUJCET PYQ Pattern" | "Self-Made GUJCET 2027 Expected"
   }
-- Mix ~45% "GUJCET PYQ Pattern" and ~55% "Self-Made GUJCET 2027 Daily".
-- Use inline LaTeX "$...$" cleanly (balanced $ pairs). Double-check arithmetic and units so correctIndex (0..3) is 100% accurate.
-- All 4 options must be distinct. Avoid repeating these recent prompts: ${existingSnippets.slice(0, 6).join(' | ')}`;
+]
+Ensure balanced inline LaTeX "$...$" and 4 distinct plausible options.`;
 
-  const res = await fetch(endpoint, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      contents: [{ role: 'user', parts: [{ text: prompt }] }],
-      generationConfig: {
-        temperature: 0.85,
-        responseMimeType: 'application/json',
-      },
-    }),
-  });
-
+  const res = await callGeminiWithFallback(apiKey, prompt);
   if (!res.ok) {
-    const errText = await res.text();
-    throw new Error(`Gemini API HTTP ${res.status}: ${errText.slice(0, 300)}`);
+    console.warn(`[WARN] ${chapter.id} failed: ${res.error}`);
+    return [];
   }
-
-  const data = await res.json();
-  const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text ?? '[]';
-  const parsed = JSON.parse(rawText);
-  if (!Array.isArray(parsed)) return [];
+  if (!Array.isArray(res.parsed)) return [];
 
   const allowed = new Set([chapter.id]);
   const valid = [];
-  for (const item of parsed) {
-    const clean = validateAndNormalizeQuestion(item, allowed, group.subject);
+  for (const item of res.parsed) {
+    const clean = validateAndNormalizeQuestion(item, allowed, subject);
     if (clean) valid.push(clean);
   }
   return valid;
@@ -251,7 +304,11 @@ function getTodayIstDate() {
     month: '2-digit',
     day: '2-digit',
   });
-  return fmt.format(new Date()); // YYYY-MM-DD in IST
+  return fmt.format(new Date());
+}
+
+function getIstDayNumber(istDate) {
+  return Math.floor(Date.parse(`${istDate}T00:00:00Z`) / 86400000);
 }
 
 function rebuildDailyIndex(exportEntries) {
@@ -284,12 +341,16 @@ async function run() {
   const dryRun = args.has('--dry-run');
   const istDate = getTodayIstDate();
   const compactDate = istDate.replace(/-/g, '');
-  const existingIds = collectExistingQuestionIds(path.join(ROOT_DIR, 'src', 'data'));
+  const dayNum = getIstDayNumber(istDate);
 
-  const totalPlanned = CHAPTER_GROUPS.reduce(
-    (sum, g) => sum + g.chapters.reduce((s, c) => s + c.count, 0),
-    0
-  );
+  const bankState = collectExistingBankState(path.join(ROOT_DIR, 'src', 'data'));
+
+  // Curated high-yield rotation: 5 Physics + 5 Chemistry + 5 Maths chapters/day * 9 Qs = 135 Qs/day (15 safe calls)
+  const plan = [
+    { fileKey: 'phy', subject: 'physics', chapters: selectDailyChapters(ALL_CHAPTERS.phy, 5, dayNum), perChapter: 9 },
+    { fileKey: 'chem', subject: 'chemistry', chapters: selectDailyChapters(ALL_CHAPTERS.chem, 5, dayNum), perChapter: 9 },
+    { fileKey: 'math', subject: 'mathematics', chapters: selectDailyChapters(ALL_CHAPTERS.math, 5, dayNum), perChapter: 9 },
+  ];
 
   if (dryRun) {
     console.log(
@@ -297,10 +358,16 @@ async function run() {
         {
           dryRun: true,
           istDate,
-          existingQuestionCount: existingIds.size,
-          plannedDailyQuestions: totalPlanned,
-          chaptersCovered: CHAPTER_GROUPS.reduce((s, g) => s + g.chapters.length, 0),
-          dailyModulesFound: listAllDailyModules().length,
+          mode: 'High-Yield GUJCET 2027 Expected + PYQ Pattern (Zero Repeat)',
+          existingUniqueIds: bankState.ids.size,
+          existingFingerprints: bankState.stems.size,
+          plannedQuestionsToday: plan.reduce((s, p) => s + p.chapters.length * p.perChapter, 0),
+          plannedApiCalls: plan.reduce((s, p) => s + p.chapters.length, 0),
+          selectedChapters: {
+            physics: plan[0].chapters.map((c) => c.id),
+            chemistry: plan[1].chapters.map((c) => c.id),
+            mathematics: plan[2].chapters.map((c) => c.id),
+          },
         },
         null,
         2
@@ -310,12 +377,16 @@ async function run() {
   }
 
   const apiKey = (process.env.GEMINI_API_KEY || '').trim();
+  console.log(
+    `[INIT] date=${istDate} | GEMINI_API_KEY present=${Boolean(apiKey)} (len=${apiKey.length}) | existingQs=${bankState.ids.size}`
+  );
   if (!apiKey) {
-    console.error('Missing GEMINI_API_KEY secret. Add GEMINI_API_KEY in GitHub Repo Settings -> Secrets -> Actions.');
+    console.error(
+      'ERROR: GEMINI_API_KEY is empty! Ensure it is saved under GitHub Repo Settings -> Secrets and variables -> Actions -> Repository secrets (NOT Environment secrets).'
+    );
     process.exit(1);
   }
 
-  // Skip if today's drop file already exists so re-runs on the same IST day stay idempotent
   const markerFile = path.join(DAILY_DIR, `drop_${compactDate}_phy.ts`);
   if (fs.existsSync(markerFile) && !args.has('--force')) {
     console.log(`Daily drop for ${istDate} already exists (${markerFile}). Skipping duplicate run.`);
@@ -323,44 +394,53 @@ async function run() {
   }
 
   const bySubject = { phy: [], chem: [], math: [] };
-  const usedQuestions = new Set();
+  let callIndex = 0;
 
-  for (const group of CHAPTER_GROUPS) {
+  for (const group of plan) {
     for (const ch of group.chapters) {
-      let collected = [];
-      for (let attempt = 1; attempt <= 2 && collected.length < ch.count; attempt++) {
-        const remaining = ch.count - collected.length;
-        try {
-          const batch = await generateChapterBatch(
-            apiKey,
-            group,
-            ch,
-            remaining,
-            collected.map((q) => q.question.slice(0, 60))
-          );
-          for (const q of batch) {
-            const normQ = q.question.toLowerCase();
-            if (!usedQuestions.has(normQ) && collected.length < ch.count) {
-              usedQuestions.add(normQ);
-              collected.push(q);
-            }
-          }
-        } catch (err) {
-          console.warn(`[WARN] Attempt ${attempt} failed for ${ch.id}:`, err.message);
-        }
+      if (callIndex > 0) {
+        // 5-second spacing keeps free-tier Gemini calls well below 12 RPM
+        await sleep(5000);
       }
+      callIndex++;
 
-      collected.forEach((q, idx) => {
-        let seq = idx + 1;
+      const existingSnippets = bankState.byChapterStems.get(ch.id) ?? [];
+      const existingTokenBuckets = bankState.byChapterTokens.get(ch.id) ?? [];
+      const sampleAvoid = existingSnippets.slice(-12);
+
+      const rawBatch = await generateHighYieldChapterBatch(
+        apiKey,
+        group.subject,
+        ch,
+        group.perChapter + 2, // ask for +2 buffer in case anti-repeat filters any near-duplicate
+        sampleAvoid
+      );
+
+      let keptForChapter = 0;
+      for (const q of rawBatch) {
+        if (keptForChapter >= group.perChapter) break;
+        const norm = normalizeQuestionStem(q.question);
+        const toks = tokenSet(norm);
+        if (isTooSimilar(norm, toks, bankState.stems, existingTokenBuckets)) {
+          continue;
+        }
+        bankState.stems.add(norm);
+        existingTokenBuckets.push(toks);
+        bankState.byChapterTokens.set(ch.id, existingTokenBuckets);
+
+        let seq = keptForChapter + 1;
         let candidateId = `D${compactDate}-${ch.id.toUpperCase()}-${String(seq).padStart(2, '0')}`;
-        while (existingIds.has(candidateId)) {
+        while (bankState.ids.has(candidateId)) {
           seq++;
           candidateId = `D${compactDate}-${ch.id.toUpperCase()}-${String(seq).padStart(2, '0')}`;
         }
-        existingIds.add(candidateId);
+        bankState.ids.add(candidateId);
         q.id = candidateId;
         bySubject[group.fileKey].push(q);
-      });
+        keptForChapter++;
+      }
+
+      console.log(`[CHAPTER ${ch.id}] kept ${keptForChapter}/${group.perChapter} non-repeating Qs`);
     }
   }
 
@@ -369,8 +449,10 @@ async function run() {
   const mathCount = bySubject.math.length;
   const grandAdded = phyCount + chemCount + mathCount;
 
-  if (grandAdded < 900) {
-    console.error(`Generated only ${grandAdded} valid questions (below minimum threshold). Aborting write.`);
+  if (grandAdded < 90) {
+    console.error(
+      `ERROR: Generated only ${grandAdded} valid non-repeating questions (minimum 90). Aborting write cleanly.`
+    );
     process.exit(1);
   }
 
@@ -394,14 +476,14 @@ async function run() {
       chemistry: chemCount,
       mathematics: mathCount,
     },
-    notes: `Daily Drop (${istDate}): Added +${grandAdded.toLocaleString('en-US')} GUJCET 2027 P+C+M questions (Physics: ${phyCount}, Chemistry: ${chemCount}, Maths: ${mathCount} — PYQ Pattern & Self-Made across all 37 chapters).`,
+    notes: `Daily High-Yield Drop (${istDate}): Added +${grandAdded} non-repeating GUJCET 2027 Expected & PYQ-Pattern Qs (Physics: ${phyCount}, Chemistry: ${chemCount}, Maths: ${mathCount}).`,
   };
   fs.writeFileSync(path.join(DAILY_DIR, 'daily-meta.json'), JSON.stringify(meta, null, 2) + '\n', 'utf8');
 
-  console.log(`SUCCESS: Generated +${grandAdded} questions (P:${phyCount} C:${chemCount} M:${mathCount}) for ${istDate}`);
+  console.log(`SUCCESS: Generated +${grandAdded} non-repeating high-yield Qs (P:${phyCount} C:${chemCount} M:${mathCount}) for ${istDate}`);
 }
 
 run().catch((err) => {
-  console.error(err);
+  console.error('FATAL:', err);
   process.exit(1);
 });

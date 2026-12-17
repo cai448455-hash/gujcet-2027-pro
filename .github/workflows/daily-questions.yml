@@ -1,4 +1,4 @@
-name: Daily 1000+ GUJCET Question Drop (6 AM IST)
+name: Daily High-Yield GUJCET PYQ & Expected Drop (6 AM IST)
 
 on:
   schedule:
@@ -18,6 +18,7 @@ concurrency:
 jobs:
   generate-daily-questions:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     outputs:
       notes: ${{ steps.meta.outputs.notes }}
       added: ${{ steps.meta.outputs.added }}
@@ -35,7 +36,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Generate 1,000+ fresh P+C+M GUJCET questions
+      - name: Generate curated high-yield P+C+M GUJCET questions (zero repeats)
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: node scripts/daily-question-generator.mjs
@@ -74,7 +75,7 @@ jobs:
         run: |
           if [ -n "$NTFY_TOPIC" ]; then
             curl -fsS \
-              -H "Title: GUJCET 2027 Pro — Daily 1000+ Questions Ready!" \
+              -H "Title: GUJCET 2027 Pro — Today's High-Yield PYQ Drop Ready!" \
               -H "Priority: high" \
               -H "Tags: books,rocket" \
               -H "Click: https://${{ github.repository_owner }}.github.io/gujcet-2027-pro/" \
