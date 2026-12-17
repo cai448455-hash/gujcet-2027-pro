@@ -34,6 +34,7 @@ import {
   buildWeakTopicsTest,
   getQuestionsForWeakTopics,
 } from '../utils/testBuilder';
+import { PercentileCollegeCard } from './PercentileCollegeCard';
 
 interface AnalyticsViewProps {
   accountUsername: string;
@@ -295,6 +296,23 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
           })}
         </div>
       </section>
+
+      {/* Live Percentile, ACPC Merit Rank & College Predictor */}
+      <PercentileCollegeCard
+        rawScore={
+          attempts.find((a) => a.maxScore === 120)?.score ??
+          (predictedScore.hasData ? predictedScore.total : 95)
+        }
+        maxScore={120}
+        heading={
+          attempts.some((a) => a.maxScore === 120)
+            ? 'Latest 120-Mark Mock → GUJCET 2027 Percentile, Rank & Colleges'
+            : predictedScore.hasData
+              ? 'Projected GUJCET Score → 2027 Percentile, Rank & Colleges'
+              : 'GUJCET 2027 Percentile, ACPC Rank & College Explorer'
+        }
+        allowScoreExplorer={true}
+      />
 
       {/* Chapter Heatmap */}
       <section className="card">

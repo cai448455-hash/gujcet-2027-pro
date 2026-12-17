@@ -18,6 +18,7 @@ import {
 import { Question, SubjectId, TestAttempt } from '../types/exam';
 import { CHAPTER_MAP, SUBJECT_META } from '../data/syllabus';
 import { MathText } from './MathText';
+import { PercentileCollegeCard } from './PercentileCollegeCard';
 
 interface ResultReviewProps {
   attempt: TestAttempt;
@@ -349,6 +350,13 @@ export const ResultReview: React.FC<ResultReviewProps> = ({
           </div>
         </div>
       </section>
+
+      {/* GUJCET 2027 Percentile, ACPC Rank & College Branch Predictor */}
+      <PercentileCollegeCard
+        rawScore={attempt.score}
+        maxScore={attempt.maxScore}
+        heading="Predicted GUJCET 2027 Percentile, Rank & Gujarat Colleges"
+      />
 
       {/* Subject Breakdown if multiple subjects */}
       {subjectBreakdown.length > 1 && (
