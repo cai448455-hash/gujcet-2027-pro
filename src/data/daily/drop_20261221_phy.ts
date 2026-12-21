@@ -659,7 +659,7 @@ export const DROP_20261221_PHY: Question[] = [
       "$9.6\\text{ V}$"
     ],
     "correctIndex": 0,
-    "explanation": "Current $I = \\frac{E}{R + r} = \\frac{24}{7}\text{ A}$, so terminal voltage $V = I R = 13.71\\text{ V}$.",
+    "explanation": "Current $I = \\frac{E}{R + r} = \\frac{24}{7}\\text{ A}$, so terminal voltage $V = I R = 13.71\\text{ V}$.",
     "difficulty": "Easy",
     "topic": "Cells EMF & Internal Resistance",
     "source": "Self-Made GUJCET 2027 Expected"

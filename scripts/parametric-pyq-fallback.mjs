@@ -192,7 +192,7 @@ export function generateParametricQuestions(daySeed, targetCounts = { phy: 45, c
         question: `A cell of EMF $${emf}\\text{ V}$ and internal resistance $${r}\\,\\Omega$ delivers current through an external $${extR}\\,\\Omega$ resistor. What is the terminal potential difference across the cell?`,
         options,
         correctIndex,
-        explanation: `Current $I = \\frac{E}{R + r} = \\frac{${emf}}{${extR + r}}\text{ A}$, so terminal voltage $V = I R = ${V}\\text{ V}$.`,
+        explanation: `Current $I = \\frac{E}{R + r} = \\frac{${emf}}{${extR + r}}\\text{ A}$, so terminal voltage $V = I R = ${V}\\text{ V}$.`,
         difficulty: 'Easy',
         topic: 'Cells EMF & Internal Resistance',
         source: 'Self-Made GUJCET 2027 Expected',
