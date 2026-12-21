@@ -105,8 +105,8 @@ const ExamTimer: React.FC<{
 
     return (
       <div className={`cbt-timer ${lowTime ? 'timer-danger' : ''}`}>
-        <Clock size={16} />
-        <span>{isTimed ? 'Time Left:' : 'Elapsed:'}</span>
+        <Clock size={15} />
+        <span className="cbt-desktop-label">{isTimed ? 'Time Left:' : 'Elapsed:'}</span>
         <strong>{formatClock(displaySeconds)}</strong>
       </div>
     );
@@ -390,12 +390,14 @@ export const TestEngine: React.FC<TestEngineProps> = ({
       <header className="cbt-header">
         <div className="cbt-header-left">
           <button
-            className="btn btn-ghost btn-sm"
+            className="btn btn-ghost btn-sm cbt-exit-btn"
             onClick={() => setShowExitConfirm(true)}
+            aria-label="Exit Test"
           >
-            Exit
+            <ChevronLeft size={18} className="cbt-mobile-only-inline" />
+            <span className="cbt-desktop-label">Exit</span>
           </button>
-          <div>
+          <div className="cbt-title-wrap">
             <div className="cbt-title">{config.title}</div>
             <div className="cbt-subtitle">
               {config.negativeMarking ? 'GUJCET Marking: +1 / -0.25' : 'Practice Mode (+1 / No Negative)'}
@@ -419,28 +421,30 @@ export const TestEngine: React.FC<TestEngineProps> = ({
             onTimeUp={finishTest}
           />
           <button
-            className="btn btn-secondary btn-sm"
+            className="btn btn-secondary btn-sm cbt-save-btn cbt-desktop-only-flex"
             onClick={handleQuickSave}
             title="Save current test progress"
           >
             <Save size={15} />
-            {savedToast ? 'Saved!' : 'Save'}
+            <span>{savedToast ? 'Saved!' : 'Save'}</span>
           </button>
           <button
-            className="btn btn-warning btn-sm"
+            className="btn btn-warning btn-sm cbt-pause-btn"
             onClick={() => {
               submittedRef.current = true;
               onSaveAndPause(buildSnapshot());
             }}
             title="Save your work and return to Dashboard to resume later"
+            aria-label="Save and Pause"
           >
             <PauseCircle size={15} />
-            Save & Pause
+            <span className="cbt-desktop-label">Save & Pause</span>
           </button>
           <button
             className="btn btn-secondary btn-sm mobile-palette-toggle"
             onClick={() => setMobilePaletteOpen((v) => !v)}
             title="Open Question Palette"
+            aria-label="Open Question Palette"
           >
             <LayoutGrid size={15} />
             <span>
@@ -448,11 +452,13 @@ export const TestEngine: React.FC<TestEngineProps> = ({
             </span>
           </button>
           <button
-            className="btn btn-primary"
+            className="btn btn-primary cbt-submit-btn"
             onClick={() => setShowSubmitModal(true)}
+            aria-label="Submit Test"
           >
             <Send size={15} />
-            Submit Test
+            <span className="cbt-desktop-label">Submit Test</span>
+            <span className="cbt-mobile-only-inline">Submit</span>
           </button>
         </div>
       </header>
@@ -594,35 +600,55 @@ export const TestEngine: React.FC<TestEngineProps> = ({
           <div className="cbt-action-bar">
             <div className="cbt-action-left">
               <button
-                className="btn btn-secondary"
+                className="btn btn-secondary cbt-prev-btn"
                 onClick={() => goToIndex(currentIdx - 1)}
                 disabled={currentIdx === 0}
+                aria-label="Previous question"
               >
-                <ChevronLeft size={16} />
-                Previous
+                <ChevronLeft size={17} />
+                <span className="cbt-desktop-label">Previous</span>
               </button>
               <button
-                className="btn btn-ghost"
+                className="btn btn-ghost cbt-clear-btn"
                 onClick={handleClearResponse}
                 disabled={chosenOption === null}
+                aria-label="Clear response"
+                title="Clear selected option"
               >
-                <Eraser size={15} />
-                Clear
+                <Eraser size={16} />
+                <span className="cbt-desktop-label">Clear</span>
               </button>
               <button
-                className={`btn ${marked.has(currentQ.id) ? 'btn-warning' : 'btn-secondary'}`}
+                className={`btn cbt-mark-btn ${marked.has(currentQ.id) ? 'btn-warning' : 'btn-secondary'}`}
                 onClick={handleMarkAndNext}
+                aria-label="Mark for review and next"
+                title="Mark for review & next"
               >
-                <Flag size={15} />
-                {marked.has(currentQ.id) ? 'Marked · Next' : 'Mark & Next'}
+                <Flag size={16} />
+                <span className="cbt-desktop-label">
+                  {marked.has(currentQ.id) ? 'Marked · Next' : 'Mark & Next'}
+                </span>
               </button>
             </div>
-            <button className="btn btn-primary" onClick={handleSaveAndNext}>
-              {currentIdx === questions.length - 1 ? 'Review & Submit' : 'Save & Next'}
-              <ChevronRight size={16} />
+            <button className="btn btn-primary cbt-next-btn" onClick={handleSaveAndNext}>
+              <span className="cbt-desktop-label">
+                {currentIdx === questions.length - 1 ? 'Review & Submit' : 'Save & Next'}
+              </span>
+              <span className="cbt-mobile-only-inline">
+                {currentIdx === questions.length - 1 ? 'Submit' : 'Save & Next'}
+              </span>
+              <ChevronRight size={17} />
             </button>
           </div>
         </main>
+
+        {mobilePaletteOpen && (
+          <div
+            className="mobile-palette-backdrop"
+            onClick={() => setMobilePaletteOpen(false)}
+            aria-hidden="true"
+          />
+        )}
 
         <aside className={`cbt-palette-pane ${mobilePaletteOpen ? 'mobile-open' : ''}`}>
           <div className="palette-header">

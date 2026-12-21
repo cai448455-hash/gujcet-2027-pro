@@ -54,7 +54,7 @@ textarea {
   touch-action: manipulation;
 }
 
-.mobile-palette-toggle,
+.cbt-header-right .mobile-palette-toggle,
 .mobile-palette-close,
 .mobile-bottom-nav,
 .mobile-only-flex,
@@ -1976,7 +1976,7 @@ textarea {
     grid-template-columns: 1fr;
   }
 
-  .mobile-palette-toggle,
+  .cbt-header-right .mobile-palette-toggle,
   .mobile-palette-close {
     display: inline-flex;
   }
@@ -2818,8 +2818,305 @@ textarea {
   }
 }
 
+.cbt-mobile-only-inline,
+.mobile-palette-backdrop {
+  display: none;
+}
+
+.cbt-desktop-label {
+  display: inline;
+}
+
+.cbt-desktop-only-flex {
+  display: inline-flex;
+}
+
 /* Final mobile cascade overrides (must stay after desktop predictor/card definitions) */
 @media (max-width: 768px) {
+  .cbt-desktop-label,
+  .cbt-desktop-only-flex,
+  .cbt-subtitle {
+    display: none !important;
+  }
+
+  .cbt-mobile-only-inline {
+    display: inline;
+  }
+
+  /* Slim single-row mobile exam header (no wrapping, ~52px height) */
+  .cbt-shell {
+    overflow-x: clip;
+    max-width: 100%;
+  }
+
+  .cbt-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    flex-wrap: nowrap;
+    gap: 6px;
+    padding: calc(8px + env(safe-area-inset-top)) 10px 8px;
+    min-height: 52px;
+  }
+
+  .cbt-header-left {
+    gap: 4px;
+    min-width: 0;
+    flex: 0 1 auto;
+  }
+
+  .cbt-title-wrap {
+    display: none;
+  }
+
+  .cbt-exit-btn {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    padding: 0;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+  }
+
+  .cbt-header-right {
+    width: auto;
+    flex: 1;
+    justify-content: flex-end;
+    flex-wrap: nowrap;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .cbt-timer {
+    padding: 5px 9px;
+    gap: 5px;
+    font-size: 12.5px;
+    border-radius: 8px;
+    margin-right: auto;
+    white-space: nowrap;
+  }
+
+  .cbt-pause-btn {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    padding: 0;
+    border-radius: 9px;
+  }
+
+  .mobile-palette-toggle {
+    height: 34px;
+    padding: 0 9px;
+    gap: 4px;
+    font-size: 12px;
+    border-radius: 9px;
+    white-space: nowrap;
+  }
+
+  .cbt-submit-btn {
+    height: 34px;
+    padding: 0 11px;
+    gap: 5px;
+    font-size: 12.5px;
+    border-radius: 9px;
+    white-space: nowrap;
+  }
+
+  /* Compact scrollable subject tab strip */
+  .cbt-subject-bar {
+    padding: 6px 10px;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    flex-wrap: nowrap;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .cbt-subject-tab {
+    flex-shrink: 0;
+    white-space: nowrap;
+    padding: 6px 10px;
+    font-size: 12px;
+    gap: 5px;
+  }
+
+  /* Generous bottom padding so fixed single-row dock NEVER overlaps options/solutions */
+  .cbt-body {
+    padding: 10px 10px calc(88px + env(safe-area-inset-bottom));
+    gap: 10px;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .cbt-question-pane {
+    gap: 10px;
+    min-width: 0;
+  }
+
+  /* Single compact row meta bar */
+  .q-meta-bar {
+    flex-wrap: nowrap;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .q-meta-left {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    min-width: 0;
+    flex: 1;
+    gap: 5px;
+  }
+
+  .q-meta-left::-webkit-scrollbar {
+    display: none;
+  }
+
+  .q-meta-left > * {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .q-meta-right {
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: 5px;
+  }
+
+  .topic-tag {
+    display: none;
+  }
+
+  /* Crisp flat mobile question card with scrollable KaTeX safety */
+  .q-stem-card {
+    padding: 14px 12px;
+    gap: 13px;
+    border-radius: 14px;
+    box-shadow: none;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .q-stem-text {
+    font-size: 15px;
+    line-height: 1.55;
+    min-width: 0;
+    overflow-x: auto;
+    overflow-wrap: anywhere;
+  }
+
+  .q-options-list {
+    gap: 9px;
+  }
+
+  .q-option-btn {
+    min-height: 50px;
+    padding: 10px 12px;
+    gap: 10px;
+    border-radius: 11px;
+    min-width: 0;
+    transition: none;
+  }
+
+  .opt-content {
+    font-size: 14.5px;
+    line-height: 1.4;
+    min-width: 0;
+    overflow-x: auto;
+    overflow-wrap: anywhere;
+  }
+
+  .instant-explanation {
+    padding: 12px;
+  }
+
+  .exp-body {
+    font-size: 13.5px;
+    overflow-x: auto;
+    overflow-wrap: anywhere;
+  }
+
+  /* STRICT single-row thumb dock (~58px tall, NEVER wraps, NEVER hides options!) */
+  .cbt-action-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 45;
+    background: var(--bg-elevated);
+    border-top: 1px solid var(--border);
+    padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 8px;
+    min-height: 58px;
+  }
+
+  .cbt-action-left {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .cbt-prev-btn,
+  .cbt-clear-btn,
+  .cbt-mark-btn {
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    min-height: 42px;
+    padding: 0;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+  }
+
+  .cbt-clear-btn {
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+  }
+
+  .cbt-next-btn {
+    flex: 1;
+    min-width: 0;
+    height: 42px;
+    min-height: 42px;
+    padding: 0 12px;
+    border-radius: 10px;
+    font-size: 13.5px;
+    white-space: nowrap;
+  }
+
+  /* Bottom-sheet Question Palette + dimmed tap-to-close backdrop */
+  .mobile-palette-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgba(0, 0, 0, 0.55);
+  }
+
+  .cbt-palette-pane.mobile-open {
+    display: flex;
+    position: fixed;
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    max-height: 76vh;
+    z-index: 65;
+    border-radius: 18px 18px 0 0;
+    border-bottom: none;
+    padding: 16px 14px calc(18px + env(safe-area-inset-bottom));
+    overflow-y: auto;
+    box-shadow: none;
+  }
+
   .predictor-kpi-grid {
     grid-template-columns: 1fr;
     gap: 9px;
