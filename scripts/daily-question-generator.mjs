@@ -109,11 +109,11 @@ function collectExistingBankState(dir) {
         continue;
       }
       const content = fs.readFileSync(full, 'utf8');
-      for (const m of content.matchAll(/id:\s*["'`]([^"'`]+)["'`]/g)) {
+      for (const m of content.matchAll(/["']?id["']?\s*:\s*["'`]([^"'`]+)["'`]/g)) {
         ids.add(m[1]);
       }
       const qRegex =
-        /chapterId:\s*["'`]([^"'`]+)["'`][\s\S]*?question:\s*(?:"((?:\\.|[^"\\])*)"|'((?:\\.|[^'\\])*)'|`([^`]*)`)/g;
+        /["']?chapterId["']?\s*:\s*["'`]([^"'`]+)["'`][\s\S]*?["']?question["']?\s*:\s*(?:"((?:\\.|[^"\\])*)"|'((?:\\.|[^'\\])*)'|`([^`]*)`)/g;
       for (const m of content.matchAll(qRegex)) {
         const chId = m[1];
         const rawQ = m[2] ?? m[3] ?? m[4] ?? '';
