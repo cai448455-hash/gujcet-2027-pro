@@ -368,63 +368,104 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
             No tests completed yet. Take a chapterwise test or full GUJCET mock to see detailed analytics here!
           </p>
         ) : (
-          <div className="history-table-wrap">
-            <table className="history-table">
-              <thead>
-                <tr>
-                  <th>Test Title</th>
-                  <th>Date</th>
-                  <th>Score</th>
-                  <th>Correct / Wrong / Skip</th>
-                  <th>Duration</th>
-                  <th>Action</th>
-                </tr>
-              </thead>
-              <tbody>
-                {attempts.map((att) => (
-                  <tr key={att.id}>
-                    <td>
-                      <strong>{att.title}</strong>
-                    </td>
-                    <td className="muted-text">
-                      {new Date(att.completedAt).toLocaleString()}
-                    </td>
-                    <td>
-                      <strong>
-                        {att.score} / {att.maxScore}
-                      </strong>
-                    </td>
-                    <td>
-                      <span className="ok-text">+{att.correctCount}</span> ·{' '}
-                      <span className="bad-text">-{att.wrongCount}</span> ·{' '}
-                      <span className="muted-text">{att.skippedCount} skip</span>
-                    </td>
-                    <td className="muted-text">
-                      {Math.floor(att.durationSeconds / 60)}m {att.durationSeconds % 60}s
-                    </td>
-                    <td>
-                      <div className="btn-row">
-                        <button
-                          className="btn btn-secondary btn-sm"
-                          onClick={() => onInspectAttempt(att)}
-                        >
-                          <Eye size={14} />
-                          Review
-                        </button>
-                        <button
-                          className="btn btn-primary btn-sm"
-                          onClick={() => onReattemptAttempt(att)}
-                        >
-                          <RotateCcw size={14} />
-                          Re-attempt
-                        </button>
-                      </div>
-                    </td>
+          <>
+            <div className="history-table-wrap desktop-only-block">
+              <table className="history-table">
+                <thead>
+                  <tr>
+                    <th>Test Title</th>
+                    <th>Date</th>
+                    <th>Score</th>
+                    <th>Correct / Wrong / Skip</th>
+                    <th>Duration</th>
+                    <th>Action</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {attempts.map((att) => (
+                    <tr key={att.id}>
+                      <td>
+                        <strong>{att.title}</strong>
+                      </td>
+                      <td className="muted-text">
+                        {new Date(att.completedAt).toLocaleString()}
+                      </td>
+                      <td>
+                        <strong>
+                          {att.score} / {att.maxScore}
+                        </strong>
+                      </td>
+                      <td>
+                        <span className="ok-text">+{att.correctCount}</span> ·{' '}
+                        <span className="bad-text">-{att.wrongCount}</span> ·{' '}
+                        <span className="muted-text">{att.skippedCount} skip</span>
+                      </td>
+                      <td className="muted-text">
+                        {Math.floor(att.durationSeconds / 60)}m {att.durationSeconds % 60}s
+                      </td>
+                      <td>
+                        <div className="btn-row">
+                          <button
+                            className="btn btn-secondary btn-sm"
+                            onClick={() => onInspectAttempt(att)}
+                          >
+                            <Eye size={14} />
+                            Review
+                          </button>
+                          <button
+                            className="btn btn-primary btn-sm"
+                            onClick={() => onReattemptAttempt(att)}
+                          >
+                            <RotateCcw size={14} />
+                            Re-attempt
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="mobile-history-list mobile-only-flex">
+              {attempts.map((att) => (
+                <div key={att.id} className="mobile-history-card">
+                  <div className="mhc-top">
+                    <strong className="mhc-title">{att.title}</strong>
+                    <span className="mhc-score-pill">
+                      {att.score}/{att.maxScore}
+                    </span>
+                  </div>
+                  <div className="mhc-meta">
+                    <span>
+                      {new Date(att.completedAt).toLocaleDateString()} ·{' '}
+                      {Math.floor(att.durationSeconds / 60)}m {att.durationSeconds % 60}s
+                    </span>
+                    <span>
+                      <b className="ok-text">+{att.correctCount}</b> ·{' '}
+                      <b className="bad-text">-{att.wrongCount}</b> · {att.skippedCount} skip
+                    </span>
+                  </div>
+                  <div className="mhc-actions">
+                    <button
+                      className="btn btn-secondary btn-sm"
+                      onClick={() => onInspectAttempt(att)}
+                    >
+                      <Eye size={14} />
+                      Review
+                    </button>
+                    <button
+                      className="btn btn-primary btn-sm"
+                      onClick={() => onReattemptAttempt(att)}
+                    >
+                      <RotateCcw size={14} />
+                      Re-attempt
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </>
         )}
       </section>
 

@@ -386,7 +386,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               View Full Analytics & History
             </button>
           </div>
-          <div className="history-table-wrap">
+          <div className="history-table-wrap desktop-only-block">
             <table className="history-table">
               <thead>
                 <tr>
@@ -437,6 +437,42 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 ))}
               </tbody>
             </table>
+          </div>
+
+          <div className="mobile-history-list mobile-only-flex">
+            {attempts.slice(0, 5).map((att) => (
+              <div key={att.id} className="mobile-history-card">
+                <div className="mhc-top">
+                  <strong className="mhc-title">{att.title}</strong>
+                  <span className="mhc-score-pill">
+                    {att.score}/{att.maxScore}
+                  </span>
+                </div>
+                <div className="mhc-meta">
+                  <span>{new Date(att.completedAt).toLocaleDateString()}</span>
+                  <span>
+                    <b className="ok-text">+{att.correctCount}</b> ·{' '}
+                    <b className="bad-text">-{att.wrongCount}</b> · {att.skippedCount} skip
+                  </span>
+                </div>
+                <div className="mhc-actions">
+                  <button
+                    className="btn btn-secondary btn-sm"
+                    onClick={() => onInspectAttempt(att)}
+                  >
+                    <Eye size={14} />
+                    Review
+                  </button>
+                  <button
+                    className="btn btn-primary btn-sm"
+                    onClick={() => onReattemptAttempt(att)}
+                  >
+                    <RotateCcw size={14} />
+                    Re-attempt
+                  </button>
+                </div>
+              </div>
+            ))}
           </div>
         </section>
       )}

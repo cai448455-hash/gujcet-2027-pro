@@ -473,11 +473,11 @@ const AuthenticatedApp: React.FC<AuthenticatedAppProps> = ({
             </div>
             <div className="brand-text">
               <strong>GUJCET 2027 Pro</strong>
-              <span>Group A · PCM CBT Suite</span>
+              <span className="desktop-only-inline">Group A · PCM CBT Suite</span>
             </div>
           </button>
 
-          <nav className="nav-links">
+          <nav className="nav-links" aria-label="Primary navigation">
             <button
               className={`nav-btn ${!reviewAttempt && navTab === 'chapters' ? 'active' : ''}`}
               onClick={() => {
@@ -543,11 +543,23 @@ const AuthenticatedApp: React.FC<AuthenticatedAppProps> = ({
             </button>
           </nav>
 
-          <div className="btn-row">
+          <div className="btn-row header-actions-row">
+            <button
+              className={`icon-btn mobile-only-btn ${!reviewAttempt && navTab === 'bank' ? 'active-icon-btn' : ''}`}
+              onClick={() => {
+                setReviewAttempt(null);
+                setNavTab('bank');
+              }}
+              title="Question Bank"
+              aria-label="Open Question Bank"
+            >
+              <Database size={16} />
+            </button>
             <button
               className="btn btn-secondary btn-sm account-pill-btn"
               onClick={() => setAccountModalOpen(true)}
               title="Manage Account & Sync"
+              aria-label="Manage Account and Sync"
             >
               <User size={14} />
               <span className="account-pill-name">{account.name}</span>
@@ -556,6 +568,7 @@ const AuthenticatedApp: React.FC<AuthenticatedAppProps> = ({
               className="icon-btn"
               onClick={() => setUpdateModalOpen(true)}
               title="Check for App Updates"
+              aria-label="Check for App Updates"
               style={{ position: 'relative' }}
             >
               <RefreshCw size={16} />
@@ -574,19 +587,21 @@ const AuthenticatedApp: React.FC<AuthenticatedAppProps> = ({
               )}
             </button>
             <button
-              className={`btn btn-sm ${liteMode ? 'btn-primary' : 'btn-secondary'}`}
+              className={`btn btn-sm lite-toggle-btn ${liteMode ? 'btn-primary' : 'btn-secondary'}`}
               onClick={onToggleLite}
-              title="Lite Mode disables shadows, blurs & animations for low-end laptops"
+              title="Lite Mode disables shadows, blurs & animations for low-end devices"
+              aria-label="Toggle Lite Mode"
             >
               <Zap size={14} />
-              {liteMode ? 'Lite: ON' : 'Lite Mode'}
+              <span className="lite-label">{liteMode ? 'Lite: ON' : 'Lite Mode'}</span>
             </button>
             <button
               className="icon-btn theme-btn"
               onClick={onToggleTheme}
               title="Toggle Light / Dark Theme"
+              aria-label="Toggle Light or Dark Theme"
             >
-              {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+              {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
             </button>
           </div>
         </div>
@@ -671,6 +686,75 @@ const AuthenticatedApp: React.FC<AuthenticatedAppProps> = ({
           )}
         </Suspense>
       </main>
+
+      {/* Mobile Bottom Navigation Bar (hidden on desktop > 768px) */}
+      <nav className="mobile-bottom-nav" aria-label="Mobile navigation">
+        <button
+          className={`mbn-item ${!reviewAttempt && navTab === 'chapters' ? 'active' : ''}`}
+          onClick={() => {
+            setReviewAttempt(null);
+            setNavTab('chapters');
+          }}
+        >
+          <span className="mbn-icon-wrap">
+            <BookOpenCheck size={19} />
+          </span>
+          <span className="mbn-label">Chapters</span>
+        </button>
+        <button
+          className={`mbn-item ${!reviewAttempt && navTab === 'mocks' ? 'active' : ''}`}
+          onClick={() => {
+            setReviewAttempt(null);
+            setNavTab('mocks');
+          }}
+        >
+          <span className="mbn-icon-wrap">
+            <Trophy size={19} />
+          </span>
+          <span className="mbn-label">Mocks</span>
+        </button>
+        <button
+          className={`mbn-item ${!reviewAttempt && navTab === 'custom' ? 'active' : ''}`}
+          onClick={() => {
+            setReviewAttempt(null);
+            setNavTab('custom');
+          }}
+        >
+          <span className="mbn-icon-wrap">
+            <Sliders size={19} />
+          </span>
+          <span className="mbn-label">Custom</span>
+        </button>
+        <button
+          className={`mbn-item ${!reviewAttempt && navTab === 'notebook' ? 'active' : ''}`}
+          onClick={() => {
+            setReviewAttempt(null);
+            setNavTab('notebook');
+          }}
+        >
+          <span className="mbn-icon-wrap">
+            <BookMarked size={19} />
+            {notebookEntries.length > 0 && (
+              <span className="mbn-badge">
+                {notebookEntries.length > 99 ? '99+' : notebookEntries.length}
+              </span>
+            )}
+          </span>
+          <span className="mbn-label">Mistakes</span>
+        </button>
+        <button
+          className={`mbn-item ${!reviewAttempt && navTab === 'analytics' ? 'active' : ''}`}
+          onClick={() => {
+            setReviewAttempt(null);
+            setNavTab('analytics');
+          }}
+        >
+          <span className="mbn-icon-wrap">
+            <BarChart3 size={19} />
+          </span>
+          <span className="mbn-label">Analytics</span>
+        </button>
+      </nav>
 
       <UpdateModal
         open={updateModalOpen}
