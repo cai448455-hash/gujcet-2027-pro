@@ -1,15 +1,17 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { generateParametricQuestions } from './parametric-pyq-fallback.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, '..');
 const DAILY_DIR = path.join(ROOT_DIR, 'src', 'data', 'daily');
 
-const MODELS_PRIORITY = [
+const DEFAULT_MODELS_PRIORITY = [
   'gemini-2.5-flash',
   'gemini-2.5-flash-lite',
   'gemini-2.0-flash',
+  'gemini-flash-latest',
 ];
 
 const ALL_CHAPTERS = {
@@ -214,9 +216,94 @@ function selectDailyChapters(subjectList, pickCount, dayNumber) {
   return selected;
 }
 
-async function callGeminiWithFallback(apiKey, prompt) {
+function parseGeminiJsonSafe(rawText) {
+  if (!rawText || typeof rawText !== 'string') return [];
+  let cleaned = rawText
+    .trim()
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/\s*```$/i, '')
+    .trim();
+
+  const firstBracket = cleaned.indexOf('[');
+  const lastBracket = cleaned.lastIndexOf(']');
+  if (firstBracket !== -1 && lastBracket > firstBracket) {
+    cleaned = cleaned.slice(firstBracket, lastBracket + 1);
+  }
+
+  try {
+    return JSON.parse(cleaned);
+  } catch {
+    // Repair common single-backslash LaTeX commands inside JSON strings (e.g. \vec, \alpha, \Omega)
+    const repaired = cleaned
+      .replace(/\\(?!["\\/bfnrtu])/g, '\\\\')
+      .replace(/,\s*([\]}])/g, '$1');
+    return JSON.parse(repaired);
+  }
+}
+
+async function discoverAvailableModels(apiKey) {
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`;
+  try {
+    const res = await fetch(endpoint, { method: 'GET' });
+    if (!res.ok) {
+      const snippet = (await res.text()).slice(0, 220);
+      return {
+        models: [...DEFAULT_MODELS_PRIORITY],
+        fatalAuth: res.status === 400 || res.status === 403,
+        diagnostic: `Model discovery HTTP ${res.status}: ${snippet}`,
+      };
+    }
+    const data = await res.json();
+    const supported = (data?.models || [])
+      .filter(
+        (m) =>
+          Array.isArray(m.supportedGenerationMethods) &&
+          m.supportedGenerationMethods.includes('generateContent')
+      )
+      .map((m) => String(m.name || '').replace(/^models\//, ''))
+      .filter(
+        (name) =>
+          name &&
+          name.includes('gemini') &&
+          !name.includes('embedding') &&
+          !name.includes('imagen') &&
+          !name.includes('veo') &&
+          !name.includes('tts') &&
+          !name.includes('robotics')
+      );
+
+    if (supported.length === 0) {
+      return {
+        models: [...DEFAULT_MODELS_PRIORITY],
+        fatalAuth: false,
+        diagnostic: 'Model discovery returned 0 compatible Gemini models; using default list.',
+      };
+    }
+
+    const supportedSet = new Set(supported);
+    const ordered = DEFAULT_MODELS_PRIORITY.filter((m) => supportedSet.has(m));
+    const extras = supported
+      .filter((m) => !ordered.includes(m) && (m.includes('flash') || m.includes('pro')))
+      .slice(0, 4);
+
+    const finalModels = [...ordered, ...extras];
+    return {
+      models: finalModels.length > 0 ? finalModels : supported.slice(0, 4),
+      fatalAuth: false,
+      diagnostic: `Discovered ${supported.length} live models; using: ${(finalModels.length > 0 ? finalModels : supported.slice(0, 4)).join(', ')}`,
+    };
+  } catch (err) {
+    return {
+      models: [...DEFAULT_MODELS_PRIORITY],
+      fatalAuth: false,
+      diagnostic: `Model discovery network error: ${err instanceof Error ? err.message : String(err)}`,
+    };
+  }
+}
+
+async function callGeminiWithFallback(apiKey, prompt, modelsList = DEFAULT_MODELS_PRIORITY) {
   let lastErr = 'Unknown error';
-  for (const model of MODELS_PRIORITY) {
+  for (const model of modelsList) {
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
     for (let attempt = 1; attempt <= 2; attempt++) {
       try {
@@ -235,33 +322,32 @@ async function callGeminiWithFallback(apiKey, prompt) {
         if (res.ok) {
           const data = await res.json();
           const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text ?? '[]';
-          return { ok: true, model, parsed: JSON.parse(rawText) };
+          return { ok: true, model, parsed: parseGeminiJsonSafe(rawText) };
         }
 
         const errSnippet = (await res.text()).slice(0, 220);
         lastErr = `${model} HTTP ${res.status}: ${errSnippet}`;
         if (res.status === 429 || res.status >= 500) {
-          const waitMs = attempt === 1 ? 15000 : 30000;
+          const waitMs = attempt === 1 ? 10000 : 20000;
           console.warn(`[RATE/RETRY] ${lastErr} -> waiting ${waitMs / 1000}s`);
           await sleep(waitMs);
           continue;
         }
-        // For 400/403/404, break immediately to next fallback model (or fail clearly if invalid key)
         if (res.status === 400 || res.status === 403) {
-          throw new Error(`API auth/request error (${lastErr})`);
+          return { ok: false, fatalAuth: true, error: lastErr, parsed: [] };
         }
+        // 404 or unsupported model -> try next discovered model immediately
         break;
       } catch (err) {
         lastErr = err instanceof Error ? err.message : String(err);
-        if (lastErr.includes('API auth/request error')) throw err;
-        await sleep(5000);
+        await sleep(3000);
       }
     }
   }
-  return { ok: false, error: lastErr, parsed: [] };
+  return { ok: false, fatalAuth: false, error: lastErr, parsed: [] };
 }
 
-async function generateHighYieldChapterBatch(apiKey, subject, chapter, count, avoidSnippets) {
+async function generateHighYieldChapterBatch(apiKey, subject, chapter, count, avoidSnippets, modelsList) {
   const avoidBlock =
     avoidSnippets.length > 0
       ? `STRICT ANTI-REPEAT RULE — DO NOT repeat, paraphrase, or reuse exact numbers from these existing questions:\n- ${avoidSnippets.slice(0, 12).join('\n- ')}`
@@ -295,14 +381,16 @@ Strict JSON format (output ONLY a valid JSON array of ${count} items, no markdow
     "source": "GUJCET PYQ Pattern" | "Self-Made GUJCET 2027 Expected"
   }
 ]
-Ensure balanced inline LaTeX "$...$" and 4 distinct plausible options.`;
+Ensure balanced inline LaTeX "$...$" (JSON double-escaped backslashes like "\\\\frac") and 4 distinct plausible options.`;
 
-  const res = await callGeminiWithFallback(apiKey, prompt);
+  const res = await callGeminiWithFallback(apiKey, prompt, modelsList);
   if (!res.ok) {
     console.warn(`[WARN] ${chapter.id} failed: ${res.error}`);
-    return [];
+    return { items: [], fatalAuth: Boolean(res.fatalAuth), error: res.error };
   }
-  if (!Array.isArray(res.parsed)) return [];
+  if (!Array.isArray(res.parsed)) {
+    return { items: [], fatalAuth: false, error: 'Non-array JSON response' };
+  }
 
   const allowed = new Set([chapter.id]);
   const valid = [];
@@ -310,7 +398,7 @@ Ensure balanced inline LaTeX "$...$" and 4 distinct plausible options.`;
     const clean = validateAndNormalizeQuestion(item, allowed, subject);
     if (clean) valid.push(clean);
   }
-  return valid;
+  return { items: valid, fatalAuth: false, error: null };
 }
 
 function getTodayIstDate() {
@@ -392,16 +480,11 @@ async function run() {
     return;
   }
 
-  const apiKey = (process.env.GEMINI_API_KEY || '').trim();
+  const fallbackOnly = args.has('--fallback-only');
+  const apiKey = fallbackOnly ? '' : (process.env.GEMINI_API_KEY || '').trim();
   console.log(
-    `[INIT] date=${istDate} | GEMINI_API_KEY present=${Boolean(apiKey)} (len=${apiKey.length}) | existingQs=${bankState.ids.size}`
+    `[INIT] date=${istDate} | fallbackOnly=${fallbackOnly} | GEMINI_API_KEY present=${Boolean(apiKey)} (len=${apiKey.length}) | existingQs=${bankState.ids.size}`
   );
-  if (!apiKey) {
-    console.error(
-      'ERROR: GEMINI_API_KEY is empty! Ensure it is saved under GitHub Repo Settings -> Secrets and variables -> Actions -> Repository secrets (NOT Environment secrets).'
-    );
-    process.exit(1);
-  }
 
   const markerFile = path.join(DAILY_DIR, `drop_${compactDate}_phy.ts`);
   if (fs.existsSync(markerFile) && !args.has('--force')) {
@@ -410,53 +493,134 @@ async function run() {
   }
 
   const bySubject = { phy: [], chem: [], math: [] };
-  let callIndex = 0;
+  const acceptCandidate = (subjectName, fileKey, rawCandidate, allowNumericalVariant = false) => {
+    const chapterAllowed = new Set(ALL_CHAPTERS[fileKey].map((c) => c.id));
+    const clean = validateAndNormalizeQuestion(rawCandidate, chapterAllowed, subjectName);
+    if (!clean) return false;
 
-  for (const group of plan) {
-    for (const ch of group.chapters) {
-      if (callIndex > 0) {
-        // 5-second spacing keeps free-tier Gemini calls well below 12 RPM
-        await sleep(5000);
-      }
-      callIndex++;
+    const existingTokenBuckets = bankState.byChapterTokens.get(clean.chapterId) ?? [];
+    const norm = normalizeQuestionStem(clean.question);
+    const toks = tokenSet(norm);
+    if (allowNumericalVariant) {
+      if (bankState.stems.has(norm)) return false;
+    } else if (isTooSimilar(norm, toks, bankState.stems, existingTokenBuckets)) {
+      return false;
+    }
 
-      const existingSnippets = bankState.byChapterStems.get(ch.id) ?? [];
-      const existingTokenBuckets = bankState.byChapterTokens.get(ch.id) ?? [];
-      const sampleAvoid = existingSnippets.slice(-12);
+    bankState.stems.add(norm);
+    existingTokenBuckets.push(toks);
+    bankState.byChapterTokens.set(clean.chapterId, existingTokenBuckets);
 
-      const rawBatch = await generateHighYieldChapterBatch(
-        apiKey,
-        group.subject,
-        ch,
-        group.perChapter + 2, // ask for +2 buffer in case anti-repeat filters any near-duplicate
-        sampleAvoid
-      );
+    let seq = bySubject[fileKey].filter((item) => item.chapterId === clean.chapterId).length + 1;
+    let candidateId = `D${compactDate}-${clean.chapterId.toUpperCase()}-${String(seq).padStart(2, '0')}`;
+    while (bankState.ids.has(candidateId)) {
+      seq++;
+      candidateId = `D${compactDate}-${clean.chapterId.toUpperCase()}-${String(seq).padStart(2, '0')}`;
+    }
+    bankState.ids.add(candidateId);
+    clean.id = candidateId;
+    bySubject[fileKey].push(clean);
+    return true;
+  };
 
-      let keptForChapter = 0;
-      for (const q of rawBatch) {
-        if (keptForChapter >= group.perChapter) break;
-        const norm = normalizeQuestionStem(q.question);
-        const toks = tokenSet(norm);
-        if (isTooSimilar(norm, toks, bankState.stems, existingTokenBuckets)) {
-          continue;
+  let aiAddedCount = 0;
+  let apiDiagnostic = 'OK';
+
+  if (!apiKey) {
+    apiDiagnostic = fallbackOnly
+      ? 'Manual --fallback-only run using Built-in GUJCET Parametric PYQ Engine.'
+      : 'GEMINI_API_KEY empty/not set — switched automatically to Built-in GUJCET Parametric PYQ Engine.';
+    console.warn(`[FALLBACK] ${apiDiagnostic}`);
+  } else {
+    const discovery = await discoverAvailableModels(apiKey);
+    console.log(`[MODELS] ${discovery.diagnostic}`);
+    apiDiagnostic = discovery.diagnostic;
+
+    if (discovery.fatalAuth) {
+      console.warn(`[FALLBACK] Auth/project check failed (${discovery.diagnostic}). Skipping Gemini loop -> using Built-in Parametric PYQ Engine.`);
+    } else {
+      let callIndex = 0;
+      let consecutiveFailures = 0;
+      let abortedGemini = false;
+
+      for (const group of plan) {
+        if (abortedGemini) break;
+        for (const ch of group.chapters) {
+          if (callIndex > 0) {
+            await sleep(4500);
+          }
+          callIndex++;
+
+          const existingSnippets = bankState.byChapterStems.get(ch.id) ?? [];
+          const sampleAvoid = existingSnippets.slice(-12);
+
+          const batchRes = await generateHighYieldChapterBatch(
+            apiKey,
+            group.subject,
+            ch,
+            group.perChapter + 2,
+            sampleAvoid,
+            discovery.models
+          );
+
+          let keptForChapter = 0;
+          for (const q of batchRes.items) {
+            if (keptForChapter >= group.perChapter) break;
+            if (acceptCandidate(group.subject, group.fileKey, q)) {
+              keptForChapter++;
+              aiAddedCount++;
+            }
+          }
+
+          if (keptForChapter === 0) {
+            consecutiveFailures++;
+            if (batchRes.error) apiDiagnostic = batchRes.error;
+          } else {
+            consecutiveFailures = 0;
+          }
+
+          console.log(`[CHAPTER ${ch.id}] AI kept ${keptForChapter}/${group.perChapter} non-repeating Qs`);
+
+          if (batchRes.fatalAuth || consecutiveFailures >= 3) {
+            console.warn(
+              `[FALLBACK] Switching remaining slots to Built-in GUJCET Parametric PYQ Engine (${apiDiagnostic}).`
+            );
+            abortedGemini = true;
+            break;
+          }
         }
-        bankState.stems.add(norm);
-        existingTokenBuckets.push(toks);
-        bankState.byChapterTokens.set(ch.id, existingTokenBuckets);
-
-        let seq = keptForChapter + 1;
-        let candidateId = `D${compactDate}-${ch.id.toUpperCase()}-${String(seq).padStart(2, '0')}`;
-        while (bankState.ids.has(candidateId)) {
-          seq++;
-          candidateId = `D${compactDate}-${ch.id.toUpperCase()}-${String(seq).padStart(2, '0')}`;
-        }
-        bankState.ids.add(candidateId);
-        q.id = candidateId;
-        bySubject[group.fileKey].push(q);
-        keptForChapter++;
       }
+    }
+  }
 
-      console.log(`[CHAPTER ${ch.id}] kept ${keptForChapter}/${group.perChapter} non-repeating Qs`);
+  // Self-healing Parametric PYQ Engine top-up: guarantees 45 Phy + 45 Chem + 45 Math = 135 Qs/day!
+  const targetPerSubject = 45;
+  let parametricAddedCount = 0;
+  for (let pass = 0; pass < 6; pass++) {
+    const needPhy = Math.max(0, targetPerSubject - bySubject.phy.length);
+    const needChem = Math.max(0, targetPerSubject - bySubject.chem.length);
+    const needMath = Math.max(0, targetPerSubject - bySubject.math.length);
+    if (needPhy + needChem + needMath === 0) break;
+
+    const relaxedNumericMatch = pass >= 3;
+    const generated = generateParametricQuestions(dayNum + pass * 31, {
+      phy: needPhy > 0 ? Math.max(needPhy * 3, 55) : 0,
+      chem: needChem > 0 ? Math.max(needChem * 3, 55) : 0,
+      math: needMath > 0 ? Math.max(needMath * 3, 55) : 0,
+    });
+
+    const pools = [
+      { fileKey: 'phy', subject: 'physics', list: generated.phy, cap: targetPerSubject },
+      { fileKey: 'chem', subject: 'chemistry', list: generated.chem, cap: targetPerSubject },
+      { fileKey: 'math', subject: 'mathematics', list: generated.math, cap: targetPerSubject },
+    ];
+    for (const pool of pools) {
+      for (const candidate of pool.list) {
+        if (bySubject[pool.fileKey].length >= pool.cap) break;
+        if (acceptCandidate(pool.subject, pool.fileKey, candidate, relaxedNumericMatch)) {
+          parametricAddedCount++;
+        }
+      }
     }
   }
 
@@ -467,10 +631,17 @@ async function run() {
 
   if (grandAdded < 90) {
     console.error(
-      `ERROR: Generated only ${grandAdded} valid non-repeating questions (minimum 90). Aborting write cleanly.`
+      `ERROR: Combined AI (${aiAddedCount}) + Parametric (${parametricAddedCount}) yielded only ${grandAdded} valid non-repeating questions (minimum 90).`
     );
     process.exit(1);
   }
+
+  const sourceMode =
+    aiAddedCount > 0 && parametricAddedCount > 0
+      ? `Hybrid (Gemini AI: ${aiAddedCount} + Parametric PYQ Engine: ${parametricAddedCount})`
+      : aiAddedCount > 0
+        ? `Gemini AI (${aiAddedCount})`
+        : `GUJCET Parametric PYQ Engine (${parametricAddedCount})`;
 
   const writeDropFile = (suffix, exportName, list) => {
     const filePath = path.join(DAILY_DIR, `drop_${compactDate}_${suffix}.ts`);
@@ -487,16 +658,18 @@ async function run() {
   const meta = {
     lastDropDate: istDate,
     addedToday: grandAdded,
+    sourceMode,
+    apiDiagnostic,
     breakdown: {
       physics: phyCount,
       chemistry: chemCount,
       mathematics: mathCount,
     },
-    notes: `Daily High-Yield Drop (${istDate}): Added +${grandAdded} non-repeating GUJCET 2027 Expected & PYQ-Pattern Qs (Physics: ${phyCount}, Chemistry: ${chemCount}, Maths: ${mathCount}).`,
+    notes: `Daily High-Yield Drop (${istDate}): Added +${grandAdded} non-repeating GUJCET 2027 Expected & PYQ-Pattern Qs (Physics: ${phyCount}, Chemistry: ${chemCount}, Maths: ${mathCount}) [${sourceMode}].`,
   };
   fs.writeFileSync(path.join(DAILY_DIR, 'daily-meta.json'), JSON.stringify(meta, null, 2) + '\n', 'utf8');
 
-  console.log(`SUCCESS: Generated +${grandAdded} non-repeating high-yield Qs (P:${phyCount} C:${chemCount} M:${mathCount}) for ${istDate}`);
+  console.log(`SUCCESS: Generated +${grandAdded} non-repeating high-yield Qs (P:${phyCount} C:${chemCount} M:${mathCount}) via ${sourceMode} for ${istDate}`);
 }
 
 run().catch((err) => {

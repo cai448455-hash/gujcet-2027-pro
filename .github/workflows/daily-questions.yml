@@ -47,13 +47,19 @@ jobs:
       - name: Read daily drop summary
         id: meta
         run: |
-          NOTES=$(node -e "const m=require('./src/data/daily/daily-meta.json'); console.log(m.notes);")
-          ADDED=$(node -e "const m=require('./src/data/daily/daily-meta.json'); console.log(m.addedToday);")
-          echo "notes=$NOTES" >> "$GITHUB_OUTPUT"
-          echo "added=$ADDED" >> "$GITHUB_OUTPUT"
+          node -e '
+            const fs = require("fs");
+            const m = JSON.parse(fs.readFileSync("./src/data/daily/daily-meta.json", "utf8"));
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, `notes=${String(m.notes || "").replace(/[\r\n]+/g, " ")}\n`);
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, `added=${m.addedToday || 0}\n`);
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, `mode=${String(m.sourceMode || "Unknown").replace(/[\r\n]+/g, " ")}\n`);
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, `diag=${String(m.apiDiagnostic || "OK").replace(/[\r\n]+/g, " ")}\n`);
+          '
 
       - name: Commit & Push daily questions to main
         id: commit
+        env:
+          COMMIT_MSG: ${{ steps.meta.outputs.notes }}
         run: |
           git config user.name "GUJCET 2027 Daily Bot"
           git config user.email "daily-bot@users.noreply.github.com"
@@ -62,7 +68,7 @@ jobs:
             echo "did_commit=false" >> "$GITHUB_OUTPUT"
             echo "No new question files to commit today."
           else
-            git commit -m "${{ steps.meta.outputs.notes }}"
+            git commit -m "$COMMIT_MSG"
             git push origin HEAD:main
             echo "did_commit=true" >> "$GITHUB_OUTPUT"
           fi
@@ -86,9 +92,16 @@ jobs:
           fi
 
       - name: Write GitHub Run Summary
+        if: always()
+        env:
+          NOTES: ${{ steps.meta.outputs.notes }}
+          MODE: ${{ steps.meta.outputs.mode }}
+          DIAG: ${{ steps.meta.outputs.diag }}
         run: |
           echo "### GUJCET 2027 Daily Cloud Update" >> "$GITHUB_STEP_SUMMARY"
-          echo "${{ steps.meta.outputs.notes }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Summary:** ${NOTES:-No drop summary written}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Engine:** ${MODE:-N/A}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **API Diagnostic:** ${DIAG:-N/A}" >> "$GITHUB_STEP_SUMMARY"
 
   deploy-live-app:
     needs: generate-daily-questions
@@ -112,7 +125,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build updated app with today's 1,000+ questions
+      - name: Build updated app with today's high-yield questions
         run: npm run build
 
       - name: Setup Pages
