@@ -489,7 +489,7 @@ export const DROP_20261221_MATH: Question[] = [
       "$\\frac{3}{5}$"
     ],
     "correctIndex": 0,
-    "explanation": "By Bayes' theorem with equal bag priors ($\\frac{1}{2}$) and equal bag totals ($9$), $P(\\text{Bag I}|\\text{Red}) = \\frac{0.444}{0.444 + 0.667} = $\\frac{2}{5}$$.",
+    "explanation": "By Bayes' theorem with equal bag priors ($\\frac{1}{2}$) and equal bag totals ($9$), $P(\\text{Bag I}|\\text{Red}) = \\frac{0.444}{0.444 + 0.667} = \\frac{2}{5}$.",
     "difficulty": "Moderate",
     "topic": "Bayes' Theorem",
     "source": "GUJCET PYQ Pattern"
@@ -727,7 +727,7 @@ export const DROP_20261221_MATH: Question[] = [
       "$\\frac{5}{7}$"
     ],
     "correctIndex": 1,
-    "explanation": "By Bayes' theorem with equal bag priors ($\\frac{1}{2}$) and equal bag totals ($9$), $P(\\text{Bag I}|\\text{Red}) = \\frac{0.444}{0.444 + 0.75} = $\\frac{2}{5}$$.",
+    "explanation": "By Bayes' theorem with equal bag priors ($\\frac{1}{2}$) and equal bag totals ($9$), $P(\\text{Bag I}|\\text{Red}) = \\frac{0.444}{0.444 + 0.75} = \\frac{2}{5}$.",
     "difficulty": "Moderate",
     "topic": "Bayes' Theorem",
     "source": "GUJCET PYQ Pattern"

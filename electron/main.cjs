@@ -77,9 +77,9 @@ ipcMain.on('store:getPath', (event) => {
 
 ipcMain.handle('pdf:saveWithDialog', async (_event, filename, base64Data) => {
   try {
-    const safeName = String(filename || 'GUJCET-Correction-Sheet.pdf').replace(/[\\/:*?"<>|]+/g, '_');
+    const safeName = String(filename || 'GUJCET-2027-Sheet.pdf').replace(/[\\/:*?"<>|]+/g, '_');
     const result = await dialog.showSaveDialog(mainWindow || undefined, {
-      title: 'Save Correction Notebook PDF',
+      title: 'Save PDF Document',
       defaultPath: path.join(app.getPath('downloads'), safeName),
       filters: [{ name: 'PDF Document', extensions: ['pdf'] }],
     });
@@ -98,9 +98,9 @@ ipcMain.handle('pdf:printHtmlWithDialog', async (_event, filename, htmlContent) 
   let printWin = null;
   let tmpHtml = null;
   try {
-    const safeName = String(filename || 'GUJCET-Correction-Sheet.pdf').replace(/[\\/:*?"<>|]+/g, '_');
+    const safeName = String(filename || 'GUJCET-2027-Sheet.pdf').replace(/[\\/:*?"<>|]+/g, '_');
     const result = await dialog.showSaveDialog(mainWindow || undefined, {
-      title: 'Save Correction Notebook PDF',
+      title: 'Save PDF Document',
       defaultPath: path.join(app.getPath('downloads'), safeName),
       filters: [{ name: 'PDF Document', extensions: ['pdf'] }],
     });

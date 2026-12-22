@@ -875,7 +875,7 @@ export const CHEMISTRY_PART1: Question[] = [
     ],
     correctIndex: 2,
     explanation:
-      "Chromate and dichromate exist in pH-dependent equilibrium: $2\\text{CrO}_4^{2-} + 2\\text{H}^+ \\rightleftharpoons \\text{Cr}_2\\text{O}_7^{2-} + \\text{H}_2\\text{O}$. Acidification shifts the equilibrium towards orange dichromate ($\text{Cr}_2\\text{O}_7^{2-}$), with no change in oxidation state ($+6$).",
+      "Chromate and dichromate exist in pH-dependent equilibrium: $2\\text{CrO}_4^{2-} + 2\\text{H}^+ \\rightleftharpoons \\text{Cr}_2\\text{O}_7^{2-} + \\text{H}_2\\text{O}$. Acidification shifts the equilibrium towards orange dichromate ($\\text{Cr}_2\\text{O}_7^{2-}$), with no change in oxidation state ($+6$).",
     difficulty: "Moderate",
     topic: "KMnO4 & K2Cr2O7 Properties",
     source: "GUJCET 2027 Bank",

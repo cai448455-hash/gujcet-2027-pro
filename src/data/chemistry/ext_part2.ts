@@ -514,7 +514,7 @@ export const CHEMISTRY_EXT_PART2: Question[] = [
     ],
     correctIndex: 0,
     explanation:
-      "Electron-donating $p\\text{-OCH}_3$ ($+R$) strongly stabilizes the benzylic carbocation, whereas electron-withdrawing $p\\text{-NO}_2$ destabilizes it. Chlorobenzene ($\text{IV}$) does not undergo $\\text{S}_\\text{N}1$ under ordinary conditions. Thus $\\text{I} > \\text{II} > \\text{III} > \\text{IV}$.",
+      "Electron-donating $p\\text{-OCH}_3$ ($+R$) strongly stabilizes the benzylic carbocation, whereas electron-withdrawing $p\\text{-NO}_2$ destabilizes it. Chlorobenzene ($\\text{IV}$) does not undergo $\\text{S}_\\text{N}1$ under ordinary conditions. Thus $\\text{I} > \\text{II} > \\text{III} > \\text{IV}$.",
     difficulty: "Tricky",
     topic: "SN1 vs SN2 Mechanisms",
     source: "Self-Made GUJCET 2027",
@@ -1173,7 +1173,7 @@ export const CHEMISTRY_EXT_PART2: Question[] = [
     id: "CHEM-07-48",
     subject: "chemistry",
     chapterId: "chem-7",
-    question: "How many moles of methane gas ($\text{CH}_4$) are evolved when $1\\text{ mol}$ of salicylic acid ($2$-hydroxybenzoic acid) is treated with excess $\\text{CH}_3\\text{MgBr}$?",
+    question: "How many moles of methane gas ($\\text{CH}_4$) are evolved when $1\\text{ mol}$ of salicylic acid ($2$-hydroxybenzoic acid) is treated with excess $\\text{CH}_3\\text{MgBr}$?",
     options: ["$2\\text{ mol}$", "$1\\text{ mol}$", "$3\\text{ mol}$", "$0\\text{ mol}$"],
     correctIndex: 0,
     explanation:
@@ -1490,7 +1490,7 @@ export const CHEMISTRY_EXT_PART2: Question[] = [
     ],
     correctIndex: 3,
     explanation:
-      "Weak acid ($\text{pH } \\approx 3.5$) protonates the carbonyl oxygen to make the carbon more electrophilic and aids dehydration of the carbinolamine, without protonating all of the weakly basic $\\text{H}_2\\text{N}\\text{--}\\text{Z}$ nucleophile.",
+      "Weak acid ($\\text{pH } \\approx 3.5$) protonates the carbonyl oxygen to make the carbon more electrophilic and aids dehydration of the carbinolamine, without protonating all of the weakly basic $\\text{H}_2\\text{N}\\text{--}\\text{Z}$ nucleophile.",
     difficulty: "Moderate",
     topic: "Nucleophilic Addition & Tollens",
     source: "GUJCET PYQ Pattern",
@@ -1767,7 +1767,7 @@ export const CHEMISTRY_EXT_PART2: Question[] = [
     question: "Why do aldehydes and aliphatic methyl ketones form a white crystalline bisulphite adduct with saturated aqueous $\\text{NaHSO}_3$, whereas acetophenone ($\\text{C}_6\\text{H}_5\\text{COCH}_3$) generally does NOT?",
     options: [
       "Acetophenone is oxidized by $\\text{NaHSO}_3$",
-      "$\text{NaHSO}_3$ reacts only with compounds containing an $\\text{O}\\text{--}\\text{H}$ group",
+      "$\\text{NaHSO}_3$ reacts only with compounds containing an $\\text{O}\\text{--}\\text{H}$ group",
       "Acetophenone undergoes Cannizzaro reaction in $\\text{NaHSO}_3$",
       "The bulky phenyl ring creates steric hindrance and resonance deactivation at the carbonyl carbon",
     ],
@@ -1894,7 +1894,7 @@ export const CHEMISTRY_EXT_PART2: Question[] = [
     id: "CHEM-09-19",
     subject: "chemistry",
     chapterId: "chem-9",
-    question: "In the industrial reduction of nitrobenzene to aniline, iron scrap and hydrochloric acid ($\text{Fe}/\\text{HCl}$) are preferred over $\\text{Sn}/\\text{HCl}$ because:",
+    question: "In the industrial reduction of nitrobenzene to aniline, iron scrap and hydrochloric acid ($\\text{Fe}/\\text{HCl}$) are preferred over $\\text{Sn}/\\text{HCl}$ because:",
     options: [
       "Iron does not react with hydrochloric acid",
       "Tin oxidizes aniline to nitrosobenzene",
@@ -2231,7 +2231,7 @@ export const CHEMISTRY_EXT_PART2: Question[] = [
       "Alkyldiazonium ions form hydrogen bonds with chloride ions",
       "Aryl groups donate electrons inductively to destabilize nitrogen",
       "The positive charge on the diazonium group in $\\text{ArN}_2^+$ is dispersed over the benzene ring through resonance",
-      "$\text{ArN}_2^+\\text{Cl}^-$ is a completely covalent gas",
+      "$\\text{ArN}_2^+\\text{Cl}^-$ is a completely covalent gas",
     ],
     correctIndex: 2,
     explanation:
@@ -2275,7 +2275,7 @@ export const CHEMISTRY_EXT_PART2: Question[] = [
     id: "CHEM-09-41",
     subject: "chemistry",
     chapterId: "chem-9",
-    question: "Treating benzenediazonium chloride with ethanol ($\text{CH}_3\\text{CH}_2\\text{OH}$) reduces the diazonium salt to benzene while ethanol is simultaneously oxidized to:",
+    question: "Treating benzenediazonium chloride with ethanol ($\\text{CH}_3\\text{CH}_2\\text{OH}$) reduces the diazonium salt to benzene while ethanol is simultaneously oxidized to:",
     options: ["Ethanoic acid", "Ethanal", "Ethene", "Diethyl ether"],
     correctIndex: 1,
     explanation:

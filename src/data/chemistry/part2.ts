@@ -490,7 +490,7 @@ export const CHEMISTRY_PART2: Question[] = [
     ],
     correctIndex: 1,
     explanation:
-      "In protonated anisole ($\\text{C}_6\\text{H}_5\\text{O}^+(\\text{H})\\text{CH}_3$), the $\\text{C}_{sp^2}\\text{--}\\text{O}$ bond has partial double bond character and is stronger than the $\\text{O}\\text{--}\\text{CH}_3$ bond. Thus $\\text{I}^-$ attacks the methyl carbon ($\text{S}_\\text{N}2$), yielding phenol and iodomethane.",
+      "In protonated anisole ($\\text{C}_6\\text{H}_5\\text{O}^+(\\text{H})\\text{CH}_3$), the $\\text{C}_{sp^2}\\text{--}\\text{O}$ bond has partial double bond character and is stronger than the $\\text{O}\\text{--}\\text{CH}_3$ bond. Thus $\\text{I}^-$ attacks the methyl carbon ($\\text{S}_\\text{N}2$), yielding phenol and iodomethane.",
     difficulty: "Moderate",
     topic: "Williamson Ether Synthesis",
     source: "GUJCET 2027 Bank",
@@ -565,7 +565,7 @@ export const CHEMISTRY_PART2: Question[] = [
     ],
     correctIndex: 1,
     explanation:
-      "Catalytic hydrogenation of acyl chlorides ($\text{RCOCl}$) over $\\text{Pd}/\\text{BaSO}_4$ (partially poisoned with sulphur/quinoline to prevent over-reduction to alcohols) yields aldehydes ($\text{RCHO}$) and is called the Rosenmund reduction.",
+      "Catalytic hydrogenation of acyl chlorides ($\\text{RCOCl}$) over $\\text{Pd}/\\text{BaSO}_4$ (partially poisoned with sulphur/quinoline to prevent over-reduction to alcohols) yields aldehydes ($\\text{RCHO}$) and is called the Rosenmund reduction.",
     difficulty: "Easy",
     topic: "Nucleophilic Addition & Tollens",
     source: "GUJCET 2027 Bank",

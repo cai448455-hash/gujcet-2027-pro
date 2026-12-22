@@ -1420,7 +1420,7 @@ export const DAY1_CHEM_6_10: Question[] = [
     id: "D1-CHEM-08-11",
     subject: "chemistry",
     chapterId: "chem-8",
-    question: "Reaction of aldehydes and ketones with ammonia derivatives ($\\text{H}_2\\text{N}-\\text{Z}$) requires an optimum $\\text{pH}$ of around $3.5$. What happens if the medium is made too strongly acidic ($\text{pH} < 1$)?",
+    question: "Reaction of aldehydes and ketones with ammonia derivatives ($\\text{H}_2\\text{N}-\\text{Z}$) requires an optimum $\\text{pH}$ of around $3.5$. What happens if the medium is made too strongly acidic ($\\text{pH} < 1$)?",
     options: [
       "The ammonia derivative gets protonated to $\\text{H}_3\\overset{+}{\\text{N}}-\\text{Z}$ and loses its nucleophilicity",
       "The carbonyl oxygen becomes too nucleophilic",
@@ -1440,7 +1440,7 @@ export const DAY1_CHEM_6_10: Question[] = [
     chapterId: "chem-8",
     question: "Which reagent is best suited to convert 4-hydroxyacetophenone into 4-ethylphenol without affecting the phenolic $-\\text{OH}$ group or causing acid-catalyzed side reactions?",
     options: [
-      "$\text{LiAlH}_4$ followed by $\\text{H}_3\\text{O}^+$",
+      "$\\text{LiAlH}_4$ followed by $\\text{H}_3\\text{O}^+$",
       "Wolff-Kishner reduction ($\\text{NH}_2\\text{NH}_2$, $\\text{KOH}$ in ethylene glycol, $\\Delta$)",
       "$\\text{NaBH}_4$ in methanol",
       "Tollens' reagent",
@@ -1474,7 +1474,7 @@ export const DAY1_CHEM_6_10: Question[] = [
     id: "D1-CHEM-08-14",
     subject: "chemistry",
     chapterId: "chem-8",
-    question: "Which of the following compounds will NOT give a yellow precipitate of iodoform ($\text{CHI}_3$) when warmed with $\\text{I}_2$ and aqueous $\\text{NaOH}$?",
+    question: "Which of the following compounds will NOT give a yellow precipitate of iodoform ($\\text{CHI}_3$) when warmed with $\\text{I}_2$ and aqueous $\\text{NaOH}$?",
     options: [
       "Ethanal",
       "Propan-2-ol",
@@ -1573,7 +1573,7 @@ export const DAY1_CHEM_6_10: Question[] = [
     ],
     correctIndex: 0,
     explanation:
-      "Benzaldehyde has no $\\alpha$-H, while acetophenone ($\text{C}_6\\text{H}_5\\text{COCH}_3$) forms an enolate that attacks the more electrophilic aldehyde carbonyl of benzaldehyde, followed by dehydration to yield benzylideneacetophenone ($\\text{C}_6\\text{H}_5\\text{CH}=\\text{CHCOC}_6\\text{H}_5$).",
+      "Benzaldehyde has no $\\alpha$-H, while acetophenone ($\\text{C}_6\\text{H}_5\\text{COCH}_3$) forms an enolate that attacks the more electrophilic aldehyde carbonyl of benzaldehyde, followed by dehydration to yield benzylideneacetophenone ($\\text{C}_6\\text{H}_5\\text{CH}=\\text{CHCOC}_6\\text{H}_5$).",
     difficulty: "Moderate",
     topic: "Aldol & Cannizzaro Reactions",
     source: "Self-Made GUJCET 2027 Daily",
@@ -1713,7 +1713,7 @@ export const DAY1_CHEM_6_10: Question[] = [
       "$\\text{LiAlH}_4$ in dry ether (or $\\text{B}_2\\text{H}_6$)",
       "$\\text{NaBH}_4$ in ethanol",
       "Zn-Hg / conc. $\\text{HCl}$",
-      "$\text{H}_2 / \\text{Pd-BaSO}_4$",
+      "$\\text{H}_2 / \\text{Pd-BaSO}_4$",
     ],
     correctIndex: 0,
     explanation:
@@ -2090,7 +2090,7 @@ export const DAY1_CHEM_6_10: Question[] = [
     id: "D1-CHEM-09-14",
     subject: "chemistry",
     chapterId: "chem-9",
-    question: "In the acylation of ethanamine with ethanoyl chloride ($\text{CH}_3\\text{COCl}$), pyridine is added to the reaction mixture primarily to:",
+    question: "In the acylation of ethanamine with ethanoyl chloride ($\\text{CH}_3\\text{COCl}$), pyridine is added to the reaction mixture primarily to:",
     options: [
       "Act as a reducing agent",
       "Remove the $\\text{HCl}$ byproduct as pyridinium hydrochloride and shift the equilibrium forward",
@@ -2126,7 +2126,7 @@ export const DAY1_CHEM_6_10: Question[] = [
     id: "D1-CHEM-09-16",
     subject: "chemistry",
     chapterId: "chem-9",
-    question: "An aliphatic amine reacts with nitrous acid ($\text{NaNO}_2 + \\text{HCl}$) at $273\\text{–}278\\text{ K}$ to give brisk effervescence of nitrogen gas and an alcohol. What happens when ethanamine is treated with $\\text{HNO}_2$?",
+    question: "An aliphatic amine reacts with nitrous acid ($\\text{NaNO}_2 + \\text{HCl}$) at $273\\text{–}278\\text{ K}$ to give brisk effervescence of nitrogen gas and an alcohol. What happens when ethanamine is treated with $\\text{HNO}_2$?",
     options: [
       "Ethyldiazonium chloride is isolated as a stable crystalline solid",
       "Nitroethane is formed",
@@ -2171,7 +2171,7 @@ export const DAY1_CHEM_6_10: Question[] = [
     ],
     correctIndex: 1,
     explanation:
-      "As noted in NCERT Class 12 Chemistry, benzenesulphonyl chloride ($\text{C}_6\\text{H}_5\\text{SO}_2\\text{Cl}$) has largely been replaced by $p$-toluenesulphonyl chloride (tosyl chloride) as the Hinsberg reagent.",
+      "As noted in NCERT Class 12 Chemistry, benzenesulphonyl chloride ($\\text{C}_6\\text{H}_5\\text{SO}_2\\text{Cl}$) has largely been replaced by $p$-toluenesulphonyl chloride (tosyl chloride) as the Hinsberg reagent.",
     difficulty: "Moderate",
     topic: "Chemical Reactions of Amines",
     source: "Self-Made GUJCET 2027 Daily",
@@ -2207,7 +2207,7 @@ export const DAY1_CHEM_6_10: Question[] = [
     ],
     correctIndex: 3,
     explanation:
-      "Acetylation of aniline with acetic anhydride ($\text{CH}_3\\text{CO})_2\\text{O}$ in pyridine converts $-\\text{NH}_2$ into $-\\text{NHCOCH}_3$ (acetanilide). Because the nitrogen lone pair is also delocalized onto the $\\text{C}=\\text{O}$ group, the activating power is moderated, allowing clean monobromination at the $para$ position followed by hydrolysis.",
+      "Acetylation of aniline with acetic anhydride ($\\text{CH}_3\\text{CO})_2\\text{O}$ in pyridine converts $-\\text{NH}_2$ into $-\\text{NHCOCH}_3$ (acetanilide). Because the nitrogen lone pair is also delocalized onto the $\\text{C}=\\text{O}$ group, the activating power is moderated, allowing clean monobromination at the $para$ position followed by hydrolysis.",
     difficulty: "Easy",
     topic: "Electrophilic Substitution of Aniline",
     source: "Self-Made GUJCET 2027 Daily",
@@ -2315,7 +2315,7 @@ export const DAY1_CHEM_6_10: Question[] = [
     ],
     correctIndex: 1,
     explanation:
-      "Diazonium fluoroborate ($\text{C}_6\\text{H}_5\\text{N}_2^+\\text{BF}_4^-$, obtained from $\\text{C}_6\\text{H}_5\\text{N}_2^+\\text{Cl}^- + \\text{HBF}_4$) on heating with aqueous sodium nitrite solution in the presence of copper yields nitrobenzene ($\\text{C}_6\\text{H}_5\\text{NO}_2$).",
+      "Diazonium fluoroborate ($\\text{C}_6\\text{H}_5\\text{N}_2^+\\text{BF}_4^-$, obtained from $\\text{C}_6\\text{H}_5\\text{N}_2^+\\text{Cl}^- + \\text{HBF}_4$) on heating with aqueous sodium nitrite solution in the presence of copper yields nitrobenzene ($\\text{C}_6\\text{H}_5\\text{NO}_2$).",
     difficulty: "Tricky",
     topic: "Diazonium Salts & Coupling",
     source: "Self-Made GUJCET 2027 Daily",
@@ -2326,9 +2326,9 @@ export const DAY1_CHEM_6_10: Question[] = [
     chapterId: "chem-9",
     question: "In the azo-coupling reaction of benzenediazonium chloride with phenol to produce $p$-hydroxyazobenzene (an orange dye), what medium is required?",
     options: [
-      "Strongly acidic medium ($\text{pH } 1\\text{–}2$)",
-      "Weakly acidic medium ($\text{pH } 4\\text{–}5$)",
-      "Weakly alkaline medium ($\text{pH } 9\\text{–}10$)",
+      "Strongly acidic medium ($\\text{pH } 1\\text{–}2$)",
+      "Weakly acidic medium ($\\text{pH } 4\\text{–}5$)",
+      "Weakly alkaline medium ($\\text{pH } 9\\text{–}10$)",
       "Neutral anhydrous ether",
     ],
     correctIndex: 2,
@@ -2342,7 +2342,7 @@ export const DAY1_CHEM_6_10: Question[] = [
     id: "D1-CHEM-09-28",
     subject: "chemistry",
     chapterId: "chem-9",
-    question: "Coupling of benzenediazonium chloride with aniline in weakly acidic medium ($\text{pH } 4\\text{–}5$) yields:",
+    question: "Coupling of benzenediazonium chloride with aniline in weakly acidic medium ($\\text{pH } 4\\text{–}5$) yields:",
     options: [
       "2-Aminoazobenzene (orange dye)",
       "Diazoaminobenzene exclusively",
@@ -2508,7 +2508,7 @@ export const DAY1_CHEM_6_10: Question[] = [
     id: "D1-CHEM-10-03",
     subject: "chemistry",
     chapterId: "chem-10",
-    question: "Oxidation of D-glucose with mild oxidizing agent bromine water ($\text{Br}_2 / \\text{H}_2\\text{O}$) gives gluconic acid, whereas oxidation with concentrated $\\text{HNO}_3$ gives:",
+    question: "Oxidation of D-glucose with mild oxidizing agent bromine water ($\\text{Br}_2 / \\text{H}_2\\text{O}$) gives gluconic acid, whereas oxidation with concentrated $\\text{HNO}_3$ gives:",
     options: [
       "Saccharic acid (glucaric acid)",
       "Sorbitol",
@@ -2724,7 +2724,7 @@ export const DAY1_CHEM_6_10: Question[] = [
     id: "D1-CHEM-10-15",
     subject: "chemistry",
     chapterId: "chem-10",
-    question: "In strongly acidic solution ($\text{pH} \\approx 1$), glycine exists predominantly in which ionic form, and toward which electrode does it migrate in an electric field?",
+    question: "In strongly acidic solution ($\\text{pH} \\approx 1$), glycine exists predominantly in which ionic form, and toward which electrode does it migrate in an electric field?",
     options: [
       "Cation ($^+\\text{H}_3\\text{N}-\\text{CH}_2-\\text{COOH}$); migrates toward the cathode",
       "Anion ($\\text{H}_2\\text{N}-\\text{CH}_2-\\text{COO}^-$); migrates toward the anode",

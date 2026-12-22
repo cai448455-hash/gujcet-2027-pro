@@ -569,7 +569,7 @@ export const OUTSIDE_CHEMISTRY_EXT: Question[] = [
       "Oxygen can form multiple ($p\\pi\\text{--}d\\pi$) bonds with the metal, whereas fluorine forms only single bonds",
       "Oxygen has a higher electronegativity than fluorine",
       "Fluorine atoms are much larger than oxygen atoms and cause steric hindrance",
-      "$\text{Mn}_2\\text{O}_7$ is an ionic lattice whereas $\\text{MnF}_4$ is a molecular gas",
+      "$\\text{Mn}_2\\text{O}_7$ is an ionic lattice whereas $\\text{MnF}_4$ is a molecular gas",
     ],
     correctIndex: 0,
     explanation:
@@ -1244,7 +1244,7 @@ export const OUTSIDE_CHEMISTRY_EXT: Question[] = [
     ],
     correctIndex: 0,
     explanation:
-      "At $413\\text{ K}$ with excess ethanol, intermolecular nucleophilic substitution ($\text{S}_\\text{N}2$) dominates to give ethoxyethane ($\\text{C}_2\\text{H}_5\\text{OC}_2\\text{H}_5$). At higher temperature ($443\\text{ K}$), intramolecular $\\beta$-elimination dominates to give ethene ($\\text{CH}_2=\\text{CH}_2$).",
+      "At $413\\text{ K}$ with excess ethanol, intermolecular nucleophilic substitution ($\\text{S}_\\text{N}2$) dominates to give ethoxyethane ($\\text{C}_2\\text{H}_5\\text{OC}_2\\text{H}_5$). At higher temperature ($443\\text{ K}$), intramolecular $\\beta$-elimination dominates to give ethene ($\\text{CH}_2=\\text{CH}_2$).",
     difficulty: "Tricky",
     topic: "Williamson Ether Synthesis",
     source: "Outside Bank Exclusive",

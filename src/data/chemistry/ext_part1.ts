@@ -581,7 +581,7 @@ export const CHEMISTRY_EXT_PART1: Question[] = [
     options: ["$+1.00\\text{ V}$", "$-0.76\\text{ V}$", "$+0.34\\text{ V}$", "$0.00\\text{ V}$"],
     correctIndex: 3,
     explanation:
-      "The Standard Hydrogen Electrode ($\text{Pt(s)} \\mid \\text{H}_2\\text{(g, 1 bar)} \\mid \\text{H}^+\\text{(aq, 1 M)}$) is used as the primary reference electrode and is assigned a standard potential of exactly $0.00\\text{ V}$.",
+      "The Standard Hydrogen Electrode ($\\text{Pt(s)} \\mid \\text{H}_2\\text{(g, 1 bar)} \\mid \\text{H}^+\\text{(aq, 1 M)}$) is used as the primary reference electrode and is assigned a standard potential of exactly $0.00\\text{ V}$.",
     difficulty: "Easy",
     topic: "Nernst Equation & Cell EMF",
     source: "GUJCET PYQ Pattern",
@@ -928,7 +928,7 @@ export const CHEMISTRY_EXT_PART1: Question[] = [
     subject: "chemistry",
     chapterId: "chem-2",
     question:
-      "For how long must a current of $5.0\\text{ A}$ be passed through aqueous $\\text{AgNO}_3$ to deposit $10.8\\text{ g}$ of silver at the cathode? ($\text{Ag} = 108\\text{ g mol}^{-1}$, $F = 96500\\text{ C mol}^{-1}$)",
+      "For how long must a current of $5.0\\text{ A}$ be passed through aqueous $\\text{AgNO}_3$ to deposit $10.8\\text{ g}$ of silver at the cathode? ($\\text{Ag} = 108\\text{ g mol}^{-1}$, $F = 96500\\text{ C mol}^{-1}$)",
     options: ["$1930\\text{ s}$", "$965\\text{ s}$", "$3860\\text{ s}$", "$4825\\text{ s}$"],
     correctIndex: 0,
     explanation:
@@ -1878,7 +1878,7 @@ export const CHEMISTRY_EXT_PART1: Question[] = [
     ],
     correctIndex: 0,
     explanation:
-      "Across the lanthanoid series ($Z = 58$ to $71$), electrons enter the $4f$ subshell with general outer configuration $[\text{Xe}]\\,4f^{1\\text{--}14}\\,5d^{0\\text{--}1}\\,6s^2$.",
+      "Across the lanthanoid series ($Z = 58$ to $71$), electrons enter the $4f$ subshell with general outer configuration $[\\text{Xe}]\\,4f^{1\\text{--}14}\\,5d^{0\\text{--}1}\\,6s^2$.",
     difficulty: "Easy",
     topic: "Lanthanoid Contraction",
     source: "GUJCET PYQ Pattern",
@@ -1904,7 +1904,7 @@ export const CHEMISTRY_EXT_PART1: Question[] = [
     options: ["$5$", "$3$", "$0$", "$1$"],
     correctIndex: 2,
     explanation:
-      "In $\\text{MnO}_4^-$, manganese is in the $+7$ oxidation state, corresponding to an $[\text{Ar}]3d^0 4s^0$ configuration with $0$ unpaired electrons.",
+      "In $\\text{MnO}_4^-$, manganese is in the $+7$ oxidation state, corresponding to an $[\\text{Ar}]3d^0 4s^0$ configuration with $0$ unpaired electrons.",
     difficulty: "Easy",
     topic: "KMnO4 & K2Cr2O7 Properties",
     source: "Self-Made GUJCET 2027",

@@ -455,7 +455,7 @@ export const DROP_20261222_MATH: Question[] = [
       "$\\frac{3}{8}$"
     ],
     "correctIndex": 3,
-    "explanation": "By Bayes' theorem with equal bag priors ($\\frac{1}{2}$) and equal bag totals ($8$), $P(\\text{Bag I}|\\text{Red}) = \\frac{0.375}{0.375 + 0.625} = $\\frac{3}{8}$$.",
+    "explanation": "By Bayes' theorem with equal bag priors ($\\frac{1}{2}$) and equal bag totals ($8$), $P(\\text{Bag I}|\\text{Red}) = \\frac{0.375}{0.375 + 0.625} = \\frac{3}{8}$.",
     "difficulty": "Moderate",
     "topic": "Bayes' Theorem",
     "source": "GUJCET PYQ Pattern"

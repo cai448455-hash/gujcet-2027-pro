@@ -68,7 +68,21 @@ export const MathText: React.FC<MathTextProps> = React.memo(({ text, className }
     return segments.map((seg, idx) => {
       if (seg.type === 'text') {
         const cleaned = seg.content.replace(/\\\$/g, '$');
-        return <React.Fragment key={idx}>{cleaned}</React.Fragment>;
+        if (!cleaned.includes('**')) {
+          return <React.Fragment key={idx}>{cleaned}</React.Fragment>;
+        }
+        const parts = cleaned.split(/(\*\*[^*]+\*\*)/g);
+        return (
+          <React.Fragment key={idx}>
+            {parts.map((part, pIdx) =>
+              part.startsWith('**') && part.endsWith('**') && part.length > 4 ? (
+                <strong key={pIdx}>{part.slice(2, -2)}</strong>
+              ) : (
+                <React.Fragment key={pIdx}>{part}</React.Fragment>
+              )
+            )}
+          </React.Fragment>
+        );
       }
       const displayMode = seg.type === 'block-math';
       try {
