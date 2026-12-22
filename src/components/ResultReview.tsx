@@ -6,6 +6,7 @@ import {
   Bookmark,
   CheckCircle2,
   Clock,
+  FileDown,
   Gauge,
   Layers,
   Lightbulb,
@@ -27,6 +28,7 @@ interface ResultReviewProps {
   onToggleBookmark: (questionId: string) => void;
   onRetryQuestions: (questions: Question[], title: string) => void;
   onReattemptTest: (attempt: TestAttempt) => void;
+  onDownloadPdf: () => void;
   onOpenNotebook: () => void;
   onBack: () => void;
 }
@@ -57,6 +59,7 @@ export const ResultReview: React.FC<ResultReviewProps> = ({
   onToggleBookmark,
   onRetryQuestions,
   onReattemptTest,
+  onDownloadPdf,
   onOpenNotebook,
   onBack,
 }) => {
@@ -258,6 +261,14 @@ export const ResultReview: React.FC<ResultReviewProps> = ({
           Back to Dashboard
         </button>
         <div className="btn-row">
+          <button
+            className="btn btn-secondary"
+            onClick={onDownloadPdf}
+            title="Download this test paper PDF with answer key & solutions"
+          >
+            <FileDown size={16} />
+            Download PDF
+          </button>
           <button
             className="btn btn-secondary"
             onClick={() => onReattemptTest(attempt)}

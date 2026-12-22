@@ -1,5 +1,5 @@
 import React from 'react';
-import { Atom, Calculator, Clock, FileCheck2, FlaskConical, Play, Trophy } from 'lucide-react';
+import { Atom, Calculator, Clock, FileCheck2, FileDown, FlaskConical, Play, Trophy } from 'lucide-react';
 import { ActiveTestConfig, Question } from '../types/exam';
 import {
   buildFullGroupAMock,
@@ -7,16 +7,29 @@ import {
   buildPaper2Mock,
   buildSubjectMock,
 } from '../utils/testBuilder';
+import { TestPdfPayload } from './TestPdfModal';
 
 interface MockSimulatorViewProps {
   allQuestions: Question[];
   onStartTest: (config: ActiveTestConfig) => void;
+  onExportTestPdf: (payload: TestPdfPayload) => void;
 }
 
 export const MockSimulatorView: React.FC<MockSimulatorViewProps> = ({
   allQuestions,
   onStartTest,
+  onExportTestPdf,
 }) => {
+  const exportConfigPdf = (cfg: ActiveTestConfig, prefix: string, subtitle: string) => {
+    onExportTestPdf({
+      title: cfg.title,
+      subtitle,
+      questions: cfg.questions,
+      negativeMarking: cfg.negativeMarking,
+      timeLimitMinutes: cfg.timeLimitSeconds > 0 ? Math.round(cfg.timeLimitSeconds / 60) : undefined,
+      filenamePrefix: prefix,
+    });
+  };
   const phyCount = allQuestions.filter((q) => q.subject === 'physics').length;
   const chemCount = allQuestions.filter((q) => q.subject === 'chemistry').length;
   const mathCount = allQuestions.filter((q) => q.subject === 'mathematics').length;
@@ -77,13 +90,29 @@ export const MockSimulatorView: React.FC<MockSimulatorViewProps> = ({
             <span>120 Marks</span>
             <span>+1 / -0.25</span>
           </div>
-          <button
-            className="btn btn-primary btn-full"
-            onClick={() => onStartTest(buildFullGroupAMock(allQuestions))}
-          >
-            <Play size={16} />
-            Start Full 120-Mark Mock
-          </button>
+          <div className="mock-actions-row">
+            <button
+              className="btn btn-primary"
+              onClick={() => onStartTest(buildFullGroupAMock(allQuestions))}
+            >
+              <Play size={16} />
+              Start Full 120-Mark Mock
+            </button>
+            <button
+              className="btn btn-secondary"
+              disabled={allQuestions.length === 0}
+              onClick={() =>
+                exportConfigPdf(
+                  buildFullGroupAMock(allQuestions),
+                  'GUJCET-Full-Mock-120Q',
+                  'Group A (40 Physics + 40 Chemistry + 40 Mathematics = 120 Marks)'
+                )
+              }
+            >
+              <FileDown size={15} />
+              PDF
+            </button>
+          </div>
         </article>
 
         <article className="card mock-card">
@@ -102,13 +131,29 @@ export const MockSimulatorView: React.FC<MockSimulatorViewProps> = ({
             <span>80 Marks</span>
             <span>+1 / -0.25</span>
           </div>
-          <button
-            className="btn btn-secondary btn-full"
-            onClick={() => onStartTest(buildPaper1Mock(allQuestions))}
-          >
-            <Play size={16} />
-            Start Paper 1 Mock
-          </button>
+          <div className="mock-actions-row">
+            <button
+              className="btn btn-secondary"
+              onClick={() => onStartTest(buildPaper1Mock(allQuestions))}
+            >
+              <Play size={16} />
+              Start Paper 1 Mock
+            </button>
+            <button
+              className="btn btn-secondary"
+              disabled={allQuestions.length === 0}
+              onClick={() =>
+                exportConfigPdf(
+                  buildPaper1Mock(allQuestions),
+                  'GUJCET-Paper1-PhyChem-80Q',
+                  'Paper 1 Combined Session (40 Physics + 40 Chemistry = 80 Marks)'
+                )
+              }
+            >
+              <FileDown size={15} />
+              PDF
+            </button>
+          </div>
         </article>
 
         <article className="card mock-card">
@@ -127,13 +172,29 @@ export const MockSimulatorView: React.FC<MockSimulatorViewProps> = ({
             <span>40 Marks</span>
             <span>+1 / -0.25</span>
           </div>
-          <button
-            className="btn btn-secondary btn-full"
-            onClick={() => onStartTest(buildPaper2Mock(allQuestions))}
-          >
-            <Play size={16} />
-            Start Paper 2 Mock
-          </button>
+          <div className="mock-actions-row">
+            <button
+              className="btn btn-secondary"
+              onClick={() => onStartTest(buildPaper2Mock(allQuestions))}
+            >
+              <Play size={16} />
+              Start Paper 2 Mock
+            </button>
+            <button
+              className="btn btn-secondary"
+              disabled={allQuestions.length === 0}
+              onClick={() =>
+                exportConfigPdf(
+                  buildPaper2Mock(allQuestions),
+                  'GUJCET-Paper2-Maths-40Q',
+                  'Paper 2 Mathematics Session (40 MCQs = 40 Marks)'
+                )
+              }
+            >
+              <FileDown size={15} />
+              PDF
+            </button>
+          </div>
         </article>
       </section>
 
@@ -151,12 +212,28 @@ export const MockSimulatorView: React.FC<MockSimulatorViewProps> = ({
           <p className="muted-text">
             40 MCQs drawn from {phyCount} Physics questions across Chapters 1–14.
           </p>
-          <button
-            className="btn btn-secondary btn-full"
-            onClick={() => onStartTest(buildSubjectMock('physics', allQuestions))}
-          >
-            <Play size={15} /> Launch Physics Mock
-          </button>
+          <div className="mock-actions-row">
+            <button
+              className="btn btn-secondary"
+              onClick={() => onStartTest(buildSubjectMock('physics', allQuestions))}
+            >
+              <Play size={15} /> Launch Physics Mock
+            </button>
+            <button
+              className="btn btn-secondary"
+              disabled={phyCount === 0}
+              onClick={() =>
+                exportConfigPdf(
+                  buildSubjectMock('physics', allQuestions),
+                  'GUJCET-Physics-Mock-40Q',
+                  'Full Syllabus Physics Mock (Chapters 1–14 · 40 Marks)'
+                )
+              }
+            >
+              <FileDown size={15} />
+              PDF
+            </button>
+          </div>
         </article>
 
         <article className="card mock-card">
@@ -168,12 +245,28 @@ export const MockSimulatorView: React.FC<MockSimulatorViewProps> = ({
           <p className="muted-text">
             40 MCQs drawn from {chemCount} Chemistry questions across Chapters 1–10.
           </p>
-          <button
-            className="btn btn-secondary btn-full"
-            onClick={() => onStartTest(buildSubjectMock('chemistry', allQuestions))}
-          >
-            <Play size={15} /> Launch Chemistry Mock
-          </button>
+          <div className="mock-actions-row">
+            <button
+              className="btn btn-secondary"
+              onClick={() => onStartTest(buildSubjectMock('chemistry', allQuestions))}
+            >
+              <Play size={15} /> Launch Chemistry Mock
+            </button>
+            <button
+              className="btn btn-secondary"
+              disabled={chemCount === 0}
+              onClick={() =>
+                exportConfigPdf(
+                  buildSubjectMock('chemistry', allQuestions),
+                  'GUJCET-Chemistry-Mock-40Q',
+                  'Full Syllabus Chemistry Mock (Chapters 1–10 · 40 Marks)'
+                )
+              }
+            >
+              <FileDown size={15} />
+              PDF
+            </button>
+          </div>
         </article>
 
         <article className="card mock-card">
@@ -185,12 +278,28 @@ export const MockSimulatorView: React.FC<MockSimulatorViewProps> = ({
           <p className="muted-text">
             40 MCQs drawn from {mathCount} Maths questions across Chapters 1–13.
           </p>
-          <button
-            className="btn btn-secondary btn-full"
-            onClick={() => onStartTest(buildSubjectMock('mathematics', allQuestions))}
-          >
-            <Play size={15} /> Launch Maths Mock
-          </button>
+          <div className="mock-actions-row">
+            <button
+              className="btn btn-secondary"
+              onClick={() => onStartTest(buildSubjectMock('mathematics', allQuestions))}
+            >
+              <Play size={15} /> Launch Maths Mock
+            </button>
+            <button
+              className="btn btn-secondary"
+              disabled={mathCount === 0}
+              onClick={() =>
+                exportConfigPdf(
+                  buildSubjectMock('mathematics', allQuestions),
+                  'GUJCET-Maths-Mock-40Q',
+                  'Full Syllabus Mathematics Mock (Chapters 1–13 · 40 Marks)'
+                )
+              }
+            >
+              <FileDown size={15} />
+              PDF
+            </button>
+          </div>
         </article>
       </section>
     </div>

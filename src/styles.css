@@ -666,6 +666,23 @@ textarea {
   gap: 10px;
 }
 
+.ch-actions.ch-actions-3 {
+  grid-template-columns: 1fr 1fr auto;
+  gap: 8px;
+}
+
+.mock-actions-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.mhc-actions.mhc-actions-3 {
+  grid-template-columns: 1fr 1fr auto;
+  gap: 6px;
+}
+
 /* Mock Simulator */
 .section-heading {
   display: flex;

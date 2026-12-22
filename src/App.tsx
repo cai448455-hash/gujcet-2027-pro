@@ -64,6 +64,7 @@ import { DashboardView } from './components/DashboardView';
 import { UpdateModal } from './components/UpdateModal';
 import { AuthView } from './components/AuthView';
 import { AccountModal } from './components/AccountModal';
+import { TestPdfModal, TestPdfPayload } from './components/TestPdfModal';
 
 // Lazy-load secondary views & CBT engine so startup stays fast & light on low-end phones
 const MockSimulatorView = lazy(() =>
@@ -138,6 +139,7 @@ const AuthenticatedApp: React.FC<AuthenticatedAppProps> = ({
   const [reviewAttempt, setReviewAttempt] = useState<TestAttempt | null>(null);
   const [updateModalOpen, setUpdateModalOpen] = useState(false);
   const [accountModalOpen, setAccountModalOpen] = useState(false);
+  const [testPdfPayload, setTestPdfPayload] = useState<TestPdfPayload | null>(null);
   const [availableUpdate, setAvailableUpdate] = useState<RemoteVersionInfo | null>(null);
   const [updateSourceUrl, setUpdateSourceUrl] = useState('');
   const activeTestRef = React.useRef(false);
@@ -327,6 +329,23 @@ const AuthenticatedApp: React.FC<AuthenticatedAppProps> = ({
     if (cfg.questions.length === 0) return;
     setReviewAttempt(null);
     startNewTest(cfg);
+  };
+
+  const handleOpenAttemptPdf = (attempt: TestAttempt) => {
+    const qs = attempt.questionIds
+      .map((id) => questionLookup.get(id))
+      .filter((q): q is Question => Boolean(q));
+    if (qs.length === 0) return;
+    setTestPdfPayload({
+      title: attempt.title,
+      subtitle: `Completed on ${new Date(attempt.completedAt).toLocaleString()}`,
+      questions: qs,
+      negativeMarking: attempt.negativeMarking,
+      timeLimitMinutes: attempt.timeLimitSeconds > 0 ? Math.round(attempt.timeLimitSeconds / 60) : undefined,
+      scoreSummary: `${attempt.score}/${attempt.maxScore}`,
+      filenamePrefix: attempt.title,
+      answers: attempt.answers,
+    });
   };
 
   const handleRemoveNotebookEntry = (questionId: string) => {
@@ -617,6 +636,7 @@ const AuthenticatedApp: React.FC<AuthenticatedAppProps> = ({
               onToggleBookmark={handleToggleBookmark}
               onRetryQuestions={handleRetryQuestions}
               onReattemptTest={handleReattemptAttempt}
+              onDownloadPdf={() => handleOpenAttemptPdf(reviewAttempt)}
               onOpenNotebook={() => {
                 setReviewAttempt(null);
                 setNavTab('notebook');
@@ -636,12 +656,15 @@ const AuthenticatedApp: React.FC<AuthenticatedAppProps> = ({
               onStartTest={startNewTest}
               onInspectAttempt={(att) => setReviewAttempt(att)}
               onReattemptAttempt={handleReattemptAttempt}
+              onExportTestPdf={(payload) => setTestPdfPayload(payload)}
+              onExportAttemptPdf={handleOpenAttemptPdf}
               onNavigate={(tab) => setNavTab(tab)}
             />
           ) : navTab === 'mocks' ? (
             <MockSimulatorView
               allQuestions={allQuestions}
               onStartTest={startNewTest}
+              onExportTestPdf={(payload) => setTestPdfPayload(payload)}
             />
           ) : navTab === 'custom' ? (
             <CustomBuilderView
@@ -671,6 +694,7 @@ const AuthenticatedApp: React.FC<AuthenticatedAppProps> = ({
               weakTopics={weakTopics}
               onInspectAttempt={(att) => setReviewAttempt(att)}
               onReattemptAttempt={handleReattemptAttempt}
+              onExportAttemptPdf={handleOpenAttemptPdf}
               onStartTest={startNewTest}
               onRemoveWeakTopic={handleRemoveWeakTopic}
               onRestoreWeakTopic={handleRestoreWeakTopic}
@@ -783,6 +807,12 @@ const AuthenticatedApp: React.FC<AuthenticatedAppProps> = ({
         onSyncComplete={() => {
           reloadAccountDataAfterImport();
         }}
+      />
+
+      <TestPdfModal
+        payload={testPdfPayload}
+        studentName={account.name}
+        onClose={() => setTestPdfPayload(null)}
       />
     </div>
   );

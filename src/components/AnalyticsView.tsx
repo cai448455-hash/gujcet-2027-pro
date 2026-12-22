@@ -5,6 +5,7 @@ import {
   Clock,
   Download,
   Eye,
+  FileDown,
   Flame,
   HardDrive,
   Layers,
@@ -45,6 +46,7 @@ interface AnalyticsViewProps {
   weakTopics: WeakTopicEntry[];
   onInspectAttempt: (attempt: TestAttempt) => void;
   onReattemptAttempt: (attempt: TestAttempt) => void;
+  onExportAttemptPdf: (attempt: TestAttempt) => void;
   onStartTest: (config: ActiveTestConfig) => void;
   onRemoveWeakTopic: (key: string) => void;
   onRestoreWeakTopic: (entry: WeakTopicEntry) => void;
@@ -60,6 +62,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
   weakTopics,
   onInspectAttempt,
   onReattemptAttempt,
+  onExportAttemptPdf,
   onStartTest,
   onRemoveWeakTopic,
   onRestoreWeakTopic,
@@ -419,6 +422,14 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                             <RotateCcw size={14} />
                             Re-attempt
                           </button>
+                          <button
+                            className="btn btn-secondary btn-sm"
+                            onClick={() => onExportAttemptPdf(att)}
+                            title="Download test paper PDF with answer key"
+                          >
+                            <FileDown size={14} />
+                            PDF
+                          </button>
                         </div>
                       </td>
                     </tr>
@@ -446,7 +457,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                       <b className="bad-text">-{att.wrongCount}</b> · {att.skippedCount} skip
                     </span>
                   </div>
-                  <div className="mhc-actions">
+                  <div className="mhc-actions mhc-actions-3">
                     <button
                       className="btn btn-secondary btn-sm"
                       onClick={() => onInspectAttempt(att)}
@@ -460,6 +471,14 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                     >
                       <RotateCcw size={14} />
                       Re-attempt
+                    </button>
+                    <button
+                      className="btn btn-secondary btn-sm"
+                      onClick={() => onExportAttemptPdf(att)}
+                      aria-label="Download PDF"
+                    >
+                      <FileDown size={14} />
+                      PDF
                     </button>
                   </div>
                 </div>

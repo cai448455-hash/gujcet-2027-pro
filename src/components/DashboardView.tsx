@@ -5,6 +5,7 @@ import {
   Calculator,
   Clock,
   Eye,
+  FileDown,
   FlaskConical,
   History,
   Play,
@@ -28,6 +29,7 @@ import {
   QuestionPerformanceMap,
 } from '../utils/storage';
 import { buildChapterTest, buildFullGroupAMock } from '../utils/testBuilder';
+import { TestPdfPayload } from './TestPdfModal';
 
 interface DashboardViewProps {
   allQuestions: Question[];
@@ -41,6 +43,8 @@ interface DashboardViewProps {
   onStartTest: (config: ActiveTestConfig) => void;
   onInspectAttempt: (attempt: TestAttempt) => void;
   onReattemptAttempt: (attempt: TestAttempt) => void;
+  onExportTestPdf: (payload: TestPdfPayload) => void;
+  onExportAttemptPdf: (attempt: TestAttempt) => void;
   onNavigate: (tab: 'mocks' | 'custom' | 'notebook' | 'analytics' | 'bank') => void;
 }
 
@@ -56,6 +60,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   onStartTest,
   onInspectAttempt,
   onReattemptAttempt,
+  onExportTestPdf,
+  onExportAttemptPdf,
   onNavigate,
 }) => {
   const [selectedSubject, setSelectedSubject] = useState<SubjectId | 'all'>('physics');
@@ -321,7 +327,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 </div>
               </div>
 
-              <div className="ch-actions">
+              <div className="ch-actions ch-actions-3">
                 <button
                   className="btn btn-secondary btn-sm"
                   disabled={stats.totalQuestions === 0}
@@ -355,6 +361,26 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 >
                   <Clock size={14} />
                   Timed Exam
+                </button>
+                <button
+                  className="btn btn-secondary btn-sm"
+                  disabled={stats.totalQuestions === 0}
+                  title={`Download ${ch.title} PDF with Answer Key`}
+                  aria-label={`Download ${ch.title} PDF`}
+                  onClick={() => {
+                    const chQs = allQuestions.filter((q) => q.chapterId === ch.id);
+                    onExportTestPdf({
+                      title: `${meta.name} · Chapter ${ch.number}: ${ch.title}`,
+                      subtitle: `GSEB Class 12 · GUJCET 2027 Chapterwise Question Paper`,
+                      questions: chQs,
+                      negativeMarking: true,
+                      timeLimitMinutes: Math.max(15, Math.round(chQs.length * 1.5)),
+                      filenamePrefix: `GUJCET-${meta.shortName}-Ch${ch.number}`,
+                    });
+                  }}
+                >
+                  <FileDown size={14} />
+                  PDF
                 </button>
               </div>
             </article>
@@ -431,6 +457,14 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                           <RotateCcw size={14} />
                           Re-attempt
                         </button>
+                        <button
+                          className="btn btn-secondary btn-sm"
+                          onClick={() => onExportAttemptPdf(att)}
+                          title="Download test paper PDF with answer key"
+                        >
+                          <FileDown size={14} />
+                          PDF
+                        </button>
                       </div>
                     </td>
                   </tr>
@@ -455,7 +489,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     <b className="bad-text">-{att.wrongCount}</b> · {att.skippedCount} skip
                   </span>
                 </div>
-                <div className="mhc-actions">
+                <div className="mhc-actions mhc-actions-3">
                   <button
                     className="btn btn-secondary btn-sm"
                     onClick={() => onInspectAttempt(att)}
@@ -469,6 +503,14 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   >
                     <RotateCcw size={14} />
                     Re-attempt
+                  </button>
+                  <button
+                    className="btn btn-secondary btn-sm"
+                    onClick={() => onExportAttemptPdf(att)}
+                    aria-label="Download PDF"
+                  >
+                    <FileDown size={14} />
+                    PDF
                   </button>
                 </div>
               </div>
