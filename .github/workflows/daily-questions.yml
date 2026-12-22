@@ -18,7 +18,7 @@ concurrency:
 jobs:
   generate-daily-questions:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 10
     outputs:
       notes: ${{ steps.meta.outputs.notes }}
       added: ${{ steps.meta.outputs.added }}
@@ -39,7 +39,11 @@ jobs:
       - name: Generate curated high-yield P+C+M GUJCET questions (zero repeats)
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: node scripts/daily-question-generator.mjs
+        run: |
+          if ! timeout 240 node scripts/daily-question-generator.mjs; then
+            echo "WARNING: Primary generator hit timeout or error; running guaranteed fallback engine..."
+            node scripts/daily-question-generator.mjs --fallback-only
+          fi
 
       - name: Verify TypeScript & Production Build
         run: npm run build

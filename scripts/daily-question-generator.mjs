@@ -244,7 +244,7 @@ function parseGeminiJsonSafe(rawText) {
 async function discoverAvailableModels(apiKey) {
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`;
   try {
-    const res = await fetch(endpoint, { method: 'GET' });
+    const res = await fetch(endpoint, { method: 'GET', signal: AbortSignal.timeout(10000) });
     if (!res.ok) {
       const snippet = (await res.text()).slice(0, 220);
       return {
@@ -269,79 +269,80 @@ async function discoverAvailableModels(apiKey) {
           !name.includes('imagen') &&
           !name.includes('veo') &&
           !name.includes('tts') &&
-          !name.includes('robotics')
+          !name.includes('robotics') &&
+          !name.includes('image') &&
+          !name.includes('thinking') &&
+          !name.includes('audio')
       );
 
     if (supported.length === 0) {
       return {
-        models: [...DEFAULT_MODELS_PRIORITY],
+        models: DEFAULT_MODELS_PRIORITY.slice(0, 3),
         fatalAuth: false,
-        diagnostic: 'Model discovery returned 0 compatible Gemini models; using default list.',
+        diagnostic: 'Model discovery returned 0 compatible Gemini models; using default flash list.',
       };
     }
 
     const supportedSet = new Set(supported);
     const ordered = DEFAULT_MODELS_PRIORITY.filter((m) => supportedSet.has(m));
     const extras = supported
-      .filter((m) => !ordered.includes(m) && (m.includes('flash') || m.includes('pro')))
-      .slice(0, 4);
+      .filter((m) => !ordered.includes(m) && m.includes('flash') && !m.includes('exp'))
+      .slice(0, 2);
 
-    const finalModels = [...ordered, ...extras];
+    const finalModels = [...ordered, ...extras].slice(0, 3);
+    const selected = finalModels.length > 0 ? finalModels : supported.slice(0, 2);
     return {
-      models: finalModels.length > 0 ? finalModels : supported.slice(0, 4),
+      models: selected,
       fatalAuth: false,
-      diagnostic: `Discovered ${supported.length} live models; using: ${(finalModels.length > 0 ? finalModels : supported.slice(0, 4)).join(', ')}`,
+      diagnostic: `Discovered ${supported.length} live models; using: ${selected.join(', ')}`,
     };
   } catch (err) {
     return {
-      models: [...DEFAULT_MODELS_PRIORITY],
+      models: DEFAULT_MODELS_PRIORITY.slice(0, 3),
       fatalAuth: false,
-      diagnostic: `Model discovery network error: ${err instanceof Error ? err.message : String(err)}`,
+      diagnostic: `Model discovery network/timeout error: ${err instanceof Error ? err.message : String(err)}`,
     };
   }
 }
 
 async function callGeminiWithFallback(apiKey, prompt, modelsList = DEFAULT_MODELS_PRIORITY) {
   let lastErr = 'Unknown error';
-  for (const model of modelsList) {
+  for (const model of modelsList.slice(0, 3)) {
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
-    for (let attempt = 1; attempt <= 2; attempt++) {
-      try {
-        const res = await fetch(endpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ role: 'user', parts: [{ text: prompt }] }],
-            generationConfig: {
-              temperature: 0.8,
-              responseMimeType: 'application/json',
-            },
-          }),
-        });
+    try {
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: AbortSignal.timeout(25000),
+        body: JSON.stringify({
+          contents: [{ role: 'user', parts: [{ text: prompt }] }],
+          generationConfig: {
+            temperature: 0.8,
+            responseMimeType: 'application/json',
+          },
+        }),
+      });
 
-        if (res.ok) {
-          const data = await res.json();
-          const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text ?? '[]';
-          return { ok: true, model, parsed: parseGeminiJsonSafe(rawText) };
-        }
-
-        const errSnippet = (await res.text()).slice(0, 220);
-        lastErr = `${model} HTTP ${res.status}: ${errSnippet}`;
-        if (res.status === 429 || res.status >= 500) {
-          const waitMs = attempt === 1 ? 10000 : 20000;
-          console.warn(`[RATE/RETRY] ${lastErr} -> waiting ${waitMs / 1000}s`);
-          await sleep(waitMs);
-          continue;
-        }
-        if (res.status === 400 || res.status === 403) {
-          return { ok: false, fatalAuth: true, error: lastErr, parsed: [] };
-        }
-        // 404 or unsupported model -> try next discovered model immediately
-        break;
-      } catch (err) {
-        lastErr = err instanceof Error ? err.message : String(err);
-        await sleep(3000);
+      if (res.ok) {
+        const data = await res.json();
+        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text ?? '[]';
+        return { ok: true, model, parsed: parseGeminiJsonSafe(rawText) };
       }
+
+      const errSnippet = (await res.text()).slice(0, 220);
+      lastErr = `${model} HTTP ${res.status}: ${errSnippet}`;
+      if (res.status === 400 || res.status === 403) {
+        return { ok: false, fatalAuth: true, error: lastErr, parsed: [] };
+      }
+      if (res.status === 429 || res.status >= 500) {
+        console.warn(`[RATE/SKIP] ${lastErr} -> trying next model`);
+        await sleep(2000);
+        continue;
+      }
+      // 404 or unsupported model -> try next discovered model immediately
+    } catch (err) {
+      lastErr = `${model} ${err instanceof Error ? err.message : String(err)}`;
+      console.warn(`[TIMEOUT/ERR] ${lastErr} -> trying next model`);
     }
   }
   return { ok: false, fatalAuth: false, error: lastErr, parsed: [] };
@@ -542,12 +543,20 @@ async function run() {
       let callIndex = 0;
       let consecutiveFailures = 0;
       let abortedGemini = false;
+      const geminiStartMs = Date.now();
+      const GEMINI_BUDGET_MS = 180000; // Hard 3-minute budget so job never hangs or times out
 
       for (const group of plan) {
         if (abortedGemini) break;
         for (const ch of group.chapters) {
+          if (Date.now() - geminiStartMs > GEMINI_BUDGET_MS) {
+            apiDiagnostic = `Gemini 3-minute time budget reached (${aiAddedCount} AI Qs kept); topped up with Built-in Parametric PYQ Engine.`;
+            console.warn(`[FALLBACK] ${apiDiagnostic}`);
+            abortedGemini = true;
+            break;
+          }
           if (callIndex > 0) {
-            await sleep(4500);
+            await sleep(2500);
           }
           callIndex++;
 
@@ -581,7 +590,7 @@ async function run() {
 
           console.log(`[CHAPTER ${ch.id}] AI kept ${keptForChapter}/${group.perChapter} non-repeating Qs`);
 
-          if (batchRes.fatalAuth || consecutiveFailures >= 3) {
+          if (batchRes.fatalAuth || consecutiveFailures >= 2) {
             console.warn(
               `[FALLBACK] Switching remaining slots to Built-in GUJCET Parametric PYQ Engine (${apiDiagnostic}).`
             );
