@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Menu, ipcMain, net } = require('electron');
+const { app, BrowserWindow, Menu, ipcMain, net, dialog } = require('electron');
 const path = require('path');
 const fs = require('fs');
 
@@ -73,6 +73,25 @@ ipcMain.on('store:removeItem', (event, key) => {
 
 ipcMain.on('store:getPath', (event) => {
   event.returnValue = DATA_FILE;
+});
+
+ipcMain.handle('pdf:saveWithDialog', async (_event, filename, base64Data) => {
+  try {
+    const safeName = String(filename || 'GUJCET-Correction-Sheet.pdf').replace(/[\\/:*?"<>|]+/g, '_');
+    const result = await dialog.showSaveDialog(mainWindow || undefined, {
+      title: 'Save Correction Notebook PDF',
+      defaultPath: path.join(app.getPath('downloads'), safeName),
+      filters: [{ name: 'PDF Document', extensions: ['pdf'] }],
+    });
+    if (result.canceled || !result.filePath) {
+      return { ok: false, cancelled: true };
+    }
+    const buf = Buffer.from(String(base64Data || ''), 'base64');
+    fs.writeFileSync(result.filePath, buf);
+    return { ok: true, filePath: result.filePath };
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : String(err) };
+  }
 });
 
 function readJsonSafe(filePath) {

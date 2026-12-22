@@ -1,10 +1,19 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import katex from 'katex';
-import { Download, FileDown, Printer, X } from 'lucide-react';
+import {
+  Check,
+  CheckCircle2,
+  Download,
+  FileDown,
+  Loader2,
+  Printer,
+  X,
+} from 'lucide-react';
 import { CorrectionEntry, Question, SubjectId } from '../types/exam';
 import { CHAPTER_MAP, SUBJECT_META } from '../data/syllabus';
 import { MathText } from './MathText';
+import { renderBlocksToPdfBlob, savePdfCrossPlatform } from '../utils/pdfExporter';
 
 export interface NotebookEnrichedItem {
   entry: CorrectionEntry;
@@ -293,84 +302,37 @@ function buildStandaloneHtml(params: {
       font-size: 12.5px;
       line-height: 1.48;
     }
-    .print-bar {
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
+    .print-bar { display: flex; justify-content: flex-end; margin-bottom: 14px; }
     .print-btn {
-      background: #4338ca;
-      color: #fff;
-      border: none;
-      padding: 8px 16px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
+      background: #4338ca; color: #fff; border: none; padding: 8px 16px;
+      border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer;
     }
     .sheet-header {
-      border-bottom: 2px solid #1e293b;
-      padding-bottom: 10px;
-      margin-bottom: 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      gap: 12px;
-      flex-wrap: wrap;
+      border-bottom: 2px solid #1e293b; padding-bottom: 10px; margin-bottom: 14px;
+      display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap;
     }
     .sheet-header h1 { margin: 0 0 4px; font-size: 19px; color: #0f172a; }
     .sub-line { font-size: 11.5px; color: #475569; }
     .pill-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
-    .pill {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 999px;
-      border: 1px solid #cbd5e1;
-    }
+    .pill { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; border: 1px solid #cbd5e1; }
     .subject-section { margin-bottom: 16px; }
     .subject-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-left: 5px solid #4338ca;
-      background: #f1f5f9;
-      padding: 7px 11px;
-      margin: 14px 0 8px;
-      border-radius: 4px;
-      break-after: avoid;
-      page-break-after: avoid;
+      display: flex; justify-content: space-between; align-items: center;
+      border-left: 5px solid #4338ca; background: #f1f5f9; padding: 7px 11px;
+      margin: 14px 0 8px; border-radius: 4px; break-after: avoid; page-break-after: avoid;
     }
     .subj-name { font-size: 13.5px; font-weight: 800; letter-spacing: 0.04em; }
     .subj-count { font-size: 11.5px; font-weight: 700; color: #475569; }
     .chapter-bar {
-      font-size: 12px;
-      font-weight: 700;
-      color: #1e293b;
-      border-bottom: 1px solid #cbd5e1;
-      padding: 5px 2px 3px;
-      margin: 10px 0 7px;
-      break-after: avoid;
-      page-break-after: avoid;
+      font-size: 12px; font-weight: 700; color: #1e293b; border-bottom: 1px solid #cbd5e1;
+      padding: 5px 2px 3px; margin: 10px 0 7px; break-after: avoid; page-break-after: avoid;
     }
     .chapter-bar span { color: #64748b; font-weight: 600; }
     .q-card {
-      padding: 8px 10px;
-      margin-bottom: 8px;
-      border: 1px solid #e2e8f0;
-      border-radius: 7px;
-      break-inside: avoid;
-      page-break-inside: avoid;
+      padding: 8px 10px; margin-bottom: 8px; border: 1px solid #e2e8f0; border-radius: 7px;
+      break-inside: avoid; page-break-inside: avoid;
     }
-    .q-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 4px;
-    }
+    .q-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
     .q-num { font-size: 12.5px; color: #0f172a; }
     .q-meta { font-size: 10px; color: #64748b; }
     .q-stem { margin-bottom: 6px; font-size: 12.5px; }
@@ -378,57 +340,20 @@ function buildStandaloneHtml(params: {
     .opts-2col { grid-template-columns: 1fr 1fr; }
     .opt { display: flex; gap: 5px; font-size: 12px; align-items: baseline; }
     .note-line {
-      margin-top: 5px;
-      padding: 4px 7px;
-      background: #fffbeb;
-      border-left: 3px solid #f59e0b;
-      font-size: 11px;
-      color: #78350f;
+      margin-top: 5px; padding: 4px 7px; background: #fffbeb; border-left: 3px solid #f59e0b;
+      font-size: 11px; color: #78350f;
     }
-    .answer-key-section {
-      break-before: page;
-      page-break-before: always;
-      padding-top: 6px;
-    }
-    .ak-title {
-      margin: 0 0 10px;
-      font-size: 16px;
-      border-bottom: 2px solid #0f172a;
-      padding-bottom: 6px;
-    }
-    .ak-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
-      gap: 6px;
-      margin-bottom: 14px;
-    }
-    .ak-chip {
-      border: 1px solid #cbd5e1;
-      border-radius: 5px;
-      padding: 4px 7px;
-      font-size: 11.5px;
-      background: #f8fafc;
-      text-align: center;
-    }
+    .answer-key-section { break-before: page; page-break-before: always; padding-top: 6px; }
+    .ak-title { margin: 0 0 10px; font-size: 16px; border-bottom: 2px solid #0f172a; padding-bottom: 6px; }
+    .ak-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 6px; margin-bottom: 14px; }
+    .ak-chip { border: 1px solid #cbd5e1; border-radius: 5px; padding: 4px 7px; font-size: 11.5px; background: #f8fafc; text-align: center; }
     .ak-exp-list { display: flex; flex-direction: column; gap: 6px; }
-    .ak-exp-item {
-      border: 1px solid #e2e8f0;
-      border-radius: 6px;
-      padding: 6px 9px;
-      font-size: 11.5px;
-      break-inside: avoid;
-      page-break-inside: avoid;
-    }
-    @media print {
-      body { padding: 0; }
-      .print-bar { display: none; }
-    }
+    .ak-exp-item { border: 1px solid #e2e8f0; border-radius: 6px; padding: 6px 9px; font-size: 11.5px; break-inside: avoid; page-break-inside: avoid; }
+    @media print { body { padding: 0; } .print-bar { display: none; } }
   </style>
 </head>
 <body>
-  <div class="print-bar">
-    <button class="print-btn" onclick="window.print()">Print / Save as PDF</button>
-  </div>
+  <div class="print-bar"><button class="print-btn" onclick="window.print()">Print / Save as PDF</button></div>
   <header class="sheet-header">
     <div>
       <h1>${escapeHtml(title)}</h1>
@@ -437,14 +362,22 @@ function buildStandaloneHtml(params: {
       </div>
       <div class="pill-row">${subjectSummaryHtml}</div>
     </div>
-    <div class="sub-line" style="text-align:right">
-      <strong>GUJCET 2027 Pro</strong><br/>Correction Practice Sheet
-    </div>
+    <div class="sub-line" style="text-align:right"><strong>GUJCET 2027 Pro</strong><br/>Correction Practice Sheet</div>
   </header>
   ${bodySections}
   ${answerKeyHtml}
 </body>
 </html>`;
+}
+
+function buildSmartFilename(selectedSubjects: SubjectId[], ext: 'pdf' | 'html'): string {
+  const dateStr = new Date().toISOString().slice(0, 10);
+  const ordered = SUBJECT_ORDER.filter((s) => selectedSubjects.includes(s));
+  const tag =
+    ordered.length === 3
+      ? 'All-Subjects'
+      : ordered.map((s) => SUBJECT_META[s].shortName).join('-');
+  return `GUJCET-${tag || 'Correction'}-Doubts-${dateStr}.${ext}`;
 }
 
 export const CorrectionPdfModal: React.FC<CorrectionPdfModalProps> = ({
@@ -456,6 +389,11 @@ export const CorrectionPdfModal: React.FC<CorrectionPdfModalProps> = ({
   onClose,
 }) => {
   const [scope, setScope] = useState<'filtered' | 'all'>(isFiltered ? 'filtered' : 'all');
+  const [selectedSubjects, setSelectedSubjects] = useState<SubjectId[]>([
+    'physics',
+    'chemistry',
+    'mathematics',
+  ]);
   const [sheetTitle, setSheetTitle] = useState('GUJCET 2027 — Correction Notebook Practice Sheet');
   const [nameInput, setNameInput] = useState(studentName);
   const [groupChapterwise, setGroupChapterwise] = useState(true);
@@ -465,19 +403,40 @@ export const CorrectionPdfModal: React.FC<CorrectionPdfModalProps> = ({
   const [includeTags, setIncludeTags] = useState(true);
   const [twoColOptions, setTwoColOptions] = useState(true);
   const [printPending, setPrintPending] = useState(false);
+  const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
+  const [pdfStageMounted, setPdfStageMounted] = useState(false);
+  const [progressText, setProgressText] = useState('');
+  const [saveNotice, setSaveNotice] = useState<{ ok: boolean; text: string } | null>(null);
+  const stageRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (open) {
       setScope(isFiltered && filteredItems.length > 0 ? 'filtered' : 'all');
+      setSelectedSubjects(['physics', 'chemistry', 'mathematics']);
+      setSaveNotice(null);
+      setProgressText('');
       if (studentName) setNameInput(studentName);
     }
   }, [open, isFiltered, filteredItems.length, studentName]);
 
-  const targetItems = scope === 'filtered' ? filteredItems : allItems;
+  const baseItems = scope === 'filtered' ? filteredItems : allItems;
+
+  const availableSubjectCounts = useMemo(() => {
+    const map: Record<SubjectId, number> = { physics: 0, chemistry: 0, mathematics: 0 };
+    for (const item of baseItems) {
+      map[item.q.subject]++;
+    }
+    return map;
+  }, [baseItems]);
+
+  const subjectFilteredItems = useMemo(() => {
+    const set = new Set(selectedSubjects);
+    return baseItems.filter((item) => set.has(item.q.subject));
+  }, [baseItems, selectedSubjects]);
 
   const { subjects, flatOrdered } = useMemo(
-    () => buildGroupedData(targetItems, groupChapterwise),
-    [targetItems, groupChapterwise]
+    () => buildGroupedData(subjectFilteredItems, groupChapterwise),
+    [subjectFilteredItems, groupChapterwise]
   );
 
   const generatedDate = useMemo(
@@ -508,7 +467,6 @@ export const CorrectionPdfModal: React.FC<CorrectionPdfModalProps> = ({
       }
     }, 120);
 
-    // Fallback cleanup in case a browser/webview skips afterprint event
     const safety = window.setTimeout(cleanup, 60000);
     return () => {
       window.clearTimeout(t);
@@ -520,7 +478,61 @@ export const CorrectionPdfModal: React.FC<CorrectionPdfModalProps> = ({
 
   if (!open) return null;
 
+  const toggleSubject = (subj: SubjectId) => {
+    setSaveNotice(null);
+    setSelectedSubjects((prev) => {
+      if (prev.includes(subj)) {
+        return prev.filter((s) => s !== subj);
+      }
+      return [...prev, subj];
+    });
+  };
+
+  const handleSelectAllSubjects = () => {
+    setSaveNotice(null);
+    setSelectedSubjects(['physics', 'chemistry', 'mathematics']);
+  };
+
+  const handleDirectDownloadPdf = async () => {
+    if (flatOrdered.length === 0 || isGeneratingPdf) return;
+    setSaveNotice(null);
+    setIsGeneratingPdf(true);
+    setPdfStageMounted(true);
+    setProgressText('Preparing worksheet layout…');
+
+    try {
+      // Wait 2 animation frames so offscreen KaTeX math finishes painting before capture
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      await new Promise((resolve) => window.setTimeout(resolve, 120));
+
+      const stageEl = stageRef.current;
+      if (!stageEl) {
+        throw new Error('Could not prepare PDF export stage.');
+      }
+
+      const blob = await renderBlocksToPdfBlob(stageEl, (lbl) => setProgressText(lbl));
+      const filename = buildSmartFilename(selectedSubjects, 'pdf');
+      const res = await savePdfCrossPlatform(blob, filename);
+
+      if (res.cancelled) {
+        setSaveNotice({ ok: false, text: res.message });
+      } else {
+        setSaveNotice({ ok: res.ok, text: res.message });
+      }
+    } catch (err) {
+      setSaveNotice({
+        ok: false,
+        text: err instanceof Error ? err.message : 'PDF generation failed. Try Print / Save PDF.',
+      });
+    } finally {
+      setPdfStageMounted(false);
+      setIsGeneratingPdf(false);
+      setProgressText('');
+    }
+  };
+
   const handleDownloadHtml = () => {
+    if (flatOrdered.length === 0) return;
     const html = buildStandaloneHtml({
       title: sheetTitle.trim() || 'GUJCET 2027 — Correction Notebook Practice Sheet',
       studentName: nameInput.trim(),
@@ -537,9 +549,156 @@ export const CorrectionPdfModal: React.FC<CorrectionPdfModalProps> = ({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `GUJCET-Correction-Sheet-${new Date().toISOString().slice(0, 10)}.html`;
+    a.download = buildSmartFilename(selectedSubjects, 'html');
     a.click();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setSaveNotice({ ok: true, text: 'Offline HTML sheet downloaded!' });
+  };
+
+  const renderWorksheetMarkup = (forCanvasExport: boolean) => {
+    const bp = (extra?: Record<string, string>) =>
+      forCanvasExport ? { 'data-pdf-block': 'true', ...extra } : {};
+
+    return (
+      <>
+        <header className="pdf-sheet-header" {...bp({ 'data-pdf-gap': '3' })}>
+          <div>
+            <h1>{sheetTitle.trim() || 'GUJCET 2027 — Correction Notebook Practice Sheet'}</h1>
+            <div className="pdf-sub-line">
+              {nameInput.trim() && (
+                <>
+                  Student: <strong>{nameInput.trim()}</strong> ·{' '}
+                </>
+              )}
+              Generated: {generatedDate} · Total: <strong>{flatOrdered.length} Questions</strong>
+            </div>
+            <div className="pdf-pill-row">
+              {subjects.map((s) => (
+                <span
+                  key={s.subject}
+                  className="pdf-head-pill"
+                  style={{ borderColor: s.accentColor, color: s.accentColor }}
+                >
+                  {s.name}: {s.totalCount} Qs
+                </span>
+              ))}
+            </div>
+          </div>
+          <div className="pdf-sub-line" style={{ textAlign: 'right' }}>
+            <strong>GUJCET 2027 Pro</strong>
+            <br />
+            Correction Practice Sheet
+          </div>
+        </header>
+
+        {subjects.map((s) => (
+          <section key={s.subject} className="pdf-subject-section">
+            <div
+              className="pdf-subject-bar"
+              style={{ borderLeftColor: s.accentColor }}
+              {...bp({ 'data-pdf-keep-with-next': 'true', 'data-pdf-gap': '1.6' })}
+            >
+              <span className="pdf-subj-name" style={{ color: s.accentColor }}>
+                {s.name.toUpperCase()}
+              </span>
+              <span className="pdf-subj-count">
+                {s.totalCount} Question{s.totalCount === 1 ? '' : 's'}
+              </span>
+            </div>
+
+            {s.chapters.map((ch) => (
+              <React.Fragment key={ch.chapterId}>
+                {ch.chapterTitle && (
+                  <div
+                    className="pdf-chapter-bar"
+                    {...bp({ 'data-pdf-keep-with-next': 'true', 'data-pdf-gap': '1.5' })}
+                  >
+                    {ch.chapterTitle} <span>({ch.items.length})</span>
+                  </div>
+                )}
+                {ch.items.map(({ entry, q, serial }) => {
+                  const tags: string[] = [];
+                  if (includeTags) {
+                    tags.push(q.difficulty);
+                    if (q.topic) tags.push(q.topic);
+                    tags.push(q.id);
+                  }
+                  if (includeNotes && entry.wrongCount > 0) {
+                    tags.push(`Missed ${entry.wrongCount}×`);
+                  }
+                  return (
+                    <div key={q.id} className="pdf-q-card" {...bp({ 'data-pdf-gap': '2' })}>
+                      <div className="pdf-q-head">
+                        <strong>Q{serial}.</strong>
+                        {tags.length > 0 && <span className="pdf-q-meta">{tags.join(' · ')}</span>}
+                      </div>
+                      <div className="pdf-q-stem">
+                        <MathText text={q.question} />
+                      </div>
+                      <div className={`pdf-opts ${twoColOptions ? 'pdf-opts-2col' : ''}`}>
+                        {q.options.map((opt, idx) => (
+                          <div key={idx} className="pdf-opt">
+                            <strong>({OPTION_LABELS[idx]})</strong>{' '}
+                            <span>
+                              <MathText text={opt} />
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                      {includeNotes && entry.note?.trim() && (
+                        <div className="pdf-note-line">
+                          <strong>My Note:</strong> {entry.note.trim()}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </React.Fragment>
+            ))}
+          </section>
+        ))}
+
+        {includeAnswerKey && (
+          <section className="pdf-answer-key-section">
+            <div
+              {...bp({
+                'data-pdf-break-before': 'true',
+                'data-pdf-keep-with-next': 'true',
+                'data-pdf-gap': '2.5',
+              })}
+            >
+              <h2 className="pdf-ak-title">
+                Answer Key {includeExplanations ? '& Brief Solutions' : ''}
+              </h2>
+              <div className="pdf-ak-grid">
+                {flatOrdered.map(({ q, serial }) => (
+                  <div key={q.id} className="pdf-ak-chip">
+                    <strong>Q{serial}:</strong> {OPTION_LABELS[q.correctIndex]}
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {includeExplanations && (
+              <div className="pdf-ak-exp-list">
+                {flatOrdered.map(({ q, serial }) => {
+                  const ch = CHAPTER_MAP[q.chapterId];
+                  const label = `${SUBJECT_META[q.subject].shortName}${ch ? ` Ch ${ch.number}` : ''}`;
+                  return (
+                    <div key={q.id} className="pdf-ak-exp-item" {...bp({ 'data-pdf-gap': '1.6' })}>
+                      <strong>
+                        Q{serial} ({label}) — Option {OPTION_LABELS[q.correctIndex]}:
+                      </strong>{' '}
+                      <MathText text={q.explanation} />
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+        )}
+      </>
+    );
   };
 
   return (
@@ -557,26 +716,72 @@ export const CorrectionPdfModal: React.FC<CorrectionPdfModalProps> = ({
           </div>
 
           <p className="modal-desc">
-            Creates a clean A4 worksheet grouped <strong>Subjectwise → Chapterwise</strong> with rendered math and an optional <strong>Answer Key</strong> at the end. Choose <strong>Save as PDF</strong> inside the print dialog.
+            Select which subjects to include. <strong>Download PDF</strong> saves directly to your phone’s <strong>Downloads</strong> folder on Android and asks <strong>where to save</strong> on PC.
           </p>
 
-          {/* Preview Breakdown */}
+          {/* Subject Doubt Multi-Select Picker */}
+          <div className="pdf-subject-picker">
+            <div className="pdf-preview-head">
+              <strong>Select Subject Doubts for PDF</strong>
+              {selectedSubjects.length < 3 && (
+                <button className="btn-link-inline" onClick={handleSelectAllSubjects}>
+                  Select All
+                </button>
+              )}
+            </div>
+            <div className="pdf-subject-chips">
+              {SUBJECT_ORDER.map((subj) => {
+                const meta = SUBJECT_META[subj];
+                const cnt = availableSubjectCounts[subj];
+                const active = selectedSubjects.includes(subj);
+                return (
+                  <button
+                    key={subj}
+                    type="button"
+                    className={`pdf-subj-toggle ${active ? 'active' : ''}`}
+                    style={
+                      active
+                        ? { borderColor: meta.accentColor, backgroundColor: meta.softBg, color: meta.accentColor }
+                        : undefined
+                    }
+                    onClick={() => toggleSubject(subj)}
+                  >
+                    <span className="pdf-check-dot">
+                      {active && <Check size={12} strokeWidth={3} />}
+                    </span>
+                    <span>{meta.name}</span>
+                    <strong>({cnt})</strong>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Live Sheet Outline */}
           <div className="pdf-preview-box">
             <div className="pdf-preview-head">
               <strong>Sheet Outline ({flatOrdered.length} Questions)</strong>
-              <span className="muted-text">{subjects.length} Subject{subjects.length === 1 ? '' : 's'}</span>
+              <span className="muted-text">
+                {subjects.length} Subject{subjects.length === 1 ? '' : 's'}
+              </span>
             </div>
-            <div className="pdf-preview-subjects">
-              {subjects.map((s) => (
-                <div key={s.subject} className="pdf-subj-pill" style={{ borderColor: s.accentColor }}>
-                  <strong style={{ color: s.accentColor }}>{s.name}</strong>
-                  <span>
-                    {s.totalCount} Qs
-                    {groupChapterwise ? ` · ${s.chapters.length} ch` : ''}
-                  </span>
-                </div>
-              ))}
-            </div>
+            {subjects.length === 0 ? (
+              <span className="muted-text" style={{ fontSize: '12px' }}>
+                Select at least one subject above with saved mistakes to build your PDF.
+              </span>
+            ) : (
+              <div className="pdf-preview-subjects">
+                {subjects.map((s) => (
+                  <div key={s.subject} className="pdf-subj-pill" style={{ borderColor: s.accentColor }}>
+                    <strong style={{ color: s.accentColor }}>{s.name}</strong>
+                    <span>
+                      {s.totalCount} Qs
+                      {groupChapterwise ? ` · ${s.chapters.length} ch` : ''}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* Scope Selector */}
@@ -673,154 +878,68 @@ export const CorrectionPdfModal: React.FC<CorrectionPdfModalProps> = ({
             </label>
           </div>
 
+          {saveNotice && (
+            <div className={`pdf-save-notice ${saveNotice.ok ? 'ok' : 'warn'}`}>
+              {saveNotice.ok && <CheckCircle2 size={15} />}
+              <span>{saveNotice.text}</span>
+            </div>
+          )}
+
           <div className="modal-actions pdf-modal-actions">
             <button
-              className="btn btn-secondary"
-              disabled={flatOrdered.length === 0}
-              onClick={handleDownloadHtml}
-              title="Best backup for phones/offline viewing — open in Chrome & Save as PDF"
-            >
-              <Download size={15} />
-              Download Sheet (.html)
-            </button>
-            <button
               className="btn btn-primary"
-              disabled={flatOrdered.length === 0}
-              onClick={() => setPrintPending(true)}
+              disabled={flatOrdered.length === 0 || isGeneratingPdf}
+              onClick={handleDirectDownloadPdf}
             >
-              <Printer size={15} />
-              Save / Print PDF ({flatOrdered.length})
+              {isGeneratingPdf ? (
+                <>
+                  <Loader2 size={15} className="spin-icon" />
+                  <span>{progressText || 'Generating PDF…'}</span>
+                </>
+              ) : (
+                <>
+                  <FileDown size={15} />
+                  <span>Download PDF ({flatOrdered.length})</span>
+                </>
+              )}
             </button>
+            <div className="pdf-secondary-btns">
+              <button
+                className="btn btn-secondary btn-sm"
+                disabled={flatOrdered.length === 0 || isGeneratingPdf}
+                onClick={() => setPrintPending(true)}
+                title="Open system print dialog to save vector PDF"
+              >
+                <Printer size={14} />
+                Print Dialog
+              </button>
+              <button
+                className="btn btn-secondary btn-sm"
+                disabled={flatOrdered.length === 0 || isGeneratingPdf}
+                onClick={handleDownloadHtml}
+                title="Lightweight offline HTML copy with MathML"
+              >
+                <Download size={14} />
+                .html Copy
+              </button>
+            </div>
           </div>
         </div>
       </div>
 
-      {/* Print Portal mounted directly on document.body for crisp vector PDF via @media print */}
+      {/* Offscreen A4 stage used exclusively while generating a direct .pdf blob */}
+      {pdfStageMounted &&
+        createPortal(
+          <div id="gujcet-pdf-export-stage" ref={stageRef} aria-hidden="true">
+            {renderWorksheetMarkup(true)}
+          </div>,
+          document.body
+        )}
+
+      {/* Print Portal used exclusively for system Print / Save as PDF dialog */}
       {printPending &&
         createPortal(
-          <div id="gujcet-pdf-print-root">
-            <header className="pdf-sheet-header">
-              <div>
-                <h1>{sheetTitle.trim() || 'GUJCET 2027 — Correction Notebook Practice Sheet'}</h1>
-                <div className="pdf-sub-line">
-                  {nameInput.trim() && (
-                    <>
-                      Student: <strong>{nameInput.trim()}</strong> ·{' '}
-                    </>
-                  )}
-                  Generated: {generatedDate} · Total: <strong>{flatOrdered.length} Questions</strong>
-                </div>
-                <div className="pdf-pill-row">
-                  {subjects.map((s) => (
-                    <span
-                      key={s.subject}
-                      className="pdf-head-pill"
-                      style={{ borderColor: s.accentColor, color: s.accentColor }}
-                    >
-                      {s.name}: {s.totalCount} Qs
-                    </span>
-                  ))}
-                </div>
-              </div>
-              <div className="pdf-sub-line" style={{ textAlign: 'right' }}>
-                <strong>GUJCET 2027 Pro</strong>
-                <br />
-                Correction Practice Sheet
-              </div>
-            </header>
-
-            {subjects.map((s) => (
-              <section key={s.subject} className="pdf-subject-section">
-                <div className="pdf-subject-bar" style={{ borderLeftColor: s.accentColor }}>
-                  <span className="pdf-subj-name" style={{ color: s.accentColor }}>
-                    {s.name.toUpperCase()}
-                  </span>
-                  <span className="pdf-subj-count">
-                    {s.totalCount} Question{s.totalCount === 1 ? '' : 's'}
-                  </span>
-                </div>
-
-                {s.chapters.map((ch) => (
-                  <React.Fragment key={ch.chapterId}>
-                    {ch.chapterTitle && (
-                      <div className="pdf-chapter-bar">
-                        {ch.chapterTitle}{' '}
-                        <span>({ch.items.length})</span>
-                      </div>
-                    )}
-                    {ch.items.map(({ entry, q, serial }) => {
-                      const tags: string[] = [];
-                      if (includeTags) {
-                        tags.push(q.difficulty);
-                        if (q.topic) tags.push(q.topic);
-                        tags.push(q.id);
-                      }
-                      if (includeNotes && entry.wrongCount > 0) {
-                        tags.push(`Missed ${entry.wrongCount}×`);
-                      }
-                      return (
-                        <div key={q.id} className="pdf-q-card">
-                          <div className="pdf-q-head">
-                            <strong>Q{serial}.</strong>
-                            {tags.length > 0 && <span className="pdf-q-meta">{tags.join(' · ')}</span>}
-                          </div>
-                          <div className="pdf-q-stem">
-                            <MathText text={q.question} />
-                          </div>
-                          <div className={`pdf-opts ${twoColOptions ? 'pdf-opts-2col' : ''}`}>
-                            {q.options.map((opt, idx) => (
-                              <div key={idx} className="pdf-opt">
-                                <strong>({OPTION_LABELS[idx]})</strong>{' '}
-                                <span>
-                                  <MathText text={opt} />
-                                </span>
-                              </div>
-                            ))}
-                          </div>
-                          {includeNotes && entry.note?.trim() && (
-                            <div className="pdf-note-line">
-                              <strong>My Note:</strong> {entry.note.trim()}
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </React.Fragment>
-                ))}
-              </section>
-            ))}
-
-            {includeAnswerKey && (
-              <section className="pdf-answer-key-section">
-                <h2 className="pdf-ak-title">
-                  Answer Key {includeExplanations ? '& Brief Solutions' : ''}
-                </h2>
-                <div className="pdf-ak-grid">
-                  {flatOrdered.map(({ q, serial }) => (
-                    <div key={q.id} className="pdf-ak-chip">
-                      <strong>Q{serial}:</strong> {OPTION_LABELS[q.correctIndex]}
-                    </div>
-                  ))}
-                </div>
-                {includeExplanations && (
-                  <div className="pdf-ak-exp-list">
-                    {flatOrdered.map(({ q, serial }) => {
-                      const ch = CHAPTER_MAP[q.chapterId];
-                      const label = `${SUBJECT_META[q.subject].shortName}${ch ? ` Ch ${ch.number}` : ''}`;
-                      return (
-                        <div key={q.id} className="pdf-ak-exp-item">
-                          <strong>
-                            Q{serial} ({label}) — Option {OPTION_LABELS[q.correctIndex]}:
-                          </strong>{' '}
-                          <MathText text={q.explanation} />
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-              </section>
-            )}
-          </div>,
+          <div id="gujcet-pdf-print-root">{renderWorksheetMarkup(false)}</div>,
           document.body
         )}
     </>

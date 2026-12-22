@@ -13,3 +13,8 @@ contextBridge.exposeInMainWorld('electronUpdater', {
   installOtaUpdate: (baseUrl) => ipcRenderer.invoke('updater:installOta', baseUrl),
   getOtaStatus: () => ipcRenderer.sendSync('updater:getStatus'),
 });
+
+contextBridge.exposeInMainWorld('electronPdf', {
+  savePdfWithDialog: (filename, base64Data) =>
+    ipcRenderer.invoke('pdf:saveWithDialog', filename, base64Data),
+});
