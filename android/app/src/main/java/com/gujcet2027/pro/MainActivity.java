@@ -45,6 +45,7 @@ public class MainActivity extends BridgeActivity {
                     values.put(MediaStore.Downloads.DISPLAY_NAME, safeName);
                     values.put(MediaStore.Downloads.MIME_TYPE, "application/pdf");
                     values.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+                    values.put(MediaStore.Downloads.IS_PENDING, 1);
                     ContentResolver resolver = getContentResolver();
                     Uri uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
                     if (uri == null) {
@@ -52,11 +53,15 @@ public class MainActivity extends BridgeActivity {
                     }
                     try (OutputStream out = resolver.openOutputStream(uri)) {
                         if (out == null) {
+                            resolver.delete(uri, null, null);
                             return "{\"ok\":false,\"error\":\"Unable to open Downloads output stream\"}";
                         }
                         out.write(bytes);
                         out.flush();
                     }
+                    ContentValues ready = new ContentValues();
+                    ready.put(MediaStore.Downloads.IS_PENDING, 0);
+                    resolver.update(uri, ready, null, null);
                     return "{\"ok\":true,\"path\":\"Downloads/" + safeName.replace("\"", "") + "\"}";
                 } else {
                     File downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);

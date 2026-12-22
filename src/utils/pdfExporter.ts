@@ -6,6 +6,10 @@
 
 declare global {
   interface Window {
+    Capacitor?: {
+      isNativePlatform?: () => boolean;
+      getPlatform?: () => string;
+    };
     GujcetPdfBridge?: {
       saveToDownloads: (filename: string, base64Pdf: string) => string;
     };
@@ -212,6 +216,39 @@ export async function savePdfCrossPlatform(blob: Blob, filename: string): Promis
     }
   }
 
+  // 1b) Older installed Android APK (before GujcetPdfBridge was added):
+  //     Never show a fake "Downloading" message — try Android Share Sheet or prompt in-place APK update.
+  const isCapacitorAndroid =
+    Boolean(window.Capacitor?.isNativePlatform?.()) &&
+    window.Capacitor?.getPlatform?.() === 'android';
+
+  if (isCapacitorAndroid) {
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      try {
+        const pdfFile = new File([blob], safeName, { type: 'application/pdf' });
+        if (!navigator.canShare || navigator.canShare({ files: [pdfFile] })) {
+          await navigator.share({
+            files: [pdfFile],
+            title: safeName,
+          });
+          return {
+            ok: true,
+            message: `Opened Share menu for ${safeName}. Choose "Save to device / Files" to keep it!`,
+          };
+        }
+      } catch (err) {
+        if (err instanceof DOMException && err.name === 'AbortError') {
+          return { ok: false, cancelled: true, message: 'Share cancelled.' };
+        }
+      }
+    }
+    return {
+      ok: false,
+      message:
+        'Your installed APK is older and cannot write directly to Downloads yet. Install the latest APK update (in-place, progress stays 100% safe!) from GitHub Releases (latest), or open the web link in Chrome to download directly.',
+    };
+  }
+
   // 2) Native Electron PC (.exe) -> Windows Save As dialog asking where to save
   if (window.electronPdf?.savePdfWithDialog) {
     try {
@@ -261,15 +298,17 @@ export async function savePdfCrossPlatform(blob: Blob, filename: string): Promis
   const a = document.createElement('a');
   a.href = url;
   a.download = safeName;
+  a.rel = 'noopener';
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
-  window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+  // Keep blob URL alive for 30s so slower Android download managers never abort mid-read
+  window.setTimeout(() => URL.revokeObjectURL(url), 30000);
 
   return {
     ok: true,
     message: isLikelyMobileDevice()
-      ? `Downloading ${safeName} directly to your Downloads folder!`
+      ? `PDF download triggered: ${safeName} (check your browser Downloads bar / Files → Downloads).`
       : `PDF download started: ${safeName}`,
   };
 }
