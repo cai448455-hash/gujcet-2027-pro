@@ -653,6 +653,7 @@ const AuthenticatedApp: React.FC<AuthenticatedAppProps> = ({
             />
           ) : navTab === 'notebook' ? (
             <CorrectionNotebookView
+              studentName={account.name}
               entries={notebookEntries}
               questionLookup={questionLookup}
               onRemoveEntry={handleRemoveNotebookEntry}

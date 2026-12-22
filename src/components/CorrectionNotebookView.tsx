@@ -5,6 +5,7 @@ import {
   Clock,
   Eye,
   EyeOff,
+  FileDown,
   Lightbulb,
   Play,
   RotateCcw,
@@ -16,8 +17,10 @@ import {
 import { ActiveTestConfig, CorrectionEntry, Question, SubjectId } from '../types/exam';
 import { CHAPTERS, CHAPTER_MAP, SUBJECT_META } from '../data/syllabus';
 import { MathText } from './MathText';
+import { CorrectionPdfModal } from './CorrectionPdfModal';
 
 interface CorrectionNotebookViewProps {
+  studentName?: string;
   entries: CorrectionEntry[];
   questionLookup: Map<string, Question>;
   onRemoveEntry: (questionId: string) => void;
@@ -29,6 +32,7 @@ interface CorrectionNotebookViewProps {
 const OPTION_LABELS = ['A', 'B', 'C', 'D'] as const;
 
 export const CorrectionNotebookView: React.FC<CorrectionNotebookViewProps> = ({
+  studentName = '',
   entries,
   questionLookup,
   onRemoveEntry,
@@ -44,6 +48,7 @@ export const CorrectionNotebookView: React.FC<CorrectionNotebookViewProps> = ({
   const [lastRemoved, setLastRemoved] = useState<CorrectionEntry | null>(null);
   const [visibleLimit, setVisibleLimit] = useState(15);
   const [draftNotes, setDraftNotes] = useState<Record<string, string>>({});
+  const [pdfModalOpen, setPdfModalOpen] = useState(false);
   const noteTimersRef = React.useRef<Record<string, number>>({});
 
   const handleNoteChange = (questionId: string, val: string) => {
@@ -131,6 +136,15 @@ export const CorrectionNotebookView: React.FC<CorrectionNotebookViewProps> = ({
           </p>
         </div>
         <div className="btn-row">
+          <button
+            className="btn btn-secondary"
+            disabled={enriched.length === 0}
+            onClick={() => setPdfModalOpen(true)}
+            title="Generate subjectwise & chapterwise PDF practice sheet with answer key"
+          >
+            <FileDown size={15} />
+            Export PDF Sheet
+          </button>
           <button
             className="btn btn-secondary"
             disabled={filtered.length === 0}
@@ -460,6 +474,15 @@ export const CorrectionNotebookView: React.FC<CorrectionNotebookViewProps> = ({
           )}
         </div>
       )}
+
+      <CorrectionPdfModal
+        open={pdfModalOpen}
+        studentName={studentName}
+        allItems={enriched}
+        filteredItems={filtered}
+        isFiltered={subjectFilter !== 'all' || chapterFilter !== 'all' || Boolean(search.trim())}
+        onClose={() => setPdfModalOpen(false)}
+      />
     </div>
   );
 };
