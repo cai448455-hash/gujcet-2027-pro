@@ -17,4 +17,6 @@ contextBridge.exposeInMainWorld('electronUpdater', {
 contextBridge.exposeInMainWorld('electronPdf', {
   savePdfWithDialog: (filename, base64Data) =>
     ipcRenderer.invoke('pdf:saveWithDialog', filename, base64Data),
+  printHtmlWithDialog: (filename, htmlContent) =>
+    ipcRenderer.invoke('pdf:printHtmlWithDialog', filename, htmlContent),
 });

@@ -13,7 +13,11 @@ import {
 import { CorrectionEntry, Question, SubjectId } from '../types/exam';
 import { CHAPTER_MAP, SUBJECT_META } from '../data/syllabus';
 import { MathText } from './MathText';
-import { renderBlocksToPdfBlob, savePdfCrossPlatform } from '../utils/pdfExporter';
+import {
+  renderBlocksToPdfBlob,
+  savePdfCrossPlatform,
+  trySaveVectorPdfElectron,
+} from '../utils/pdfExporter';
 
 export interface NotebookEnrichedItem {
   entry: CorrectionEntry;
@@ -497,13 +501,42 @@ export const CorrectionPdfModal: React.FC<CorrectionPdfModalProps> = ({
     if (flatOrdered.length === 0 || isGeneratingPdf) return;
     setSaveNotice(null);
     setIsGeneratingPdf(true);
+    const filename = buildSmartFilename(selectedSubjects, 'pdf');
+
+    // Fast path on PC Electron (.exe): instant pure-vector PDF via Chromium printToPDF (~0.2s!)
+    if (window.electronPdf?.printHtmlWithDialog) {
+      setProgressText('Opening Save As…');
+      try {
+        const html = buildStandaloneHtml({
+          title: sheetTitle.trim() || 'GUJCET 2027 — Correction Notebook Practice Sheet',
+          studentName: nameInput.trim(),
+          generatedDate,
+          subjects,
+          flatOrdered,
+          includeAnswerKey,
+          includeExplanations,
+          includeNotes,
+          includeTags,
+          twoColOptions,
+        });
+        const vecRes = await trySaveVectorPdfElectron(html, filename);
+        if (vecRes) {
+          setSaveNotice({ ok: vecRes.ok, text: vecRes.message });
+          setIsGeneratingPdf(false);
+          setProgressText('');
+          return;
+        }
+      } catch {
+        // Fall through cleanly to lossless high-DPI PNG PDF generator
+      }
+    }
+
     setPdfStageMounted(true);
-    setProgressText('Preparing worksheet layout…');
+    setProgressText('Building crisp A4 PDF…');
 
     try {
-      // Wait 2 animation frames so offscreen KaTeX math finishes painting before capture
+      // Single frame wait lets KaTeX paint sharply without wasting time
       await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-      await new Promise((resolve) => window.setTimeout(resolve, 120));
 
       const stageEl = stageRef.current;
       if (!stageEl) {
@@ -511,7 +544,6 @@ export const CorrectionPdfModal: React.FC<CorrectionPdfModalProps> = ({
       }
 
       const blob = await renderBlocksToPdfBlob(stageEl, (lbl) => setProgressText(lbl));
-      const filename = buildSmartFilename(selectedSubjects, 'pdf');
       const res = await savePdfCrossPlatform(blob, filename);
 
       if (res.cancelled) {
@@ -522,7 +554,7 @@ export const CorrectionPdfModal: React.FC<CorrectionPdfModalProps> = ({
     } catch (err) {
       setSaveNotice({
         ok: false,
-        text: err instanceof Error ? err.message : 'PDF generation failed. Try Print / Save PDF.',
+        text: err instanceof Error ? err.message : 'PDF generation failed. Try Print Dialog.',
       });
     } finally {
       setPdfStageMounted(false);

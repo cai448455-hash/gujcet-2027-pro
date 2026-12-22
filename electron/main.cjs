@@ -94,6 +94,51 @@ ipcMain.handle('pdf:saveWithDialog', async (_event, filename, base64Data) => {
   }
 });
 
+ipcMain.handle('pdf:printHtmlWithDialog', async (_event, filename, htmlContent) => {
+  let printWin = null;
+  let tmpHtml = null;
+  try {
+    const safeName = String(filename || 'GUJCET-Correction-Sheet.pdf').replace(/[\\/:*?"<>|]+/g, '_');
+    const result = await dialog.showSaveDialog(mainWindow || undefined, {
+      title: 'Save Correction Notebook PDF',
+      defaultPath: path.join(app.getPath('downloads'), safeName),
+      filters: [{ name: 'PDF Document', extensions: ['pdf'] }],
+    });
+    if (result.canceled || !result.filePath) {
+      return { ok: false, cancelled: true };
+    }
+
+    tmpHtml = path.join(app.getPath('temp'), `gujcet-pdf-${Date.now()}.html`);
+    fs.writeFileSync(tmpHtml, String(htmlContent || ''), 'utf8');
+
+    printWin = new BrowserWindow({
+      show: false,
+      width: 794,
+      height: 1123,
+      webPreferences: {
+        sandbox: true,
+        contextIsolation: true,
+      },
+    });
+    await printWin.loadFile(tmpHtml);
+
+    const pdfBuf = await printWin.webContents.printToPDF({
+      printBackground: true,
+      pageSize: 'A4',
+      margins: { top: 0.4, bottom: 0.4, left: 0.4, right: 0.4 },
+    });
+    fs.writeFileSync(result.filePath, pdfBuf);
+    return { ok: true, filePath: result.filePath };
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : String(err) };
+  } finally {
+    if (printWin && !printWin.isDestroyed()) printWin.destroy();
+    if (tmpHtml && fs.existsSync(tmpHtml)) {
+      try { fs.unlinkSync(tmpHtml); } catch {}
+    }
+  }
+});
+
 function readJsonSafe(filePath) {
   try {
     if (!fs.existsSync(filePath)) return null;
