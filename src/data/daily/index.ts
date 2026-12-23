@@ -16,6 +16,9 @@ import { DROP_20261221_PHY } from './drop_20261221_phy';
 import { DROP_20261222_CHEM } from './drop_20261222_chem';
 import { DROP_20261222_MATH } from './drop_20261222_math';
 import { DROP_20261222_PHY } from './drop_20261222_phy';
+import { DROP_20261223_CHEM } from './drop_20261223_chem';
+import { DROP_20261223_MATH } from './drop_20261223_math';
+import { DROP_20261223_PHY } from './drop_20261223_phy';
 
 export const DAILY_QUESTIONS: Question[] = [
   ...DAY1_CHEM_1_5,
@@ -35,4 +38,7 @@ export const DAILY_QUESTIONS: Question[] = [
   ...DROP_20261222_CHEM,
   ...DROP_20261222_MATH,
   ...DROP_20261222_PHY,
+  ...DROP_20261223_CHEM,
+  ...DROP_20261223_MATH,
+  ...DROP_20261223_PHY,
 ];
