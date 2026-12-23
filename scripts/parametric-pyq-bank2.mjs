@@ -2030,7 +2030,8 @@ export function getExtraParametricFactories(rng, pick, buildFourOptions, fmtFrac
       const p1 = r1 / tot1;
       const p2 = r2 / tot2;
       // Since tot1 === tot2 (=8), P(Bag I | Red) = r1 / (r1 + r2)
-      const ans = `$${fmtFrac(r1, r1 + r2)}$`;
+      const fracAns = fmtFrac(r1, r1 + r2);
+      const ans = `$${fracAns}$`;
       const { options, correctIndex } = buildFourOptions(rng, ans, [
         `$${fmtFrac(r2, r1 + r2)}$`,
         `$${fmtFrac(r1, tot1)}$`,
@@ -2043,7 +2044,7 @@ export function getExtraParametricFactories(rng, pick, buildFourOptions, fmtFrac
         question: `Bag I contains $${r1}$ red and $${b1}$ black balls while Bag II contains $${r2}$ red and $${b2}$ black balls. One bag is picked at random and a ball drawn from it turns out to be red. Find the probability that it came from Bag I:`,
         options,
         correctIndex,
-        explanation: `By Bayes' theorem with equal bag priors ($\\frac{1}{2}$) and equal bag totals ($${tot1}$), $P(\\text{Bag I}|\\text{Red}) = \\frac{${Number(p1.toFixed(3))}}{${Number(p1.toFixed(3))} + ${Number(p2.toFixed(3))}} = ${ans}$.`,
+        explanation: `By Bayes' theorem with equal bag priors ($\\frac{1}{2}$) and equal bag totals ($${tot1}$), $P(\\text{Bag I}|\\text{Red}) = \\frac{${Number(p1.toFixed(3))}}{${Number(p1.toFixed(3))} + ${Number(p2.toFixed(3))}} = ${fracAns}$.`,
         difficulty: 'Moderate',
         topic: "Bayes' Theorem",
         source: 'GUJCET PYQ Pattern',
