@@ -1,12 +1,12 @@
 {
-  "lastDropDate": "2026-12-23",
-  "addedToday": 135,
-  "sourceMode": "GUJCET Parametric PYQ Engine (135)",
-  "apiDiagnostic": "gemini-flash-latest HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n",
+  "lastDropDate": "2026-12-24",
+  "addedToday": 122,
+  "sourceMode": "GUJCET Parametric PYQ Engine (122)",
+  "apiDiagnostic": "gemini-flash-latest The operation was aborted due to timeout",
   "breakdown": {
     "physics": 45,
-    "chemistry": 45,
+    "chemistry": 32,
     "mathematics": 45
   },
-  "notes": "Daily High-Yield Drop (2026-12-23): Added +135 non-repeating GUJCET 2027 Expected & PYQ-Pattern Qs (Physics: 45, Chemistry: 45, Maths: 45) [GUJCET Parametric PYQ Engine (135)]."
+  "notes": "Daily High-Yield Drop (2026-12-24): Added +122 non-repeating GUJCET 2027 Expected & PYQ-Pattern Qs (Physics: 45, Chemistry: 32, Maths: 45) [GUJCET Parametric PYQ Engine (122)]."
 }
