@@ -270,6 +270,10 @@ export const TestEngine: React.FC<TestEngineProps> = ({
   const handleSelectOption = useCallback(
     (optIdx: number) => {
       if (!currentQ) return;
+      if (!config.instantFeedback && answers[currentQ.id] === optIdx) {
+        setAnswers((prev) => ({ ...prev, [currentQ.id]: null }));
+        return;
+      }
       setAnswers((prev) => ({ ...prev, [currentQ.id]: optIdx }));
       if (config.instantFeedback) {
         setRevealed((prev) => {
@@ -280,7 +284,7 @@ export const TestEngine: React.FC<TestEngineProps> = ({
         });
       }
     },
-    [currentQ, config.instantFeedback]
+    [currentQ, config.instantFeedback, answers]
   );
 
   const handleClearResponse = () => {
@@ -307,9 +311,12 @@ export const TestEngine: React.FC<TestEngineProps> = ({
   };
 
   const handleMarkAndNext = () => {
-    if (currentQ && !marked.has(currentQ.id)) {
+    if (!currentQ) return;
+    if (marked.has(currentQ.id)) {
       handleToggleMark();
+      return;
     }
+    handleToggleMark();
     if (currentIdx < questions.length - 1) {
       goToIndex(currentIdx + 1);
     }
@@ -621,12 +628,12 @@ export const TestEngine: React.FC<TestEngineProps> = ({
               <button
                 className={`btn cbt-mark-btn ${marked.has(currentQ.id) ? 'btn-warning' : 'btn-secondary'}`}
                 onClick={handleMarkAndNext}
-                aria-label="Mark for review and next"
-                title="Mark for review & next"
+                aria-label={marked.has(currentQ.id) ? 'Unmark for review' : 'Mark for review and next'}
+                title={marked.has(currentQ.id) ? 'Click to unmark for review' : 'Mark for review & next'}
               >
                 <Flag size={16} />
                 <span className="cbt-desktop-label">
-                  {marked.has(currentQ.id) ? 'Marked · Next' : 'Mark & Next'}
+                  {marked.has(currentQ.id) ? 'Unmark' : 'Mark & Next'}
                 </span>
               </button>
             </div>

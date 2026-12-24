@@ -331,8 +331,19 @@ function buildStandaloneHtml(params: {
 </html>`;
 }
 
-function buildSmartFilename(selectedSubjects: SubjectId[], ext: 'pdf' | 'html'): string {
+function buildSmartFilename(
+  selectedSubjects: SubjectId[],
+  selectedChapterIds: string[],
+  availableChapters: Array<{ chapterId: string; subject: SubjectId; chapterNumber: number }>,
+  ext: 'pdf' | 'html'
+): string {
   const dateStr = new Date().toISOString().slice(0, 10);
+  if (selectedChapterIds.length === 1) {
+    const ch = availableChapters.find((c) => c.chapterId === selectedChapterIds[0]);
+    if (ch) {
+      return `GUJCET-${SUBJECT_META[ch.subject].shortName}-Ch${ch.chapterNumber}-Doubts-${dateStr}.${ext}`;
+    }
+  }
   const ordered = SUBJECT_ORDER.filter((s) => selectedSubjects.includes(s));
   const tag =
     ordered.length === 3
@@ -355,6 +366,7 @@ export const CorrectionPdfModal: React.FC<CorrectionPdfModalProps> = ({
     'chemistry',
     'mathematics',
   ]);
+  const [selectedChapterIds, setSelectedChapterIds] = useState<string[]>([]);
   const [sheetTitle, setSheetTitle] = useState('GUJCET 2027 — Correction Notebook Practice Sheet');
   const [nameInput, setNameInput] = useState(studentName);
   const [groupChapterwise, setGroupChapterwise] = useState(true);
@@ -395,9 +407,48 @@ export const CorrectionPdfModal: React.FC<CorrectionPdfModalProps> = ({
     return baseItems.filter((item) => set.has(item.q.subject));
   }, [baseItems, selectedSubjects]);
 
+  const availableChapters = useMemo(() => {
+    const map = new Map<
+      string,
+      { chapterId: string; subject: SubjectId; chapterNumber: number; title: string; count: number }
+    >();
+    for (const item of subjectFilteredItems) {
+      const chId = item.q.chapterId;
+      const existing = map.get(chId);
+      if (existing) {
+        existing.count++;
+      } else {
+        const ch = CHAPTER_MAP[chId];
+        map.set(chId, {
+          chapterId: chId,
+          subject: item.q.subject,
+          chapterNumber: ch?.number ?? 999,
+          title: ch ? `Ch ${ch.number}: ${ch.shortTitle || ch.title}` : chId,
+          count: 1,
+        });
+      }
+    }
+    return Array.from(map.values()).sort((a, b) => {
+      const sDiff = SUBJECT_ORDER.indexOf(a.subject) - SUBJECT_ORDER.indexOf(b.subject);
+      if (sDiff !== 0) return sDiff;
+      return a.chapterNumber - b.chapterNumber || a.chapterId.localeCompare(b.chapterId);
+    });
+  }, [subjectFilteredItems]);
+
+  // Keep selected chapters synced cleanly whenever modal opens, scope changes, or subject filter changes
+  useEffect(() => {
+    if (!open) return;
+    setSelectedChapterIds(availableChapters.map((c) => c.chapterId));
+  }, [open, scope, availableChapters]);
+
+  const chapterFilteredItems = useMemo(() => {
+    const set = new Set(selectedChapterIds);
+    return subjectFilteredItems.filter((item) => set.has(item.q.chapterId));
+  }, [subjectFilteredItems, selectedChapterIds]);
+
   const { subjects, flatOrdered } = useMemo(
-    () => buildGroupedData(subjectFilteredItems, groupChapterwise),
-    [subjectFilteredItems, groupChapterwise]
+    () => buildGroupedData(chapterFilteredItems, groupChapterwise),
+    [chapterFilteredItems, groupChapterwise]
   );
 
   const generatedDate = useMemo(
@@ -453,11 +504,33 @@ export const CorrectionPdfModal: React.FC<CorrectionPdfModalProps> = ({
     setSelectedSubjects(['physics', 'chemistry', 'mathematics']);
   };
 
+  const toggleChapter = (chapterId: string) => {
+    setSaveNotice(null);
+    setSelectedChapterIds((prev) =>
+      prev.includes(chapterId) ? prev.filter((id) => id !== chapterId) : [...prev, chapterId]
+    );
+  };
+
+  const handleSelectAllChapters = () => {
+    setSaveNotice(null);
+    setSelectedChapterIds(availableChapters.map((c) => c.chapterId));
+  };
+
+  const handleClearChapters = () => {
+    setSaveNotice(null);
+    setSelectedChapterIds([]);
+  };
+
   const handleDirectDownloadPdf = async () => {
     if (flatOrdered.length === 0 || isGeneratingPdf) return;
     setSaveNotice(null);
     setIsGeneratingPdf(true);
-    const filename = buildSmartFilename(selectedSubjects, 'pdf');
+    const filename = buildSmartFilename(
+      selectedSubjects,
+      selectedChapterIds,
+      availableChapters,
+      'pdf'
+    );
 
     // Fast path on PC Electron (.exe): instant pure-vector PDF via Chromium printToPDF
     if (window.electronPdf?.printHtmlWithDialog) {
@@ -539,7 +612,12 @@ export const CorrectionPdfModal: React.FC<CorrectionPdfModalProps> = ({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = buildSmartFilename(selectedSubjects, 'html');
+    a.download = buildSmartFilename(
+      selectedSubjects,
+      selectedChapterIds,
+      availableChapters,
+      'html'
+    );
     a.click();
     window.setTimeout(() => URL.revokeObjectURL(url), 10000);
     setSaveNotice({ ok: true, text: 'Offline HTML sheet downloaded!' });
@@ -807,6 +885,66 @@ export const CorrectionPdfModal: React.FC<CorrectionPdfModalProps> = ({
               })}
             </div>
           </div>
+
+          {availableChapters.length > 0 && (
+            <div className="pdf-subject-picker">
+              <div className="pdf-preview-head">
+                <strong>
+                  Select Chapters ({selectedChapterIds.length}/{availableChapters.length})
+                </strong>
+                <div style={{ display: 'flex', gap: '10px' }}>
+                  {selectedChapterIds.length < availableChapters.length && (
+                    <button
+                      type="button"
+                      className="btn-link-inline"
+                      onClick={handleSelectAllChapters}
+                    >
+                      Select All
+                    </button>
+                  )}
+                  {selectedChapterIds.length > 0 && (
+                    <button
+                      type="button"
+                      className="btn-link-inline"
+                      onClick={handleClearChapters}
+                    >
+                      Clear
+                    </button>
+                  )}
+                </div>
+              </div>
+              <div className="pdf-chapter-chips">
+                {availableChapters.map((ch) => {
+                  const meta = SUBJECT_META[ch.subject];
+                  const active = selectedChapterIds.includes(ch.chapterId);
+                  return (
+                    <button
+                      key={ch.chapterId}
+                      type="button"
+                      className={`pdf-ch-toggle ${active ? 'active' : ''}`}
+                      style={
+                        active
+                          ? {
+                              borderColor: meta.accentColor,
+                              backgroundColor: meta.softBg,
+                              color: meta.accentColor,
+                            }
+                          : undefined
+                      }
+                      onClick={() => toggleChapter(ch.chapterId)}
+                    >
+                      <span className="pdf-check-dot">
+                        {active && <Check size={11} strokeWidth={3} />}
+                      </span>
+                      <span className="pdf-ch-subj">{meta.shortName}</span>
+                      <span>{ch.title}</span>
+                      <strong>({ch.count})</strong>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
 
           <div className="pdf-preview-box">
             <div className="pdf-preview-head">
