@@ -11,6 +11,7 @@ import {
   Layers,
   Play,
   RotateCcw,
+  Search,
   Trash2,
   TrendingUp,
   Upload,
@@ -71,6 +72,8 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
   const desktopDataPath = useMemo(() => getDesktopDataFilePath(), []);
 
   const [topicSubjectFilter, setTopicSubjectFilter] = useState<SubjectId | 'all'>('all');
+  const [topicChapterFilter, setTopicChapterFilter] = useState<string>('all');
+  const [topicChapterSearch, setTopicChapterSearch] = useState('');
   const [selectedTopicKeys, setSelectedTopicKeys] = useState<string[]>([]);
   const [timedTopicTest, setTimedTopicTest] = useState(true);
   const [lastRemovedTopic, setLastRemovedTopic] = useState<WeakTopicEntry | null>(null);
@@ -146,10 +149,52 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
     return counts;
   }, [combinedPool]);
 
-  const filteredWeakTopics = useMemo(() => {
-    if (topicSubjectFilter === 'all') return weakTopics;
-    return weakTopics.filter((t) => t.subject === topicSubjectFilter);
+  const weakTopicChapterCounts = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const t of weakTopics) {
+      map.set(t.chapterId, (map.get(t.chapterId) ?? 0) + 1);
+    }
+    return map;
+  }, [weakTopics]);
+
+  const weakTopicChapters = useMemo(() => {
+    const subjectOrder: Record<SubjectId, number> = {
+      physics: 0,
+      chemistry: 1,
+      mathematics: 2,
+    };
+    return CHAPTERS.filter(
+      (c) =>
+        (topicSubjectFilter === 'all' || c.subject === topicSubjectFilter) &&
+        (weakTopicChapterCounts.get(c.id) ?? 0) > 0
+    ).sort((a, b) => {
+      const sDiff = subjectOrder[a.subject] - subjectOrder[b.subject];
+      return sDiff !== 0 ? sDiff : a.number - b.number;
+    });
+  }, [topicSubjectFilter, weakTopicChapterCounts]);
+
+  const topicSubjectTotal = useMemo(() => {
+    if (topicSubjectFilter === 'all') return weakTopics.length;
+    return weakTopics.filter((t) => t.subject === topicSubjectFilter).length;
   }, [weakTopics, topicSubjectFilter]);
+
+  const filteredWeakTopics = useMemo(() => {
+    const qLower = topicChapterSearch.trim().toLowerCase();
+    return weakTopics.filter((t) => {
+      if (topicSubjectFilter !== 'all' && t.subject !== topicSubjectFilter) return false;
+      if (topicChapterFilter !== 'all' && t.chapterId !== topicChapterFilter) return false;
+      if (qLower) {
+        const ch = CHAPTER_MAP[t.chapterId];
+        const chLabel = ch ? `ch ${ch.number} chapter ${ch.number} ${ch.title} ${ch.shortTitle}` : t.chapterId;
+        return (
+          t.topic.toLowerCase().includes(qLower) ||
+          chLabel.toLowerCase().includes(qLower) ||
+          SUBJECT_META[t.subject].name.toLowerCase().includes(qLower)
+        );
+      }
+      return true;
+    });
+  }, [weakTopics, topicSubjectFilter, topicChapterFilter, topicChapterSearch]);
 
   const selectedWeakTopicEntries = useMemo(() => {
     const keySet = new Set(selectedTopicKeys);
@@ -575,7 +620,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
           </div>
         )}
 
-        <div className="notebook-filters" style={{ marginBottom: '14px' }}>
+        <div className="notebook-filters" style={{ marginBottom: weakTopicChapters.length > 0 ? '0' : '14px' }}>
           <div className="filter-pills">
             {(
               [
@@ -597,34 +642,107 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
               <button
                 key={key}
                 className={`pill-btn ${topicSubjectFilter === key ? 'active' : ''}`}
-                onClick={() => setTopicSubjectFilter(key)}
+                onClick={() => {
+                  setTopicSubjectFilter(key);
+                  setTopicChapterFilter('all');
+                }}
               >
                 {label}
               </button>
             ))}
           </div>
 
-          {filteredWeakTopics.length > 0 && (
-            <div className="btn-row">
-              <button
-                className="btn btn-ghost btn-sm"
-                onClick={() =>
-                  setSelectedTopicKeys(filteredWeakTopics.map((t) => t.key))
-                }
+          <div className="chapter-controls-right">
+            {weakTopicChapters.length > 0 && (
+              <select
+                className="input"
+                style={{ minWidth: '205px' }}
+                value={topicChapterFilter}
+                onChange={(e) => setTopicChapterFilter(e.target.value)}
+                aria-label="Filter weak topics by chapter"
               >
-                Select All
-              </button>
-              {selectedTopicKeys.length > 0 && (
+                <option value="all">
+                  All {topicSubjectFilter === 'all' ? '' : `${SUBJECT_META[topicSubjectFilter].name} `}Chapters ({topicSubjectTotal})
+                </option>
+                {weakTopicChapters.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {topicSubjectFilter === 'all' ? `${SUBJECT_META[c.subject].shortName} ` : ''}Ch {c.number}: {c.shortTitle} ({weakTopicChapterCounts.get(c.id) ?? 0})
+                  </option>
+                ))}
+              </select>
+            )}
+            <div className="search-box">
+              <Search size={15} />
+              <input
+                type="text"
+                placeholder="Search chapter or topic..."
+                value={topicChapterSearch}
+                onChange={(e) => setTopicChapterSearch(e.target.value)}
+              />
+            </div>
+            {filteredWeakTopics.length > 0 && (
+              <div className="btn-row">
                 <button
                   className="btn btn-ghost btn-sm"
-                  onClick={() => setSelectedTopicKeys([])}
+                  onClick={() =>
+                    setSelectedTopicKeys(filteredWeakTopics.map((t) => t.key))
+                  }
                 >
-                  Clear Selection
+                  Select All
                 </button>
-              )}
-            </div>
-          )}
+                {selectedTopicKeys.length > 0 && (
+                  <button
+                    className="btn btn-ghost btn-sm"
+                    onClick={() => setSelectedTopicKeys([])}
+                  >
+                    Clear Selection
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
         </div>
+
+        {weakTopicChapters.length > 0 && (
+          <div className="nb-chapter-pills-row" style={{ marginBottom: '14px' }}>
+            <span className="nb-chapter-pills-label">
+              {topicSubjectFilter === 'all'
+                ? 'Chapters:'
+                : `${SUBJECT_META[topicSubjectFilter].name} Chapters:`}
+            </span>
+            <button
+              type="button"
+              className={`pill-btn pill-btn-sm ${topicChapterFilter === 'all' ? 'active' : ''}`}
+              onClick={() => setTopicChapterFilter('all')}
+            >
+              All ({topicSubjectTotal})
+            </button>
+            {weakTopicChapters.map((c) => {
+              const cnt = weakTopicChapterCounts.get(c.id) ?? 0;
+              const isSelected = topicChapterFilter === c.id;
+              const meta = SUBJECT_META[c.subject];
+              return (
+                <button
+                  key={c.id}
+                  type="button"
+                  className={`pill-btn pill-btn-sm ${isSelected ? 'active' : ''}`}
+                  style={
+                    isSelected
+                      ? {
+                          borderColor: meta.accentColor,
+                          backgroundColor: meta.softBg,
+                          color: meta.accentColor,
+                        }
+                      : undefined
+                  }
+                  onClick={() => setTopicChapterFilter(isSelected ? 'all' : c.id)}
+                >
+                  {topicSubjectFilter === 'all' ? `${meta.shortName} ` : ''}Ch {c.number}: {c.shortTitle} ({cnt})
+                </button>
+              );
+            })}
+          </div>
+        )}
 
         {filteredWeakTopics.length === 0 ? (
           <div className="empty-state" style={{ padding: '24px' }}>
