@@ -1,12 +1,12 @@
 {
-  "lastDropDate": "2026-12-24",
-  "addedToday": 122,
-  "sourceMode": "GUJCET Parametric PYQ Engine (122)",
+  "lastDropDate": "2026-12-25",
+  "addedToday": 118,
+  "sourceMode": "GUJCET Parametric PYQ Engine (118)",
   "apiDiagnostic": "gemini-flash-latest The operation was aborted due to timeout",
   "breakdown": {
     "physics": 45,
-    "chemistry": 32,
+    "chemistry": 28,
     "mathematics": 45
   },
-  "notes": "Daily High-Yield Drop (2026-12-24): Added +122 non-repeating GUJCET 2027 Expected & PYQ-Pattern Qs (Physics: 45, Chemistry: 32, Maths: 45) [GUJCET Parametric PYQ Engine (122)]."
+  "notes": "Daily High-Yield Drop (2026-12-25): Added +118 non-repeating GUJCET 2027 Expected & PYQ-Pattern Qs (Physics: 45, Chemistry: 28, Maths: 45) [GUJCET Parametric PYQ Engine (118)]."
 }
