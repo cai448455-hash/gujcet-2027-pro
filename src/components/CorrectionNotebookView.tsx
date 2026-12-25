@@ -81,6 +81,33 @@ export const CorrectionNotebookView: React.FC<CorrectionNotebookViewProps> = ({
     return counts;
   }, [enriched]);
 
+  const chapterCounts = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const item of enriched) {
+      map.set(item.q.chapterId, (map.get(item.q.chapterId) ?? 0) + 1);
+    }
+    return map;
+  }, [enriched]);
+
+  const chaptersWithMistakes = useMemo(() => {
+    const subjectOrder: Record<SubjectId, number> = {
+      physics: 0,
+      chemistry: 1,
+      mathematics: 2,
+    };
+    return CHAPTERS.filter(
+      (c) =>
+        (subjectFilter === 'all' || c.subject === subjectFilter) &&
+        (chapterCounts.get(c.id) ?? 0) > 0
+    ).sort((a, b) => {
+      const sDiff = subjectOrder[a.subject] - subjectOrder[b.subject];
+      return sDiff !== 0 ? sDiff : a.number - b.number;
+    });
+  }, [subjectFilter, chapterCounts]);
+
+  const activeSubjectTotal =
+    subjectFilter === 'all' ? enriched.length : subjectCounts[subjectFilter];
+
   const filtered = useMemo(() => {
     const qLower = search.trim().toLowerCase();
     return enriched.filter(({ q }) => {
@@ -248,6 +275,7 @@ export const CorrectionNotebookView: React.FC<CorrectionNotebookViewProps> = ({
                 onClick={() => {
                   setSubjectFilter(key);
                   setChapterFilter('all');
+                  setVisibleLimit(15);
                 }}
               >
                 {label}
@@ -260,14 +288,18 @@ export const CorrectionNotebookView: React.FC<CorrectionNotebookViewProps> = ({
               className="input"
               style={{ minWidth: '210px' }}
               value={chapterFilter}
-              onChange={(e) => setChapterFilter(e.target.value)}
+              onChange={(e) => {
+                setChapterFilter(e.target.value);
+                setVisibleLimit(15);
+              }}
+              aria-label="Filter by chapter"
             >
-              <option value="all">All Chapters</option>
-              {CHAPTERS.filter(
-                (c) => subjectFilter === 'all' || c.subject === subjectFilter
-              ).map((c) => (
+              <option value="all">
+                All {subjectFilter === 'all' ? '' : `${SUBJECT_META[subjectFilter].name} `}Chapters ({activeSubjectTotal})
+              </option>
+              {chaptersWithMistakes.map((c) => (
                 <option key={c.id} value={c.id}>
-                  {SUBJECT_META[c.subject].shortName} Ch {c.number}: {c.shortTitle}
+                  {subjectFilter === 'all' ? `${SUBJECT_META[c.subject].shortName} ` : ''}Ch {c.number}: {c.shortTitle} ({chapterCounts.get(c.id) ?? 0})
                 </option>
               ))}
             </select>
@@ -282,6 +314,51 @@ export const CorrectionNotebookView: React.FC<CorrectionNotebookViewProps> = ({
             </div>
           </div>
         </div>
+
+        {chaptersWithMistakes.length > 0 && (
+          <div className="nb-chapter-pills-row">
+            <span className="nb-chapter-pills-label">
+              {subjectFilter === 'all' ? 'Chapters:' : `${SUBJECT_META[subjectFilter].name} Chapters:`}
+            </span>
+            <button
+              type="button"
+              className={`pill-btn pill-btn-sm ${chapterFilter === 'all' ? 'active' : ''}`}
+              onClick={() => {
+                setChapterFilter('all');
+                setVisibleLimit(15);
+              }}
+            >
+              All ({activeSubjectTotal})
+            </button>
+            {chaptersWithMistakes.map((c) => {
+              const cnt = chapterCounts.get(c.id) ?? 0;
+              const isSelected = chapterFilter === c.id;
+              const meta = SUBJECT_META[c.subject];
+              return (
+                <button
+                  key={c.id}
+                  type="button"
+                  className={`pill-btn pill-btn-sm ${isSelected ? 'active' : ''}`}
+                  style={
+                    isSelected
+                      ? {
+                          borderColor: meta.accentColor,
+                          backgroundColor: meta.softBg,
+                          color: meta.accentColor,
+                        }
+                      : undefined
+                  }
+                  onClick={() => {
+                    setChapterFilter(isSelected ? 'all' : c.id);
+                    setVisibleLimit(15);
+                  }}
+                >
+                  {subjectFilter === 'all' ? `${meta.shortName} ` : ''}Ch {c.number}: {c.shortTitle} ({cnt})
+                </button>
+              );
+            })}
+          </div>
+        )}
       </section>
 
       {/* Notebook Cards */}

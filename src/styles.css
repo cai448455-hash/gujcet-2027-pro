@@ -3276,6 +3276,28 @@ textarea {
   text-transform: uppercase;
 }
 
+.nb-chapter-pills-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.nb-chapter-pills-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-right: 2px;
+}
+
+.pill-btn-sm {
+  padding: 5px 10px;
+  font-size: 12px;
+}
+
 .pdf-subj-toggle {
   display: inline-flex;
   align-items: center;
