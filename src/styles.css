@@ -3298,6 +3298,35 @@ textarea {
   font-size: 12px;
 }
 
+.video-sol-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border);
+}
+
+.video-sol-btn {
+  text-decoration: none;
+  border-color: rgba(239, 68, 68, 0.35);
+}
+
+.video-sol-btn:hover {
+  border-color: rgba(239, 68, 68, 0.65);
+}
+
+.video-sol-icon {
+  color: #ef4444;
+  flex-shrink: 0;
+}
+
+.video-sol-similar-btn {
+  text-decoration: none;
+  font-size: 12px;
+}
+
 .pdf-subj-toggle {
   display: inline-flex;
   align-items: center;

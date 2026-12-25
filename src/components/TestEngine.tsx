@@ -26,6 +26,7 @@ import {
 } from '../types/exam';
 import { CHAPTER_MAP, SUBJECT_META } from '../data/syllabus';
 import { MathText } from './MathText';
+import { VideoSolutionLinks } from './VideoSolutionLinks';
 
 interface TestEngineProps {
   config: ActiveTestConfig;
@@ -598,6 +599,7 @@ export const TestEngine: React.FC<TestEngineProps> = ({
                     <p className="exp-body">
                       <MathText text={currentQ.explanation} />
                     </p>
+                    <VideoSolutionLinks question={currentQ} />
                   </div>
                 )}
               </div>

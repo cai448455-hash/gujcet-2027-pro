@@ -18,6 +18,7 @@ import { ActiveTestConfig, CorrectionEntry, Question, SubjectId } from '../types
 import { CHAPTERS, CHAPTER_MAP, SUBJECT_META } from '../data/syllabus';
 import { MathText } from './MathText';
 import { CorrectionPdfModal } from './CorrectionPdfModal';
+import { VideoSolutionLinks } from './VideoSolutionLinks';
 
 interface CorrectionNotebookViewProps {
   studentName?: string;
@@ -519,6 +520,7 @@ export const CorrectionNotebookView: React.FC<CorrectionNotebookViewProps> = ({
                     <p className="exp-body">
                       <MathText text={q.explanation} />
                     </p>
+                    <VideoSolutionLinks question={q} />
                   </div>
                 )}
 

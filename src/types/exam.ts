@@ -13,6 +13,7 @@ export interface Question {
   difficulty: Difficulty;
   topic: string;
   source?: string;
+  videoUrl?: string;
 }
 
 export interface ChapterInfo {

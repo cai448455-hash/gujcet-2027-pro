@@ -20,6 +20,7 @@ import { Question, SubjectId, TestAttempt } from '../types/exam';
 import { CHAPTER_MAP, SUBJECT_META } from '../data/syllabus';
 import { MathText } from './MathText';
 import { PercentileCollegeCard } from './PercentileCollegeCard';
+import { VideoSolutionLinks } from './VideoSolutionLinks';
 
 interface ResultReviewProps {
   attempt: TestAttempt;
@@ -714,6 +715,7 @@ export const ResultReview: React.FC<ResultReviewProps> = ({
                   <p className="exp-body">
                     <MathText text={q.explanation} />
                   </p>
+                  <VideoSolutionLinks question={q} />
                 </div>
               </article>
             );
